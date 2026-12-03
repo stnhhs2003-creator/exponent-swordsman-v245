@@ -1,5 +1,13 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>數學勇者・魔境尋寶｜魔法森林｜開發預覽</title><style>
-*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#071915;color:#fff;font:16px system-ui;display:grid;place-items:center;min-height:100dvh}main{width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.77778));aspect-ratio:16/9;display:grid;grid-template-rows:9% 61% 30%;background:#12372d;overflow:hidden}header{display:flex;align-items:center;justify-content:space-between;padding:0 2%;font-size:clamp(12px,2vw,23px)}canvas{width:100%;height:100%;min-height:0}footer{display:grid;grid-template-columns:28fr 44fr 28fr;gap:4px;padding:4px 8px;min-height:0}button{font:inherit;color:white;background:#25594b;border:1px solid #92d3a7;border-radius:8px;touch-action:none;min-height:0}button:disabled{opacity:.45}#pad{display:grid;grid-template:repeat(2,1fr)/repeat(3,1fr);gap:4px}#up{grid-column:2}#left{grid-row:2;grid-column:1}#down{grid-row:2;grid-column:2}#right{grid-row:2;grid-column:3}#quiz{display:grid;grid-template-rows:1fr 1fr 1fr;min-height:0;text-align:center}#q{font-size:clamp(12px,2.3vw,26px);align-self:center}#answers{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#msg{font-size:clamp(10px,1.5vw,17px);align-self:center}#actions{display:grid;grid-template:repeat(2,1fr)/repeat(2,1fr);gap:4px}select{max-width:37%;font:inherit;color:#fff;background:#16382e;border:1px solid #85ac90;border-radius:6px}#actions button{font-size:clamp(9px,1.6vw,16px)}button:active{background:#589a69}@media(orientation:portrait){body:after{content:'建議橫向遊玩';position:fixed;bottom:10%;color:#9ad1b1}} </style></head><body><main><header><b>魔法森林｜開發預覽</b><span id="hud"></span><select id="mode" aria-label="數學模式"><option value="">綜合冒險</option><option value="gate">教師指定・方程式</option><option value="seal">教師指定・指數律</option><option value="geometry">教師指定・幾何</option><option value="key">教師指定・生活應用</option></select><button id="heroChoice">男勇者</button></header><canvas id="world" width="960" height="366"></canvas><footer><div id="pad"><button id="up" aria-label="上">▲</button><button id="left" aria-label="左">◀</button><button id="down" aria-label="下">▼</button><button id="right" aria-label="右">▶</button></div><div id="quiz"><div id="q"></div><div id="answers"></div><div id="msg" aria-live="polite"></div></div><div id="actions"><button id="interact">調查／開寶箱</button><button id="cast">施法 J</button><button id="dash">閃避 K</button><button id="restart">重來</button></div></footer></main><script type="module">
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#071915;color:#fff;font:16px system-ui;display:grid;place-items:center;min-height:100dvh}main{width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.77778));aspect-ratio:16/9;display:grid;grid-template-rows:9% 61% 30%;background:#12372d;overflow:hidden}header{display:flex;align-items:center;justify-content:space-between;padding:0 2%;font-size:clamp(12px,2vw,23px)}canvas{width:100%;height:100%;min-height:0}footer{display:grid;grid-template-columns:28fr 44fr 28fr;gap:4px;padding:4px 8px;min-height:0}button{font:inherit;color:white;background:#25594b;border:1px solid #92d3a7;border-radius:8px;touch-action:none;min-height:0}button:disabled{opacity:.45}#pad{display:grid;grid-template:repeat(2,1fr)/repeat(3,1fr);gap:4px}#up{grid-column:2}#left{grid-row:2;grid-column:1}#down{grid-row:2;grid-column:2}#right{grid-row:2;grid-column:3}#quiz{display:grid;grid-template-rows:1fr 1fr 1fr;min-height:0;text-align:center}.fraction{display:inline-grid;vertical-align:middle;text-align:center;font-size:.76em;line-height:1.05;margin:0 .12em}.fraction span:first-child{border-bottom:1px solid currentColor;padding:0 .12em .08em}#q{font-size:clamp(12px,2.3vw,26px);align-self:center}#answers{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#msg{font-size:clamp(10px,1.5vw,17px);align-self:center}#actions{display:grid;grid-template:repeat(2,1fr)/repeat(2,1fr);gap:4px}select{max-width:37%;font:inherit;color:#fff;background:#16382e;border:1px solid #85ac90;border-radius:6px}#actions button{font-size:clamp(9px,1.6vw,16px)}button:active{background:#589a69}@media(orientation:portrait){body:after{content:'建議橫向遊玩';position:fixed;bottom:10%;color:#9ad1b1}} </style></head><body><main><header><b>魔法森林｜開發預覽</b><span id="hud"></span><select id="mode" aria-label="數學模式"><option value="">綜合冒險</option><optgroup label="七年級上學期・教師指定">
+<option value="seal">指數律</option>
+<option value="fractions">分數四則</option>
+<option value="expression">一元一次式</option>
+<option value="gate">一元一次方程式</option>
+<option value="gcdLcm">最大公因數與最小公倍數</option>
+<option value="signed">正負數四則</option>
+<option value="prime">因數倍數與質數</option>
+</optgroup><optgroup label="冒險延伸"><option value="geometry">幾何推理</option><option value="key">生活應用</option></optgroup></select><button id="heroChoice">男勇者</button></header><canvas id="world" width="960" height="366"></canvas><footer><div id="pad"><button id="up" aria-label="上">▲</button><button id="left" aria-label="左">◀</button><button id="down" aria-label="下">▼</button><button id="right" aria-label="右">▶</button></div><div id="quiz"><div id="q"></div><div id="answers"></div><div id="msg" aria-live="polite"></div></div><div id="actions"><button id="interact">調查／開寶箱</button><button id="cast">施法 J</button><button id="dash">閃避 K</button><button id="restart">重來</button></div></footer></main><script type="module">
 import {createMagic,resolveSpell} from '../magic.mjs';
 const $=id=>document.getElementById(id),ctx=$('world').getContext('2d'),W=960,H=366,unit=30,magic=createMagic();
 const keys=new Set(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),random=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
@@ -8,20 +16,123 @@ let charge,dashTime,dashCooldown,dashVector,castTime,hasKey,shrineUsed;const shr
 let female=false,walk=0,facing=1,bossAdded=false,nextNote=0,noteIndex=0;const msg=t=>$('msg').textContent=t;
 function reset(){charge=null;dashTime=0;dashCooldown=0;dashVector=[1,0];castTime=0;hasKey=false;shrineUsed=false;bossAdded=false;walk=0;facing=1;noteIndex=0;magic.reset();keys.clear();hero={x:3,y:6,hp:5,maxHp:5};enemies=[{x:18,y:4,hp:3,kind:'runner'},{x:20,y:8,hp:3,kind:'caster'},{x:23,y:5,hp:3,kind:'runner'},{x:25,y:8,hp:3,kind:'caster'}];gate={x:7,y:6,open:false,progress:0};seal={x:12,y:6,open:false,progress:0};secret={x:16,y:6,open:false,progress:0};chest={x:28,y:6,open:false};id=0;phase='explore';fx=[];solved=0;coins=0;inv=0;q=null;msg('前往古代石門，按調查開始');renderQuestion();hud()}
 function hud(){$('hud').textContent='生命 '+hero.hp+'/'+hero.maxHp+'　連擊 '+magic.streak+'/6　金幣 '+coins}
-function renderQuestion(){$('q').textContent=q?q.text:phase==='win'?'森林尋寶成功！':phase==='lose'?'挑戰失敗':phase==='explore'?(!gate.open?'前往古代石門':!seal.open?'前往魔法封印':'尋找幾何石板'):phase==='treasure'?'前往金色寶箱':charge?'移動接近敵人，再按施法':'擊敗森林守衛';$('answers').replaceChildren();if(q){$('q').dataset.latex=q.latex;}else delete $('q').dataset.latex;if(q)q.options.forEach(v=>{let b=document.createElement('button');b.textContent=v;const current=q;b.onclick=()=>{if(q===current)answer(v)};$('answers').append(b)})}
+function renderMath(element,text){
+  const parts=String(text).split(/(−?\d+\/\d+)/);
+  element.textContent='';
+  for(const part of parts){
+    if(!/^(−?\d+)\/(\d+)$/.test(part)){element.append(part);continue}
+    const [numerator,denominator]=part.split('/');
+    const fraction=document.createElement('span');
+    fraction.className='fraction';
+    for(const value of [numerator,denominator]){
+      const line=document.createElement('span');
+      line.textContent=value;
+      fraction.append(line);
+    }
+    element.append(fraction);
+  }
+}
+function renderQuestion(){$('q').textContent=q?q.text:phase==='win'?'森林尋寶成功！':phase==='lose'?'挑戰失敗':phase==='explore'?(!gate.open?'前往古代石門':!seal.open?'前往魔法封印':'尋找幾何石板'):phase==='treasure'?'前往金色寶箱':charge?'移動接近敵人，再按施法':'擊敗森林守衛';$('answers').replaceChildren();if(q){$('q').dataset.latex=q.latex;renderMath($('q'),q.text);}else delete $('q').dataset.latex;if(q)q.options.forEach(v=>{let b=document.createElement('button');renderMath(b,v);const current=q;b.onclick=()=>{if(q===current)answer(v)};$('answers').append(b)})}
+const semesterUnits=['seal','fractions','expression','gate','gcdLcm','signed','prime'];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const displayInteger=n=>String(n).replace('-', '−');
+const superscript=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+function semesterProblems(){
+  const a=random(2,9), b=random(2,9), c=random(2,9), d=random(2,9);
+  const operatorIndex=random(0,3);
+  const sign=['＋','−','×','÷'][operatorIndex];
+  const [fractionNumerator,fractionDenominator]=[
+    [a*d+b*c,c*d],[a*d-b*c,c*d],[a*b,c*d],[a*d,c*b]
+  ][operatorIndex];
+  const fractionText=(numerator,denominator)=>{
+    const divisor=gcd(numerator,denominator);
+    const top=numerator/divisor,bottom=denominator/divisor;
+    return bottom===1?displayInteger(top):displayInteger(top)+'/'+bottom;
+  };
+  const fractionCheck=value=>{
+    const [top,bottom=1]=value.replace('−','-').split('/').map(Number);
+    return [
+      top*c*d===bottom*(a*d+b*c),
+      top*c*d===bottom*(a*d-b*c),
+      top*c*d===bottom*a*b,
+      top*c*b===bottom*a*d
+    ][operatorIndex];
+  };
+  const left=-a*b, right=b;
+  const signedAnswer=[left+right,left-right,left*right,left/right][operatorIndex];
+  const signedCheck=value=>[
+    value-right===left,value+right===left,value/right===left,value*right===left
+  ][operatorIndex];
+  const first=2**(a%3+1)*3**(b%2+1), second=2**(c%3+1)*3**(d%2+1);
+  const findGcd=random(0,1)===0, commonFactor=gcd(first,second);
+  const useFactors=random(0,1)===0;
+  const factorText=(two,three)=>'2'+superscript(two)+' × 3'+superscript(three);
+  const firstText=useFactors?'（'+factorText(a%3+1,b%2+1)+'）':first;
+  const secondText=useFactors?'（'+factorText(c%3+1,d%2+1)+'）':second;
+  const factor=random(2,9), quotient=random(2,9), multiple=factor*quotient;
+  const prime=random(11,37), primeSet=[11,13,17,19,23,29,31,37];
+  const primeAnswer=primeSet.find(candidate=>candidate>=prime);
+  const isPrime=value=>value>1&&Array.from({length:Math.floor(Math.sqrt(value))-1},(_,i)=>i+2).every(divisor=>value%divisor!==0);
+  return {
+    fractions:{
+      text:a+'/'+c+' '+sign+' '+b+'/'+d+' = ?',
+      latex:'\\frac{'+a+'}{'+c+'}'+['+','-','\\times','\\div'][operatorIndex]+'\\frac{'+b+'}{'+d+'}=?',
+      estimate:fractionText(fractionNumerator,fractionDenominator),
+      options:[-2,-1,0,1].map(offset=>fractionText(fractionNumerator+offset,fractionDenominator)),
+      verify:fractionCheck
+    },
+    expression:{
+      text:'化簡 '+a+'x ＋ '+b+'x − '+c+'x，x 的係數為？',
+      latex:a+'x+'+b+'x-'+c+'x=?',estimate:a+b-c,
+      verify:value=>value*2===a*2+b*2-c*2
+    },
+    gcdLcm:{
+      text:firstText+' 與 '+secondText+' 的'+(findGcd?'最大公因數':'最小公倍數')+'為？',
+      latex:'\\'+(findGcd?'gcd':'operatorname{lcm}')+'('+first+','+second+')=?',
+      estimate:findGcd?commonFactor:first*second/commonFactor,
+      verify:value=>{
+        if(value<=0)return false;
+        if(findGcd)return first%value===0&&second%value===0&&
+          !Array.from({length:Math.min(first,second)-value},(_,i)=>value+i+1).some(n=>first%n===0&&second%n===0);
+        if(value%first!==0||value%second!==0)return false;
+        for(let multiple=first;multiple<value;multiple+=first)if(multiple%second===0)return false;
+        return true;
+      }
+    },
+    signed:{
+      text:'('+displayInteger(left)+') '+sign+' '+right+' = ?',
+      latex:'('+left+')'+['+','-','\\times','\\div'][operatorIndex]+right+'=?',estimate:signedAnswer,verify:signedCheck
+    },
+    prime:random(0,1)?{
+      text:'下列哪一個數是 '+factor+' 的倍數？',
+      latex:'\\text{找出 }'+factor+'\\text{ 的倍數}',estimate:multiple,
+      options:[multiple-1,multiple,multiple+1,multiple+factor+1],
+      verify:value=>value%factor===0
+    }:{
+      text:'下列哪一個數是質數？',
+      latex:'\\text{下列哪一個數是質數？}',estimate:primeAnswer,
+      options:[a*b,c*d,primeAnswer,2*(a+b)].filter((value,i,list)=>list.indexOf(value)===i),
+      verify:isPrime
+    }
+  };
+}
 function question(){
   const x=random(-8,12), a=random(2,7), b=random(1,12), angle=random(35,75);
   const total=a*x+b, power=a+b, cost=a*b;
   const problems={
+    ...semesterProblems(),
     gate:{text:a+'x + '+b+' = '+total,latex:a+'x+'+b+'='+total,estimate:x,verify:v=>a*v+b===total},
-    seal:{text:'2 的 '+a+' 次方 × 2 的 '+b+' 次方 = 2 的幾次方？',latex:'2^{'+a+'}\\times 2^{'+b+'}=2^x',estimate:power,verify:v=>2**v===2**a*2**b},
+    seal:{text:'2'+superscript(a)+' × 2'+superscript(b)+' = 2 的幾次方？',latex:'2^{'+a+'}\\times 2^{'+b+'}=2^x',estimate:power,verify:v=>2**v===2**a*2**b},
     geometry:{text:'△ABC 中，∠A = '+angle+'°，∠B = 60°，∠C = ?',latex:'\\angle A='+angle+'^\\circ,\\;\\angle B=60^\\circ,\\;\\angle C=?',diagram:[angle,60],estimate:120-angle,verify:v=>v+angle+60===180},
     key:{text:'每袋 '+a+' 枚金幣，買 '+b+' 袋，共幾枚？',latex:a+'\\times '+b+'=?',estimate:cost,verify:v=>v/b===a}
   };
-  const units=Object.keys(problems);
+  const units=semesterUnits;
   const unit=phase==='fight'||phase==='shield'?($('mode').value||units[id%units.length]):phase;
   const problem=problems[unit];
-  const options=[problem.estimate-2,problem.estimate-1,problem.estimate,problem.estimate+2];
+  const options=problem.options??[problem.estimate-2,problem.estimate-1,problem.estimate,problem.estimate+2];
+  for(let composite=4;options.length<4;composite+=2){
+    if(!options.includes(composite))options.push(composite);
+  }
   const verified=options.filter(problem.verify);
   if(verified.length!==1||verified[0]!==problem.estimate)throw Error('題目驗算失敗');
   for(let i=options.length-1;i>0;i--){const j=random(0,i);[options[i],options[j]]=[options[j],options[i]]}
