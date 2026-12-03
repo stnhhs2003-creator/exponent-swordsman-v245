@@ -1,33 +1,29 @@
+import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
-import assert from 'node:assert/strict';
-const page=readFileSync('index.html','utf8');
-const source=page.match(/<script>([\s\S]+)<\/script>/)[1];
-const elements=new Map();
-const el=()=>({style:{setProperty(){}},dataset:{},classList:{add(){},remove(){},toggle(){}},append(){},replaceChildren(){},querySelector(){return el()},setAttribute(){}});
-const document={getElementById(id){if(!elements.has(id))elements.set(id,el());return elements.get(id)},createElement:el,querySelector:el,addEventListener(){}};
-const ctx={assert,document,window:{addEventListener(){}},performance:{now:()=>0},setTimeout(){},setInterval(){},clearInterval(){},console};
-runInNewContext(source+`
-let tested=0;
-for(let l=0;l<lessons.length;l++)for(let d=0;d<3;d++)for(let seed=0;seed<150;seed++){
- const q=question(l,d,rng(seed*17291));
- assert(q.check(q.answer),q.tex);
- assert(!q.check(q.answer+1)&&!q.check(q.answer-1),q.tex);
- assert(!math(q.tex).includes('\\\\'),q.tex);
- tested++;
+
+const page = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
+const source = page.match(/<script>([\s\S]+)<\/script>/)[1];
+const questionSource = source.slice(source.indexOf('const chapters'), source.indexOf('const mathNS'));
+const fusionSource = source.slice(source.indexOf('function fusion('), source.indexOf('function fresh('));
+runInNewContext(questionSource + fusionSource + `
+let checked=0;
+const count=chapters.reduce((n,[,sections])=>n+sections.length,0);
+assert.equal(count,11);
+for (let unit=0;unit<count;unit++) {
+  for (let difficulty=0;difficulty<levels.length;difficulty++) {
+    for (let seed=0;seed<300;seed++) {
+      const random=rng(seed*198491317+18812987);
+      const q=question(unit,difficulty,random);
+      assert(q.verify(q.answer),q.q);
+      assert.equal(new Set(q.choices).size,4,q.q);
+      assert.equal(q.choices.filter(q.verify).length,1,q.q);
+      const core=fusion(q,random);
+      assert.equal(core.right.length,4,q.q);
+      assert.equal(core.right.filter(value=>q.verify(core.combine(value))).length,1,q.q);
+      checked++;
+    }
+  }
 }
-active=true;deadline=60000;
-for(round=0;round<6;round++){
- const [red,blue]=teams;red.score=0;blue.score=0;fresh(red);fresh(blue);
- for(let i=0;i<10;i++){
-  if(round===0){choose(red,red.tiles.indexOf(red.tex));choose(red,red.tiles.indexOf(red.target))}
-  else if(round===1){const j=red.tiles.findIndex((a,j)=>red.tiles.some((b,k)=>j!==k&&a+b===red.target));choose(red,j);choose(red,red.tiles.findIndex((v,k)=>k!==j&&v+red.tiles[j]===red.target))}
-  else if(round===5){const lane=red.tiles.indexOf(red.target);for(let x=0;x<5;x++)mazeMove(red,[1,0]);for(let y=0;y<lane;y++)mazeMove(red,[0,1]);mazeMove(red,[1,0])}
-  else choose(red,red.tiles.indexOf(red.target));
- }
- assert.equal(red.score,100);assert.equal(blue.score,0);
- red.total+=red.score;red.results.push(red.score);red.score=0;
-}
-assert.equal(teams[0].total,600);finish();
-console.log(tested+' generated questions checked; all six rounds solved independently; total 600.');
-`,ctx);
+console.log(checked+' 題通過題目驗算、唯一解與融合選項測試');
+`, {assert,console});
