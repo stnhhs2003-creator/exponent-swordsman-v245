@@ -40,7 +40,21 @@ for(round=0;round<6;round++){
   if(round===0){choose(red,red.tiles.indexOf(red.tex));choose(red,red.tiles.indexOf(red.target))}
   else if(round===1){const j=red.tiles.findIndex((a,j)=>red.tiles.some((b,k)=>j!==k&&a+b===red.target));choose(red,j);choose(red,red.tiles.findIndex((v,k)=>k!==j&&v+red.tiles[j]===red.target))}
   else if(round===5){const lane=red.tiles.indexOf(red.target);for(let x=0;x<5;x++)mazeMove(red,[1,0]);for(let y=0;y<lane;y++)mazeMove(red,[0,1]);mazeMove(red,[1,0])}
-  else choose(red,red.tiles.indexOf(red.target));
+  else if(round===3){
+   const hidden=red.tiles.findIndex((_,idx)=>!moleVisible(red,idx));
+   const scoreBefore=red.score;
+   choose(red,hidden);
+   assert.equal(red.score,scoreBefore);
+   const bluePhase=blue.molePhase;
+   while(!moleVisible(red,red.tiles.indexOf(red.target)))advanceAction(red,red.motionAt+1200);
+   choose(red,red.tiles.indexOf(red.target));
+   assert.equal(blue.molePhase,bluePhase);
+  }else if(round===4){
+   const blueClaw=blue.claw;
+   while(red.claw!==red.tiles.indexOf(red.target))advanceAction(red,red.motionAt+700);
+   dropClaw(red);
+   assert.equal(blue.claw,blueClaw);
+  }else choose(red,red.tiles.indexOf(red.target));
  }
  assert.equal(active,false);
  assert.equal(red.results[round],100);
