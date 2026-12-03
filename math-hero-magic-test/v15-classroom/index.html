@@ -1,0 +1,455 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>數學勇者・魔境尋寶｜魔法森林｜開發預覽</title><style>
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#071915;color:#fff;font:16px system-ui;display:grid;place-items:center;min-height:100dvh}main{width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.77778));aspect-ratio:16/9;display:grid;grid-template-rows:9% 61% 30%;background:#12372d;overflow:hidden}header{display:flex;align-items:center;justify-content:space-between;padding:0 2%;font-size:clamp(12px,2vw,23px)}canvas{width:100%;height:100%;min-height:0}footer{display:grid;grid-template-columns:28fr 44fr 28fr;gap:4px;padding:4px 8px;min-height:0}button{font:inherit;color:white;background:#25594b;border:1px solid #92d3a7;border-radius:8px;touch-action:none;min-height:0}button:disabled{opacity:.45}#pad{display:grid;grid-template:repeat(2,1fr)/repeat(3,1fr);gap:4px}#up{grid-column:2}#left{grid-row:2;grid-column:1}#down{grid-row:2;grid-column:2}#right{grid-row:2;grid-column:3}#quiz{display:grid;grid-template-rows:1fr 1fr 1fr;min-height:0;text-align:center}.fraction{display:inline-grid;vertical-align:middle;text-align:center;font-size:.76em;line-height:1.05;margin:0 .12em}.fraction span:first-child{border-bottom:1px solid currentColor;padding:0 .12em .08em}#q{font-size:clamp(12px,2.3vw,26px);align-self:center}#answers{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#msg{font-size:clamp(10px,1.5vw,17px);align-self:center}#actions{display:grid;grid-template:repeat(3,1fr)/repeat(2,1fr);gap:4px}select{max-width:37%;font:inherit;color:#fff;background:#16382e;border:1px solid #85ac90;border-radius:6px}#actions button{font-size:clamp(9px,1.6vw,16px)}button:active{background:#589a69}@media(orientation:portrait){body:after{content:'建議橫向遊玩';position:fixed;bottom:10%;color:#9ad1b1}} main{position:relative}#story{position:absolute;left:30%;right:2%;bottom:31%;max-height:57%;overflow:auto;background:#102b23f5;border:2px solid #d1b873;border-radius:12px;padding:1.2%;display:grid;grid-template-columns:20% 1fr;gap:10px;z-index:4;font-size:clamp(10px,1.7vw,20px);box-shadow:0 4px 18px #0008}#story[hidden]{display:none}#story svg{width:100%;align-self:center}#story h3{margin:0;color:#f4dc9a;font-size:1em}#story p{margin:4px 0}#story button{padding:.3em .7em;margin:2px}#quest{position:absolute;top:10%;left:2%;max-width:57%;background:#132d25df;border:1px solid #9dbb82;padding:.4em .7em;border-radius:8px;font-size:clamp(10px,1.5vw,18px);pointer-events:none}#storyTools{display:flex;gap:4px;grid-column:1/-1}#storyTools button{flex:1}#storyTools button{font-size:clamp(9px,1.3vw,15px)} 
+/* Safe 16:9 single-operator layout */
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{min-height:0;height:100dvh;max-height:100dvh;background:radial-gradient(ellipse at center,#234638,#080f12 80%);user-select:none}
+main{container-type:inline-size;min-width:0;min-height:0;max-width:100%;grid-template-rows:minmax(0,10fr) minmax(0,58fr) minmax(0,32fr);box-shadow:0 0 32px #0009}
+header{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.7fr) minmax(0,1.3fr);gap:1%;padding:0 1.5%;min-width:0;min-height:0;font-size:2cqw;background:linear-gradient(#304638,#14241d);border-bottom:1px solid #a58b55}
+header>*{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header b{color:#f9dfa3}#hud{font-size:1.75cqw}header select{width:100%;max-width:100%;height:78%;padding:0 .4em;font-size:1.9cqw}#heroChoice{height:78%;padding:0;font-size:1.8cqw}
+canvas{display:block;min-width:0;min-height:0;object-fit:fill}
+footer{grid-template-columns:minmax(0,25fr) minmax(0,50fr) minmax(0,25fr);gap:1cqw;padding:.7cqw 1cqw;background:linear-gradient(#192e25,#0c1915);border-top:1px solid #b69a59;min-height:0;min-width:0}
+footer>*{min-width:0;min-height:0}button{background:linear-gradient(#355c43,#183729);border:1px solid #8caa78;color:#f8f5e6;border-radius:.8cqw;padding:0;min-width:0;line-height:1.15}
+button:active{background:#8b793d}#pad,#actions,#answers{gap:.55cqw;min-height:0;min-width:0}#pad button{font-size:3.1cqw}#actions button,#storyTools button{font-size:1.8cqw}#storyTools{min-height:0;gap:.5cqw}#quiz{grid-template-rows:minmax(0,1fr) minmax(0,1.05fr) minmax(0,.85fr);padding:0 .5cqw}
+#q{font-size:2.4cqw;line-height:1.12;overflow:auto}#answers button{font-size:2.8cqw;font-weight:bold;background:linear-gradient(#5b6140,#333d28);border-color:#c1a66b}#msg{font-size:1.65cqw;line-height:1.15;overflow:auto;color:#f3db9d}
+#story{left:28%;right:2%;bottom:33%;max-height:51%;grid-template-columns:minmax(0,19%) minmax(0,1fr);gap:1cqw;font-size:2cqw;padding:1cqw;background:linear-gradient(135deg,#183b2e,#101e19);border:1px solid #d1b873;box-shadow:0 3px 20px #000b,inset 0 0 0 2px #bfa06a33}
+#story svg{max-height:16cqw}#story p{margin:.5cqw 0;line-height:1.35}#story button{font-size:1.85cqw;padding:.45cqw 1.4cqw}#quest{top:11%;font-size:1.7cqw;border-color:#bcaa72;color:#f7e2ac}
+@media(orientation:portrait){body:after{bottom:5%;font-size:12px}}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{display:flex;align-items:center;justify-content:center;padding:0}main{flex:none;width:min(var(--safeW,100vw),calc(var(--safeH,100dvh)*16/9));height:min(var(--safeH,100dvh),calc(var(--safeW,100vw)*9/16));aspect-ratio:16/9;grid-template-rows:minmax(0,9fr) minmax(0,57fr) minmax(0,34fr)}header{font-size:1.65cqw;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr) minmax(0,1.1fr)}header b{font-size:1.8cqw}#hud{font-size:1.65cqw}footer{grid-template-columns:minmax(0,24fr) minmax(0,50fr) minmax(0,26fr);padding:.6cqw 1cqw;gap:1cqw;overflow:hidden}#pad{position:relative;display:grid;place-items:center;touch-action:none;min-height:0}#pad>button{display:none}#stick{position:relative;width: min(16cqw,100%);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#314e43 0%,#172e27 65%,#a58b55 67%,#172e27 70%);border:1px solid #bea367;touch-action:none;box-shadow:inset 0 3px 8px #000a}#stick:before{content:'▲';position:absolute;top:5%;left:45%;color:#c8dab8;font-size:1.6cqw}#stick:after{content:'▼';position:absolute;bottom:5%;left:45%;color:#c8dab8;font-size:1.6cqw}#knob{position:absolute;left:50%;top:50%;width:48%;height:48%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 25%,#c7e0be,#4a7158 60%,#254438);border:1px solid #e5d29d;box-shadow:0 3px 7px #0009;pointer-events:none}#actions{grid-template-rows:repeat(3,minmax(0,1fr))}#interact,#cast{font-weight:bold;font-size:2.15cqw}#restart{font-size:1.5cqw;opacity:.85}#story{bottom:35%;font-size:1.9cqw;max-height:49%;left:33%}#story svg{max-height:13cqw}#story button{padding:.4cqw 1.4cqw}#version{color:#dec994;font-size:1.2cqw;margin-left:.4cqw}button,main{-webkit-tap-highlight-color:transparent}#answers button{touch-action:manipulation}#storyTools[hidden]{display:none}#storyTools{position:absolute;right:1%;bottom:34%;z-index:8;width:25%;padding:1cqw;background:#102a22;border:1px solid #c8b477;border-radius:1cqw;display:grid;grid-template-columns:1fr;gap:.6cqw}#storyTools button{min-height:4cqw}#actions{grid-template-rows:repeat(2,minmax(0,1fr))}#menuToggle{font-size:1.7cqw}#answers button{position:relative}#answers button:before{content:attr(data-key);position:absolute;top:.15em;left:.3em;color:#e7c985;font-size:.55em} </style></head><body><main><header><b>魔法森林 <small id="version">V1.5</small></b><span id="hud"></span><select id="mode" aria-label="數學模式"><option value="">綜合冒險</option><optgroup label="七年級上學期・教師指定">
+<option value="seal">指數律</option>
+<option value="fractions">分數四則</option>
+<option value="expression">一元一次式</option>
+<option value="gate">一元一次方程式</option>
+<option value="gcdLcm">最大公因數與最小公倍數</option>
+<option value="signed">正負數四則</option>
+<option value="prime">因數倍數與質數</option>
+</optgroup><optgroup label="冒險延伸"><option value="geometry">幾何推理</option><option value="key">生活應用</option></optgroup></select><button id="heroChoice" hidden disabled>星辰劍士</button></header><canvas id="world" width="960" height="366"></canvas><aside id="quest" aria-live="polite"></aside><section id="story" hidden role="region" aria-label="劇情對話"><svg viewBox="0 0 100 124" aria-label="森林精靈艾莉亞原創向量立繪"><defs><linearGradient id="hair" x2="1" y2="1"><stop stop-color="#f5f9e6"/><stop offset="1" stop-color="#819f9b"/></linearGradient></defs><path fill="url(#hair)" d="M17 90Q3 12 50 7Q92 8 85 96Z"/><path fill="#e8c8a3" d="M24 37L6 30 24 57M76 37L94 30 76 57"/><ellipse cx="50" cy="42" rx="25" ry="30" fill="#f0d4b5"/><path fill="url(#hair)" d="M22 37Q10 0 58 8Q84 13 79 42L56 19 39 32Z"/><path fill="#276c4e" stroke="#d9b76c" stroke-width="2" d="M8 124Q12 77 39 73L50 85 61 73Q88 77 92 124Z"/><path fill="#b8e8bd" d="M43 83L50 76 57 83 50 94Z"/><path stroke="#304e42" stroke-width="3" d="M31 40h9m20 0h9"/><circle cx="36" cy="44" r="3" fill="#337b66"/><circle cx="64" cy="44" r="3" fill="#337b66"/><path id="elfMouth" d="M42 59Q50 66 58 59" fill="none" stroke="#a65e5c" stroke-width="2"/></svg><div><h3>森林精靈・艾莉亞</h3><p id="storyText"></p><div><button id="storyNext">繼續</button><button id="storySkip">略過</button></div></div></section><footer><div id="pad"><div id="stick" role="group" aria-label="八方向虛擬搖桿"><div id="knob"></div></div><button id="up" aria-label="上">▲</button><button id="left" aria-label="左">◀</button><button id="down" aria-label="下">▼</button><button id="right" aria-label="右">▶</button></div><div id="quiz"><div id="q"></div><div id="answers"></div><div id="msg" aria-live="polite"></div></div><div id="actions"><button id="interact">調查／開寶箱</button><button id="cast">施法 J</button><button id="dash">閃避 K</button><button id="menuToggle" aria-expanded="false">選單 ☰</button><div id="storyTools" hidden><button id="restart">重來</button><button id="reread">重讀劇情</button><button id="hint">智慧提示</button></div></div></footer></main><script type="module">
+import {createMagic,resolveSpell} from '../magic.mjs';
+const $=id=>document.getElementById(id),ctx=$('world').getContext('2d'),W=960,H=366,unit=30,magic=createMagic();
+const keys=new Set(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),random=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+let hero,enemies,gate,seal,secret,chest,q,id,phase,fx,solved,coins,last=0,inv=0,audio;
+let charge,dashTime,dashCooldown,dashVector,castTime,hasKey,shrineUsed;const shrine={x:21,y:3};
+let storySeen=new Set(),storyLines=[],storyIndex=0,storyKey='',hintLevel=0,gateMistakes=0,guideIdle=0;
+const stories={intro:['勇者，森林被古老的數學封印困住了。','沿金色足跡前進，靠近石門後按調查。'],gate:['石門刻著一元一次方程式。','運用等量公理，讓等號兩邊保持平衡。'],opened:['封印已解除！等石門完全升起，再穿越石門。','沿發光道路前往下一個魔法封印。']};
+function showStory(key,repeat=false){if(!repeat&&storySeen.has(key))return;storySeen.add(key);storyKey=key;storyLines=stories[key];storyIndex=0;keys.clear();$('story').hidden=false;paintStory()}
+function paintStory(){$('storyText').textContent=storyLines[storyIndex];$('storyNext').textContent=storyIndex===storyLines.length-1?'完成':'繼續';$('elfMouth').setAttribute('d',storyKey==='gate'?'M44 60H56':'M42 59Q50 66 58 59')}
+function closeStory(){$('story').hidden=true;keys.clear()}
+$('storyNext').onclick=()=>{unlockAudio();if(++storyIndex>=storyLines.length)closeStory();else paintStory()};
+$('storySkip').onclick=()=>{unlockAudio();closeStory()};
+$('reread').onclick=()=>showStory(storyKey||'intro',true);
+$('hint').onclick=()=>{unlockAudio();if(q&&phase==='gate'){hintLevel=Math.min(3,hintLevel+1);const {a,b,total}=q.gateData;msg(['先將等號兩邊同減 '+b,'得到 '+a+'x = '+(total-b)+'，再同除以 '+a,'完整解法：x = '+(total-b)+' ÷ '+a+' = '+q.correct][hintLevel-1])}else{guideIdle=16;msg('跟隨金色足跡前往目前任務')}};
+function questTarget(){if(phase==='explore')return !gate.open?gate:!seal.open?seal:!secret.open?secret:{x:17,y:6};if(phase==='treasure')return chest;return null}
+function guideDraw(){const target=questTarget();$('quest').textContent=phase==='win'?'任務完成：森林尋寶成功':phase==='lose'?'挑戰失敗，請重來':phase==='gate'?'任務：解開石門方程式':phase==='explore'?(!gate.open?'任務：前往古代石門':!seal.open?'任務：解除魔法封印':!secret.open?'任務：尋找幾何石板':'任務：前往森林深處'):phase==='treasure'?'任務：取得寶箱':'任務：完成目前數學挑戰';if(!target||!$('story').hidden)return;const dx=target.x-hero.x,dy=target.y-hero.y,d=Math.hypot(dx,dy);for(let i=1;i<=Math.min(7,Math.floor(d/.45));i++){const f=i*.45/d;ctx.save();ctx.globalAlpha=.55+.35*Math.sin(last/350-i*.5);ctx.shadowColor='#ffe98a';ctx.shadowBlur=guideIdle>=15?15:6;circle(hero.x+dx*f,hero.y+dy*f,3,'#ffe98a');ctx.restore()}}
+let female=false,walk=0,facing=1,bossAdded=false,nextNote=0,noteIndex=0;const msg=t=>$('msg').textContent=t;
+function reset(){storySeen.clear();hintLevel=0;gateMistakes=0;guideIdle=0;closeStory();charge=null;dashTime=0;dashCooldown=0;dashVector=[1,0];castTime=0;hasKey=false;shrineUsed=false;bossAdded=false;walk=0;facing=1;noteIndex=0;magic.reset();keys.clear();hero={x:3,y:6,hp:5,maxHp:5};enemies=[{x:18,y:4,hp:3,kind:'runner'},{x:20,y:8,hp:3,kind:'caster'},{x:23,y:5,hp:3,kind:'runner'},{x:25,y:8,hp:3,kind:'caster'}];gate={x:7,y:6,open:false,progress:0};seal={x:12,y:6,open:false,progress:0};secret={x:16,y:6,open:false,progress:0};chest={x:28,y:6,open:false};id=0;phase='explore';fx=[];solved=0;coins=0;inv=0;q=null;msg('前往古代石門，靠近自動解題');renderQuestion();hud();showStory('intro')}
+function hud(){$('hud').textContent='生命 '+hero.hp+'/'+hero.maxHp+'　連擊 '+magic.streak+'/6　金幣 '+coins}
+function renderMath(element,text){
+  const parts=String(text).split(/(−?\d+\/\d+)/);
+  element.textContent='';
+  for(const part of parts){
+    if(!/^(−?\d+)\/(\d+)$/.test(part)){element.append(part);continue}
+    const [numerator,denominator]=part.split('/');
+    const fraction=document.createElement('span');
+    fraction.className='fraction';
+    for(const value of [numerator,denominator]){
+      const line=document.createElement('span');
+      line.textContent=value;
+      fraction.append(line);
+    }
+    element.append(fraction);
+  }
+}
+function renderQuestion(){$('q').textContent=q?q.text:phase==='win'?'森林尋寶成功！':phase==='lose'?'挑戰失敗':phase==='explore'?(!gate.open?'前往古代石門':!seal.open?'前往魔法封印':'尋找幾何石板'):phase==='treasure'?'前往金色寶箱':charge?'移動接近敵人，再按施法':'擊敗森林守衛';$('answers').replaceChildren();if(q){$('q').dataset.latex=q.latex;renderMath($('q'),q.text);}else delete $('q').dataset.latex;if(q)q.options.forEach((v,i)=>{let b=document.createElement('button');b.dataset.key=i+1;renderMath(b,v);const current=q;b.onclick=()=>{if(q===current)answer(v)};$('answers').append(b)})}
+const semesterUnits=['seal','fractions','expression','gate','gcdLcm','signed','prime'];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const displayInteger=n=>String(n).replace('-', '−');
+const superscript=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+function semesterProblems(){
+  const a=random(2,9), b=random(2,9), c=random(2,9), d=random(2,9);
+  const operatorIndex=random(0,3);
+  const sign=['＋','−','×','÷'][operatorIndex];
+  const [fractionNumerator,fractionDenominator]=[
+    [a*d+b*c,c*d],[a*d-b*c,c*d],[a*b,c*d],[a*d,c*b]
+  ][operatorIndex];
+  const fractionText=(numerator,denominator)=>{
+    const divisor=gcd(numerator,denominator);
+    const top=numerator/divisor,bottom=denominator/divisor;
+    return bottom===1?displayInteger(top):displayInteger(top)+'/'+bottom;
+  };
+  const fractionCheck=value=>{
+    const [top,bottom=1]=value.replace('−','-').split('/').map(Number);
+    return [
+      top*c*d===bottom*(a*d+b*c),
+      top*c*d===bottom*(a*d-b*c),
+      top*c*d===bottom*a*b,
+      top*c*b===bottom*a*d
+    ][operatorIndex];
+  };
+  const left=-a*b, right=b;
+  const signedAnswer=[left+right,left-right,left*right,left/right][operatorIndex];
+  const signedCheck=value=>[
+    value-right===left,value+right===left,value/right===left,value*right===left
+  ][operatorIndex];
+  const first=2**(a%3+1)*3**(b%2+1), second=2**(c%3+1)*3**(d%2+1);
+  const findGcd=random(0,1)===0, commonFactor=gcd(first,second);
+  const useFactors=random(0,1)===0;
+  const factorText=(two,three)=>'2'+superscript(two)+' × 3'+superscript(three);
+  const firstText=useFactors?'（'+factorText(a%3+1,b%2+1)+'）':first;
+  const secondText=useFactors?'（'+factorText(c%3+1,d%2+1)+'）':second;
+  const factor=random(2,9), quotient=random(2,9), multiple=factor*quotient;
+  const prime=random(11,37), primeSet=[11,13,17,19,23,29,31,37];
+  const primeAnswer=primeSet.find(candidate=>candidate>=prime);
+  const isPrime=value=>value>1&&Array.from({length:Math.floor(Math.sqrt(value))-1},(_,i)=>i+2).every(divisor=>value%divisor!==0);
+  return {
+    fractions:{
+      text:a+'/'+c+' '+sign+' '+b+'/'+d+' = ?',
+      latex:'\\frac{'+a+'}{'+c+'}'+['+','-','\\times','\\div'][operatorIndex]+'\\frac{'+b+'}{'+d+'}=?',
+      estimate:fractionText(fractionNumerator,fractionDenominator),
+      options:[-2,-1,0,1].map(offset=>fractionText(fractionNumerator+offset,fractionDenominator)),
+      verify:fractionCheck
+    },
+    expression:{
+      text:'化簡 '+a+'x ＋ '+b+'x − '+c+'x，x 的係數為？',
+      latex:a+'x+'+b+'x-'+c+'x=?',estimate:a+b-c,
+      verify:value=>value*2===a*2+b*2-c*2
+    },
+    gcdLcm:{
+      text:firstText+' 與 '+secondText+' 的'+(findGcd?'最大公因數':'最小公倍數')+'為？',
+      latex:'\\'+(findGcd?'gcd':'operatorname{lcm}')+'('+first+','+second+')=?',
+      estimate:findGcd?commonFactor:first*second/commonFactor,
+      verify:value=>{
+        if(value<=0)return false;
+        if(findGcd)return first%value===0&&second%value===0&&
+          !Array.from({length:Math.min(first,second)-value},(_,i)=>value+i+1).some(n=>first%n===0&&second%n===0);
+        if(value%first!==0||value%second!==0)return false;
+        for(let multiple=first;multiple<value;multiple+=first)if(multiple%second===0)return false;
+        return true;
+      }
+    },
+    signed:{
+      text:'('+displayInteger(left)+') '+sign+' '+right+' = ?',
+      latex:'('+left+')'+['+','-','\\times','\\div'][operatorIndex]+right+'=?',estimate:signedAnswer,verify:signedCheck
+    },
+    prime:random(0,1)?{
+      text:'下列哪一個數是 '+factor+' 的倍數？',
+      latex:'\\text{找出 }'+factor+'\\text{ 的倍數}',estimate:multiple,
+      options:[multiple-1,multiple,multiple+1,multiple+factor+1],
+      verify:value=>value%factor===0
+    }:{
+      text:'下列哪一個數是質數？',
+      latex:'\\text{下列哪一個數是質數？}',estimate:primeAnswer,
+      options:[a*b,c*d,primeAnswer,2*(a+b)].filter((value,i,list)=>list.indexOf(value)===i),
+      verify:isPrime
+    }
+  };
+}
+function question(){
+  const x=random(-8,12), a=random(2,7), b=random(1,12), angle=random(35,75);
+  const total=a*x+b, power=a+b, cost=a*b;
+  const problems={
+    ...semesterProblems(),
+    gate:{text:a+'x + '+b+' = '+total,latex:a+'x+'+b+'='+total,estimate:x,gateData:{a,b,total},verify:v=>a*v+b===total},
+    seal:{text:'2'+superscript(a)+' × 2'+superscript(b)+' = 2 的幾次方？',latex:'2^{'+a+'}\\times 2^{'+b+'}=2^x',estimate:power,verify:v=>2**v===2**a*2**b},
+    geometry:{text:'△ABC 中，∠A = '+angle+'°，∠B = 60°，∠C = ?',latex:'\\angle A='+angle+'^\\circ,\\;\\angle B=60^\\circ,\\;\\angle C=?',diagram:[angle,60],estimate:120-angle,verify:v=>v+angle+60===180},
+    key:{text:'每袋 '+a+' 枚金幣，買 '+b+' 袋，共幾枚？',latex:a+'\\times '+b+'=?',estimate:cost,verify:v=>v/b===a}
+  };
+  const units=semesterUnits;
+  const unit=phase==='fight'||phase==='shield'?($('mode').value||units[id%units.length]):phase;
+  const problem=problems[unit];
+  const options=problem.options??[problem.estimate-2,problem.estimate-1,problem.estimate,problem.estimate+2];
+  for(let composite=4;options.length<4;composite+=2){
+    if(!options.includes(composite))options.push(composite);
+  }
+  const verified=options.filter(problem.verify);
+  if(verified.length!==1||verified[0]!==problem.estimate)throw Error('題目驗算失敗');
+  for(let i=options.length-1;i>0;i--){const j=random(0,i);[options[i],options[j]]=[options[j],options[i]]}
+  q={id:++id,text:problem.text,latex:problem.latex,diagram:problem.diagram,gateData:problem.gateData,correct:verified[0],options};
+  renderQuestion();
+}
+function sound(tier){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=[160,330,660,220,440,880,110][tier];o.type=tier===3?'triangle':'sine';g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.24)}catch{}}
+function battleQuestion(){
+  const boss=enemies.find(e=>e.boss&&e.hp>0);
+  phase=boss?.shield?'shield':'fight';
+  question();
+}
+function answer(value){
+  if(!q||!$('story').hidden)return;
+  if(phase==='gate'&&value!==q.correct){magic.answer(q.id+'-wrong-'+(++gateMistakes),false);sound(0);hud();$('hint').click();return;}
+  const current=q;
+  q=null;
+  const correct=value===current.correct;
+  const spell=magic.answer(current.id,correct);
+  if(!correct){sound(0);msg('正解為 '+current.correct+'，再試一題');question();hud();return}
+  solved++;
+  if(phase==='gate'||phase==='seal'||phase==='geometry'){
+    const obstacle={gate,seal,geometry:secret}[phase];
+    obstacle.open=true;
+    fx.push({...obstacle,t:0,color:spell.color,tier:spell.tier});
+    msg({gate:'石門已開，前往魔法封印',seal:'封印已解，尋找幾何石板',geometry:'隱藏道路已開，前往森林深處'}[phase]);
+    phase='explore';
+    if(current.gateData){hintLevel=0;gateMistakes=0;showStory('opened')}
+  }else if(phase==='key'){
+    hasKey=true;phase='treasure';msg('取得寶箱鑰匙，靠近寶箱按 E 開啟');
+  }else if(phase==='shield'){
+    const boss=enemies.find(e=>e.boss&&e.hp>0);
+    boss.shield--;
+    fx.push({...boss,t:0,color:'#95dcff',tier:spell.tier});
+    msg(boss.shield?'護盾剩餘 '+boss.shield+' 層':'護盾粉碎！答對後自動施法');
+    battleQuestion();
+  }else{
+    charge=spell;
+    msg(spell.name+'已蓄力，靠近敵人自動施法');
+    if(enemies.some(e=>e.hp>0&&distance(hero,e)<=5))cast();
+  }
+  sound(spell.tier);renderQuestion();hud();
+}
+function cast(){
+  unlockAudio();
+  if(!$('story').hidden||!charge||phase!=='fight')return;
+  const target=enemies.filter(e=>e.hp>0).sort((a,b)=>distance(a,hero)-distance(b,hero))[0];
+  if(!target||distance(hero,target)>5){msg('敵人超出施法距離');return}
+  const spell=charge;charge=null;castTime=.3;
+  resolveSpell(spell,hero,enemies,target);
+  fx.push({...target,t:0,color:spell.color,tier:spell.tier});
+  msg(spell.name+'！');sound(spell.tier);
+  if(!enemies.some(e=>e.hp>0)){
+    if(bossAdded){phase='treasure';msg('森林魔王已擊敗，去金色寶箱找鑰匙');renderQuestion();hud();return}
+    bossAdded=true;
+    enemies.push({x:25,y:6,hp:6,shield:3,boss:true,kind:'boss'});
+    msg('森林魔王現身，解題破除三層護盾');
+  }
+  battleQuestion();hud();
+}
+function movement(){
+  return [Number(keys.has('right'))-Number(keys.has('left')),Number(keys.has('down'))-Number(keys.has('up'))];
+}
+function dash(){
+  unlockAudio();
+  if(!$('story').hidden||dashCooldown>0||phase==='win'||phase==='lose')return;
+  const [dx,dy]=movement(), length=Math.hypot(dx,dy);
+  dashVector=length?[dx/length,dy/length]:[facing,0];
+  dashTime=.18;dashCooldown=.85;inv=Math.max(inv,.24);
+}
+function openChest(){
+  if(!hasKey||chest.open)return;
+  chest.open=true;coins=100;phase='win';noteIndex=0;nextNote=0;q=null;keys.clear();sound(5);
+  msg('取得森林寶藏！');renderQuestion();hud();
+}
+function interact(){
+  unlockAudio();if(!$('story').hidden)return;
+  if(secret.open&&!shrineUsed&&distance(hero,shrine)<1.5&&phase!=='win'&&phase!=='lose'){
+    shrineUsed=true;hero.hp=hero.maxHp;msg('瀑布旁的泉水恢復了生命');hud();return;
+  }
+  if(q)return;
+  if(phase==='explore'){
+    const next=[[gate,'gate','古代石門'],[seal,'seal','魔法封印'],[secret,'geometry','幾何石板']].find(([obstacle])=>!obstacle.open);
+    if(!next){msg('穿越隱藏道路，前往森林深處');return}
+    const [obstacle,unit,name]=next;
+    if(distance(hero,obstacle)>=2){msg('請先靠近'+name);return}
+    phase=unit;hintLevel=0;gateMistakes=0;question();msg('解開'+name+'的數學機關');if(unit==='gate')showStory('gate');
+  }else if(phase==='treasure'){
+    if(distance(hero,chest)>2){msg('請先靠近金色寶箱');return}
+    if(hasKey)openChest();
+    else{phase='key';question();msg('解出生活應用題，取得鑰匙')}
+  }
+}
+function update(dt){
+  musicTick();if(!$('story').hidden)return;guideIdle=keys.size?0:guideIdle+dt;
+  if(phase==='lose')return;
+  fx=fx.filter(effect=>(effect.t+=dt)<.7);
+  if(phase==='win'){walk+=dt*7;return}
+  let [dx,dy]=q?[0,0]:movement();
+  let length=Math.hypot(dx,dy)||1;
+  dx/=length;dy/=length;
+  const speed=dashTime>0?16:5;
+  if(dashTime>0)[dx,dy]=dashVector;
+  if(dx||dy){walk+=dt*12;if(dx)facing=Math.sign(dx)}
+  const nextX=clamp(hero.x+dx*speed*dt,1,30);
+  const nextY=clamp(hero.y+dy*speed*dt,1,11);
+  const barriers=[[gate,1.3],[seal,6],[secret,1.3]];
+  for(const [obstacle] of barriers)obstacle.progress=Math.min(1,obstacle.progress+(obstacle.open?dt*2:0));
+  const blocked=(x,y)=>barriers.some(([obstacle,width])=>Math.abs(x-obstacle.x)<.55&&(obstacle.progress<1||Math.abs(y-6)>width));
+  if(!blocked(nextX,hero.y))hero.x=nextX;
+  if(!blocked(hero.x,nextY))hero.y=nextY;
+  if(phase==='explore'&&!q){const obstacle=[gate,seal,secret].find(o=>!o.open);if(obstacle&&distance(hero,obstacle)<1.8){keys.clear();interact();return;}}
+  if(phase==='treasure'&&!q&&distance(hero,chest)<1.8){if(!hasKey){keys.clear();interact();return;}else msg('寶箱已解鎖，按 E 或調查開啟');}
+  if(phase==='fight'&&charge&&enemies.some(e=>e.hp>0&&distance(hero,e)<=5)){cast();}
+  if(phase==='explore'&&secret.progress===1&&hero.x>secret.x+.7){msg('森林守衛出現，答題蓄力');battleQuestion()}
+  dashTime=Math.max(0,dashTime-dt);dashCooldown=Math.max(0,dashCooldown-dt);
+  castTime=Math.max(0,castTime-dt);inv=Math.max(0,inv-dt);
+  $('dash').disabled=dashCooldown>0;
+  if(phase!=='fight'&&phase!=='shield')return;
+  if(q)return; // group discussion: enemy attacks pause while answering
+  for(const enemy of enemies){
+    enemy.freeze=Math.max(0,(enemy.freeze||0)-dt);
+    enemy.hit=Math.max(0,(enemy.hit||0)-dt);
+    if(!enemy.hp||enemy.freeze)continue;
+    if(enemy.burn>0){
+      enemy.burn=Math.max(0,enemy.burn-dt);
+      if(!enemy.burn&&enemy.hp>1)enemy.hp--;
+    }
+    const range=enemy.boss?2.55:enemy.kind==='caster'?3.5:1.15;
+    const d=distance(enemy,hero);
+    if(enemy.windup>0){
+      enemy.windup-=dt;
+      if(enemy.windup>0)continue;
+      const aim=enemy.aim;
+      fx.push({...aim,t:0,color:'#f99479',tier:1});
+      if(!inv&&distance(hero,aim)<(enemy.boss?1.55:.85)){
+        hero.hp--;inv=1.25;hud();
+        if(hero.hp<=0){phase='lose';q=null;keys.clear();msg('生命耗盡，按重來再次挑戰');renderQuestion();break}
+      }
+      continue;
+    }
+    enemy.cooldown=Math.max(0,(enemy.cooldown||0)-dt);
+    if(d<range&&!enemy.cooldown){
+      enemy.aim={x:hero.x,y:hero.y};
+      enemy.windup=enemy.kind==='runner'?.42:.76;
+      enemy.cooldown=enemy.boss?1.25:1.8;
+    }else if(d>range*.75){
+      const pace=enemy.kind==='runner'?2:enemy.boss?1.25:.85;
+      enemy.x=clamp(enemy.x+(hero.x-enemy.x)/d*pace*dt,secret.x+.65,30);
+      enemy.y=clamp(enemy.y+(hero.y-enemy.y)/d*pace*dt,1,11);
+    }
+  }
+}
+function unlockAudio(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})}catch{}}
+function musicTick(){if(!audio||audio.state!=='running'||document.hidden||phase==='lose')return;const now=audio.currentTime;if(nextNote>now+.1)return;const notes=phase==='win'?[523,659,784,1047]:(phase==='fight'||phase==='shield')?(bossAdded?[110,165,147,196]:[220,330,294,392]):[262,330,392,330,294,349,440,349];if(phase==='win'&&noteIndex>=4)return;const o=audio.createOscillator(),g=audio.createGain(),t=now+.02;o.type='triangle';o.frequency.value=notes[noteIndex++%notes.length];g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.035,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.35);nextNote=now+((phase==='fight'||phase==='shield')?.36:.55)}
+function shadow(x,y,r){ctx.fillStyle='#06151077';ctx.beginPath();ctx.ellipse(x,y,r,r*.32,0,0,Math.PI*2);ctx.fill()}
+function heroArt(){
+ const x=hero.x*unit,y=hero.y*unit,t=last/1000,step=keys.size?Math.sin(walk)*7:0,bob=keys.size?Math.abs(Math.sin(walk))*2:Math.sin(t*3)*.8;
+ shadow(x,y+13,20);ctx.save();ctx.translate(x,y-bob);ctx.scale(facing*1.33,1.33);ctx.rotate(dashTime?.22:0);if(inv>.3&&Math.sin(inv*35)>0)ctx.globalAlpha=.55;
+ const poly=(p,c,stroke)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}};
+ let metal=ctx.createLinearGradient(-13,0,13,0);metal.addColorStop(0,'#536982');metal.addColorStop(.4,'#eff6ff');metal.addColorStop(.65,'#a5b9ce');metal.addColorStop(1,'#43516a');
+ let cape=Math.sin(t*5)*3+(keys.size?6:0);
+ poly([[-9,-18],[-17-cape,5],[-19-cape,18],[-4,12],[7,-15]],'#17366d','#6389bf');
+ for(let k of [-1,1]){trail([[k*5,4],[k*5+step*k*.45,12],[k*6+step*k,20]],7,'#293348');trail([[k*5+step*k*.45,12],[k*6+step*k,19]],4,metal);ellipse(k*6+step*k+2,21,5,2.7,'#182436')}
+ poly([[-12,-15],[12,-15],[10,5],[0,10],[-10,5]],metal,'#d9ba72');poly([[-9,-11],[0,-5],[9,-11],[6,1],[0,5],[-6,1]],'#32568c','#e4c478');
+ for(let k of [-1,1]){ellipse(k*12,-13,7,5,metal);trail([[k*13,-9],[k*16,1]],5,metal)}
+ ellipse(0,-24,9,10,'#e4b992');trail([[-6,-20],[-1,-18],[5,-20]],1,'#b98165');poly([[-10,-25],[-9,-34],[-2,-37],[8,-33],[11,-25],[5,-29],[0,-24],[-5,-30]],'#202b3b');ellipse(4,-24,1.4,1.4,'#1c3750');trail([[-6,-26],[-3,-27]],1,'#29354a');trail([[2,-27],[6,-27]],1,'#29354a');ellipse(0,-5,3,3,'#94d9ff');
+ ctx.save();ctx.translate(15,2);ctx.rotate(phase==='win'?-.6:castTime?Math.sin(t*25)*1.1:keys.size?.22+Math.sin(walk)*.12:.12);
+ ctx.shadowColor='#65c8ff';ctx.shadowBlur=castTime?18:7;poly([[-2,0],[2,0],[4,-32],[0,-39],[-4,-32]],'#b9eaff','#57b9ff');ctx.shadowBlur=0;trail([[-6,-1],[6,-1]],3,'#d9b66a');trail([[0,0],[0,7]],3,'#544132');ctx.restore();
+ if(castTime){ctx.strokeStyle='#72d5ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(5,-5,29,18,0,-1.4,1.5);ctx.stroke()}
+ if(phase==='win'){ctx.strokeStyle='#ffe3a0';ctx.lineWidth=1;for(let i=0;i<8;i++){let a=i*Math.PI/4+t;trail([[Math.cos(a)*25,Math.sin(a)*25-9],[Math.cos(a)*33,Math.sin(a)*33-9]],2,'#ffe3a0')}}
+ ctx.restore();
+}
+function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x*unit,y*unit,r,0,Math.PI*2);ctx.fill()}
+function ellipse(x,y,rx,ry,color){
+  ctx.fillStyle=color;
+  ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,2*Math.PI);ctx.fill();
+}
+function trail(points,width,color){
+  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();
+  points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+  ctx.stroke();
+}
+function forestArt(){
+  const ground=ctx.createLinearGradient(0,0,W,H);
+  ground.addColorStop(0,'#142e29');ground.addColorStop(.5,'#325744');ground.addColorStop(1,'#23392e');
+  ctx.fillStyle=ground;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<155;i++){
+    const x=i*137%W,y=i*71%H;
+    ellipse(x,y,8+i%15,3+i%7,i%3?'#a3d87c14':'#070f1830');
+  }
+  const main=[[0,191],[115,174],[210,180],[320,196],[480,180],[590,197],[720,173],[880,181],[960,172]];
+  const branch=[[536,191],[589,121],[634,86],[702,77]];
+  trail(main,63,'#1b362e');trail(main,48,'#83765b');trail(main,38,'#a89970');
+  trail(branch,34,'#284538');trail(branch,23,'#887e62');
+  for(let i=0;i<130;i++){
+    const x=i*157%W,y=i*107%H;
+    if(y>148&&y<219)continue;
+    ellipse(x+3,y+4,8,3,'#101f2599');
+    trail([[x,y],[x-5,y-8],[x,y],[x+3,y-11],[x,y],[x+7,y-5]],1.6,i%4?'#73955e':'#d1a56f');
+  }
+  ellipse(725,52,91,35,'#172f37');
+  ellipse(725,54,78,28,'#316c69');
+  const fall=ctx.createLinearGradient(688,0,755,58);
+  fall.addColorStop(0,'#42697a');fall.addColorStop(.54,'#b9ece8');fall.addColorStop(1,'#5cb9ac');
+  ctx.fillStyle=fall;ctx.fillRect(695,0,56,54);
+  for(let i=0;i<12;i++){
+    const t=(last/23+i*17)%42;
+    trail([[699+i*4,t],[697+i*4,t+8]],1,'#e4fff7aa');
+    ellipse(692+i*6,53+i%3*3,4,2,'#c6f6e299');
+  }
+  for(let i=0;i<42;i++){
+    const x=(i*137)%960,y=i%2?18+i%5*9:310+i%4*10;
+    if(x>658&&x<784&&y<90)continue;
+    const size=16+i%5*3;
+    ellipse(x+13,y+13,size+8,11,'#112525a0');
+    trail([[x,y+13],[x-1,y-14]],6,'#594a3e');
+    for(let j=0;j<3;j++){
+      ellipse(x+j*5-5,y-10-j*5,size-j*3,size*.65,['#234a3b','#386448','#527858'][j]);
+      ellipse(x+j*4-8,y-14-j*6,size*.58,size*.28,'#b0c48025');
+    }
+  }
+  for(let i=0;i<13;i++){
+    const x=i*173%W,y=i%2?115+i%4*5:244+i%5*9;
+    ellipse(x+5,y+7,15,7,'#1126218b');
+    ellipse(x,y,13,8,'#536358');
+    ellipse(x-3,y-3,8,3,'#809077');
+  }
+  for(let i=0;i<4;i++){
+    const x=i*240+53, beam=ctx.createLinearGradient(x,0,x+113,H);
+    beam.addColorStop(0,'#fff2b33e');beam.addColorStop(1,'#fff2b300');
+    ctx.fillStyle=beam;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+24,0);ctx.lineTo(x+168,H);ctx.lineTo(x+110,H);ctx.fill();
+  }
+}
+function forestPolish(){
+  // Decorative layer only: collision and quest coordinates remain untouched.
+  ctx.save();
+  for(let i=0;i<24;i++){const x=(i*193+33)%W,y=i%2?34+i%4*12:H-29-i%4*12;if(x>655&&x<790&&y<100)continue;
+    const z=17+i%5*5;ellipse(x+7,y+10,z+8,10,'#081a16aa');
+    const bark=ctx.createLinearGradient(x-7,y,x+8,y);bark.addColorStop(0,'#241e19');bark.addColorStop(.5,'#87694c');bark.addColorStop(1,'#352a22');ctx.fillStyle=bark;ctx.fillRect(x-5,y-28,10,36);
+    for(let j=0;j<5;j++){let a=j*1.256,xx=x+Math.cos(a)*z*.44,yy=y-28+Math.sin(a)*z*.28;const g=ctx.createRadialGradient(xx-5,yy-7,2,xx,yy,z);g.addColorStop(0,'#799e58');g.addColorStop(.55,'#315d3b');g.addColorStop(1,'#142e27');ellipse(xx,yy,z*.83,z*.59,g);}
+  }
+  for(let i=0;i<65;i++){let x=(i*149+17)%W,y=(i*83+21)%H;if(y>135&&y<230)continue;let c=i%3?'#b2c67a':'#e1c08a';ellipse(x,y,2,1.2,c);ellipse(x+3,y-2,1.6,1.2,c);}
+  for(let i=0;i<22;i++){let x=(i*151+last*.009)%W,y=32+(i*79)%300+Math.sin(last*.0018+i)*9;let g=ctx.createRadialGradient(x,y,0,x,y,6);g.addColorStop(0,'#ffedacbb');g.addColorStop(1,'#ffedac00');ellipse(x,y,6,6,g);}
+  const v=ctx.createRadialGradient(W*.49,H*.5,100,W*.49,H*.5,W*.58);v.addColorStop(0,'#07150d00');v.addColorStop(1,'#07150d65');ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
+  ctx.restore();
+}
+function ancientTreeArt(e){
+ const x=e.x*unit,y=e.y*unit,t=last/1000,sway=Math.sin(t*2.5)*3;shadow(x,y+18,40);ctx.save();ctx.translate(x,y);
+ let bark=ctx.createLinearGradient(-28,0,28,0);bark.addColorStop(0,'#382b23');bark.addColorStop(.48,'#92704a');bark.addColorStop(1,'#443729');
+ for(let k of [-1,1]){trail([[k*8,8],[k*18,22],[k*31,24]],11,bark);trail([[k*17,-8],[k*34,-17+sway],[k*42,-5+sway]],12,bark);trail([[k*31,-15+sway],[k*42,-29+sway]],5,'#695034')}
+ ellipse(0,-5,25,34,bark);for(let i=0;i<5;i++)trail([[-18+i*8,-25],[-15+i*8,-5],[-18+i*8,18]],2,'#3d2d24');
+ for(let i=0;i<7;i++){let a=i*Math.PI/6;ellipse(Math.cos(a)*28,-33-Math.sin(a)*14,15,11,i%2?'#436a36':'#71904a')}
+ ctx.shadowColor='#ffb84f';ctx.shadowBlur=13;ellipse(-8,-13,4,3,'#ffce69');ellipse(8,-13,4,3,'#ffce69');ellipse(0,3,6,8,'#a5e982');ctx.shadowBlur=0;trail([[-8,-2],[0,1],[8,-2]],2,'#251c19');ctx.restore();
+}
+function gatePolish(){
+ const x=gate.x*unit;ctx.save();
+ const stone=ctx.createLinearGradient(x-26,0,x+26,0);stone.addColorStop(0,'#303e39');stone.addColorStop(.45,'#a0aa8d');stone.addColorStop(1,'#4b5549');
+ for(const y of [0,236]){let h=y?H-236:130;ctx.fillStyle=stone;ctx.fillRect(x-20,y,40,h);for(let j=y+8;j<y+h-5;j+=22){ctx.strokeStyle='#c4c6a766';ctx.strokeRect(x-18,j,36,19);trail([[x-16,j+18],[x-10,j+9]],1,'#577b47')}}
+ ctx.fillStyle='#c3b17a';ctx.fillRect(x-24,122,48,8);ctx.fillRect(x-24,236,48,8);
+ if(gate.progress<1){ctx.beginPath();ctx.rect(x-19,130,38,106);ctx.clip();ctx.translate(x,181-108*gate.progress);ctx.shadowColor='#c4ff8d';ctx.shadowBlur=12;ctx.strokeStyle='#c8ec99';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.stroke();trail([[0,-9],[7,0],[0,9],[-7,0],[0,-9]],2,'#e4ffbd');ctx.shadowBlur=0}
+ ctx.restore();
+}
+function enemyArt(enemy){if(enemy.boss){ancientTreeArt(enemy);return;}
+  const x=enemy.x*unit,y=enemy.y*unit;
+  const large=enemy.boss, size=large?27:15;
+  shadow(x,y+12,size+4);
+  ctx.save();ctx.translate(x,y);
+  const color=enemy.freeze?'#9ad9e9':enemy.hit?'#e9a172':large?'#785243':enemy.kind==='caster'?'#594d86':'#526f55';
+  if(enemy.kind==='caster'){
+    trail([[-13,7],[0,-19],[13,7]],7,color);
+    ellipse(0,7,16,6,color);
+  }else{
+    for(const side of [-1,1]){
+      trail([[side*4,4],[side*size,12]],large?6:3,'#392e2c');
+      trail([[side*5,-6],[side*size,-9],[side*(size+4),-18]],large?6:3,color);
+    }
+    ellipse(0,0,size,size*.55,color);
+  }
+  ellipse(-4,-4,2,2,'#ffdc8b');ellipse(4,-4,2,2,'#ffdc8b');
+  ctx.restore();
+}
+function draw(){forestArt();forestPolish();if(secret.open){shadow(shrine.x*unit,shrine.y*unit+5,14);circle(shrine.x,shrine.y,12,shrineUsed?'#416662':'#83dabb');ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#dbf7e3';ctx.fillText('森林之泉',shrine.x*unit,shrine.y*unit-15);}const gx=gate.x*unit;ctx.fillStyle='#354b42';ctx.fillRect(gx-14,0,28,130);ctx.fillRect(gx-14,236,28,H-236);for(let y=0;y<H;y+=26){if(y>=130&&y<236)continue;ctx.strokeStyle='#809487';ctx.strokeRect(gx-14,y,28,24)}ctx.save();ctx.beginPath();ctx.rect(gx-19,130,38,106);ctx.clip();ctx.fillStyle='#9b9c78';ctx.fillRect(gx-18,130-108*gate.progress,36,106);ctx.strokeStyle='#d9ca8e';for(let i=0;i<4;i++)ctx.strokeRect(gx-17,131+i*26-108*gate.progress,34,25);ctx.restore();gatePolish();ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillStyle='#ffe6a4';ctx.fillText(gate.open?'石門已開':'古代石門',gx,117);if(seal.progress<1){ctx.save();ctx.globalAlpha=1-seal.progress;ctx.fillStyle='#7ee5cc88';ctx.fillRect(seal.x*unit-6,0,12,H);circle(seal.x,seal.y,24,'#9bf9df');ctx.restore()}ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(seal.open?'封印已解':'數學封印',seal.x*unit,seal.y*unit-30);const sx=secret.x*unit;ctx.fillStyle='#344d38';ctx.fillRect(sx-15,0,30,140);ctx.fillRect(sx-15,220,30,H-220);ctx.save();ctx.beginPath();ctx.rect(sx-16,140,32,80);ctx.clip();ctx.fillStyle='#77856b';ctx.fillRect(sx-15,140-82*secret.progress,30,80);ctx.strokeStyle='#c4d4a0';for(let j=0;j<4;j++)ctx.strokeRect(sx-14,141+j*20-82*secret.progress,28,19);ctx.restore();ctx.fillStyle='#e7d99a';ctx.fillText(secret.open?'秘密道路已開':'幾何石板',sx,130);if(secret.open){ctx.fillStyle='#b7d78a66';ctx.fillRect(sx-15,145,85,70)}if(phase==='geometry'&&q?.diagram){ctx.save();ctx.fillStyle='#152d27ee';ctx.fillRect(540,15,235,145);ctx.strokeStyle='#ffe4a1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(655,38);ctx.lineTo(570,132);ctx.lineTo(740,132);ctx.closePath();ctx.stroke();ctx.fillStyle='#fff';ctx.font='14px system-ui';ctx.fillText('A '+q.diagram[0]+'°',655,30);ctx.fillText('B '+(q.diagram[1]===null?'?':q.diagram[1]+'°'),565,150);ctx.fillText('C '+(q.diagram[1]===null?'':'?'),745,150);if(q.diagram[1]===null){for(const x of [612,698]){ctx.beginPath();ctx.moveTo(x-5,82);ctx.lineTo(x+5,88);ctx.stroke()}}ctx.restore()}ctx.save();if(phase==='treasure'){ctx.shadowColor='#ffe477';ctx.shadowBlur=25}ctx.fillStyle=chest.open?'#9a805a':'#c69b42';ctx.fillRect(chest.x*unit-22,chest.y*unit-17,44,28);ctx.strokeStyle='#ffe5a1';ctx.strokeRect(chest.x*unit-22,chest.y*unit-17,44,28);ctx.fillStyle='#fff0a8';ctx.fillRect(chest.x*unit-3,chest.y*unit-11,6,10);if(chest.open){ctx.fillStyle='#ffe477';ctx.fillRect(chest.x*unit-21,chest.y*unit-29,42,8);for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(chest.x*unit-18+i*6,chest.y*unit-20-i%2*5,4,0,Math.PI*2);ctx.fill()}}ctx.restore();ctx.fillStyle=phase==='treasure'?'#ffe477':'#fff';ctx.fillText(chest.open?'已開啟 +100':phase==='treasure'?'已解鎖・靠近開啟':'🔒 寶箱鎖定',chest.x*unit,chest.y*unit-42);for(const e of enemies){if(!secret.open||!e.hp)continue;if(e.windup>0){ctx.fillStyle='#ef69494d';ctx.strokeStyle='#ffae78';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.aim.x*unit,e.aim.y*unit,(e.boss?1.55:.85)*unit,0,2*Math.PI);ctx.fill();ctx.stroke()}enemyArt(e);if(e.shield>0){ctx.strokeStyle='#b9e7ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x*unit,e.y*unit,39,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('護盾 '+e.shield,e.x*unit,e.y*unit-43)}ctx.fillStyle='white';ctx.fillText('♥'.repeat(e.hp),e.x*unit,e.y*unit-23)}heroArt();ctx.fillStyle='white';for(const f of fx){ctx.save();ctx.globalAlpha=1-f.t/.7;ctx.strokeStyle=f.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x*unit,f.y*unit,10+f.t*85,0,Math.PI*2);ctx.stroke();for(let i=0;i<18;i++){let a=i*Math.PI/9+f.t*f.tier;let rr=f.t*2,xx=f.x+Math.cos(a)*rr,yy=f.y+Math.sin(a)*rr;if(f.tier===6){xx=f.x+Math.cos(a)*(1.5-rr);yy=f.y+Math.sin(a)*(1.5-rr)}if(f.tier===2){ctx.fillStyle=f.color;ctx.fillRect(xx*unit,yy*unit,4,10)}else if(f.tier===3){ctx.beginPath();ctx.moveTo(f.x*unit,f.y*unit);ctx.lineTo(xx*unit+Math.sin(i)*9,yy*unit);ctx.stroke()}else if(f.tier===5){ctx.fillStyle=f.color;ctx.fillRect(xx*unit,yy*unit-55,3,55)}else circle(xx,yy,f.tier===1?5:3,f.color)}ctx.restore()}}
+const keymap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};addEventListener('keydown',e=>{if(!$('story').hidden)return;if(keymap[e.key]&&e.target?.tagName!=='SELECT'){e.preventDefault();keys.add(keymap[e.key])}else if(!e.repeat&&e.target?.tagName!=='SELECT'){if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='j')cast();if(e.key.toLowerCase()==='k')dash()}});addEventListener('keyup',e=>keys.delete(keymap[e.key]));for(const k of ['up','down','left','right']){const b=$(k);b.onpointerdown=e=>{e.preventDefault();if(!$('story').hidden)return;keys.add(k);try{b.setPointerCapture(e.pointerId)}catch{}};for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(k))}addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{keys.clear();last=0});$('interact').onclick=interact;$('cast').onclick=cast;$('dash').onclick=dash;$('mode').onchange=()=>{if(q&&(phase==='fight'||phase==='shield'))question()};$('restart').onclick=()=>{unlockAudio();reset()};
+// Viewport and single-player touch input
+function fitStage(){const v=window.visualViewport;document.documentElement.style.setProperty('--safeW',Math.floor(v?v.width:innerWidth)+'px');document.documentElement.style.setProperty('--safeH',Math.floor(v?v.height:innerHeight)+'px')}
+fitStage();addEventListener('resize',fitStage);window.visualViewport?.addEventListener('resize',fitStage);
+const stick=$('stick'),knob=$('knob');let stickId=null;
+function releaseStick(){stickId=null;for(const k of ['up','down','left','right'])keys.delete(k);knob.style.transform='translate(-50%,-50%)'}
+function moveStick(e){if(e.pointerId!==stickId)return;const b=stick.getBoundingClientRect(),radius=b.width*.28;let x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,m=Math.hypot(x,y);if(m>radius){x*=radius/m;y*=radius/m}for(const k of ['up','down','left','right'])keys.delete(k);if(!$('story').hidden){releaseStick();return}if(x>radius*.24)keys.add('right');if(x< -radius*.24)keys.add('left');if(y>radius*.24)keys.add('down');if(y< -radius*.24)keys.add('up');knob.style.transform='translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px))'}
+stick.addEventListener('pointerdown',e=>{e.preventDefault();if(!$('story').hidden||stickId!==null)return;stickId=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});stick.addEventListener('pointermove',moveStick);for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(e.pointerId===stickId)releaseStick()});addEventListener('blur',releaseStick);document.addEventListener('visibilitychange',releaseStick);
+$('menuToggle').onclick=()=>{const p=$('storyTools');p.hidden=!p.hidden;$('menuToggle').setAttribute('aria-expanded',String(!p.hidden));keys.clear();releaseStick()};addEventListener('keydown',e=>{if(e.repeat||e.target?.tagName==='SELECT')return;if(!$('story').hidden){if(e.key==='Enter'){e.preventDefault();$('storyNext').click()}return}if(q&&/^[1-4]$/.test(e.key)){e.preventDefault();answer(q.options[Number(e.key)-1])}if(e.key==='Escape')$('menuToggle').click()});reset();function frame(t){let dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(!document.hidden)update(dt);draw();guideDraw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
+</script></body></html>
