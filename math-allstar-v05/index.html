@@ -52,7 +52,7 @@ function question(id,level,r){
     case 8:{
       const second=level===0?b:-b;
       const expression=a+'x'+(second<0?'-':'+')+Math.abs(second)+'x';
-      return q(expression,a+second,v=>v*7===a*7+second*7,'合併同類項，求 x 的係數');
+      return q(expression,a+second,v=>v*7===a*7+second*7,'合併同類項，化簡算式');
     }
     case 9:{
       const rhs=a*x+signed;
@@ -78,6 +78,13 @@ function math(tex){
 let effectsMuted=false;let round=0,active=false,deadline=0,timer,epoch=0,difficulty=0,seed=1,muted=false,audio,master,music,note=0,teams=[];
 function rng(s){return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
 function fmt(n){return n>0?'+'+n:n<0?'−'+Math.abs(n):'0'}
+function answerText(n){
+  if(lesson!==8)return fmt(n);
+  if(n===0)return '0';
+  if(n===1)return 'x';
+  if(n===-1)return '−x';
+  return (n<0?'−':'')+Math.abs(n)+'x';
+}
 function tone(freq,d=.10,vol=.035,isMusic=false){if(!audio||(isMusic?muted:effectsMuted))return;const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;o.type='triangle';g.gain.setValueAtTime(vol,audio.currentTime);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+d);o.connect(g);g.connect(master);o.start();o.stop(audio.currentTime+d)}
 function stopMusic(){clearInterval(music)}
 function playMusic(){stopMusic();note=0;const seq=[[262,330,392,523],[220,330,440,392],[196,294,349,294],[262,392,523,392],[294,370,440,587],[196,233,294,349]][round];music=setInterval(()=>{if(active){tone(seq[note++%4],.21,.012,true);if(deadline-performance.now()<=10000)tone(seq[note%4]*2,.08,.006,true)}},300)}
@@ -113,15 +120,15 @@ const match=round===0?((first===p.tex&&v===p.target)||(v===p.tex&&first===p.targ
 if(!match){wrong(p);return}
 score(p);next(p)}else if(round===2||round===3||round===4){if(v===p.target){score(p);next(p)}else wrong(p)}}
 function mazeMove(p,d){if(!active||performance.now()>=deadline||p.score>=100)return;const old=p.pos,x=old%7,y=Math.floor(old/7),nx=x+d[0],ny=y+d[1];if(nx<0||nx>6||ny<0||ny>3)return;const j=ny*7+nx;if([8,9,10,15,16,17,22,23,24].includes(j))return;if(nx===6){const lane=ny===0?0:ny===1?1:ny===2?2:-1;if(lane<0)return;if(p.tiles[lane]!==p.target){wrong(p);return}score(p);next(p);return}p.pos=j;draw(p)}
-function draw(p){const el=p.el,g=el.querySelector('.grid'),bal=el.querySelector('.balance'),pad=el.querySelector('.pad');el.querySelector('.prompt').innerHTML=p.prompt+(round===0||round===2?'':' <strong>'+math(p.tex)+'</strong>');g.replaceChildren();g.className='grid';g.style.gridTemplateColumns='';bal.classList.toggle('hidden',round!==2);pad.classList.toggle('hidden',round!==5&&round!==4);if(round===2)bal.innerHTML='<span>'+math(p.tex)+'</span><span>⚖</span><span>？</span>';if(round===5){g.classList.add('maze');for(let i=0;i<28;i++){const c=document.createElement('button');c.className='tile path';c.disabled=true;if([8,9,10,15,16,17,22,23,24].includes(i))c.className='tile wall';if(i%7===6&&i<21){c.className='tile exit';c.textContent=fmt(p.tiles[Math.floor(i/7)])}if(i===p.pos){c.className='tile hero';c.textContent='●'}g.append(c)}pad.replaceChildren();for(const [t,d] of [['◀',[-1,0]],['▲',[0,-1]],['▼',[0,1]],['▶',[1,0]]]){const btn=document.createElement('button');btn.textContent=t;btn.onclick=()=>mazeMove(p,d);pad.append(btn)}}else{if(round===4){
+function draw(p){const el=p.el,g=el.querySelector('.grid'),bal=el.querySelector('.balance'),pad=el.querySelector('.pad');el.querySelector('.prompt').innerHTML=p.prompt+(round===0||round===2?'':' <strong>'+math(p.tex)+'</strong>');g.replaceChildren();g.className='grid';g.style.gridTemplateColumns='';bal.classList.toggle('hidden',round!==2);pad.classList.toggle('hidden',round!==5&&round!==4);if(round===2)bal.innerHTML='<span>'+math(p.tex)+'</span><span>⚖</span><span>？</span>';if(round===5){g.classList.add('maze');for(let i=0;i<28;i++){const c=document.createElement('button');c.className='tile path';c.disabled=true;if([8,9,10,15,16,17,22,23,24].includes(i))c.className='tile wall';if(i%7===6&&i<21){c.className='tile exit';c.textContent=answerText(p.tiles[Math.floor(i/7)])}if(i===p.pos){c.className='tile hero';c.textContent='●'}g.append(c)}pad.replaceChildren();for(const [t,d] of [['◀',[-1,0]],['▲',[0,-1]],['▼',[0,1]],['▶',[1,0]]]){const btn=document.createElement('button');btn.textContent=t;btn.onclick=()=>mazeMove(p,d);pad.append(btn)}}else{if(round===4){
   pad.replaceChildren();
   for(const [label,delta] of [['◀',-1],['降下夾爪',0],['▶',1]]){
     const btn=document.createElement('button');btn.textContent=label;
     btn.onclick=()=>{if(!active||p.score>=100)return;if(delta){p.claw=(p.claw+delta+6)%6;draw(p)}else choose(p,p.claw)};
     pad.append(btn);
   }
-}if(round===2)g.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';else g.style.gridTemplateColumns='';p.tiles.forEach((v,i)=>{const c=document.createElement('button');c.className='tile '+(v<0?'neg ':'')+(p.sel===i?'sel ':'')+(v===null?'gone ':'')+(round===4?'bubble ':'')+(round===3?'mole ':'');c.innerHTML=typeof v==='string'?math(v):(round===3?'🐹 ':'')+fmt(v);
-if(round===4){c.classList.toggle('sel',p.claw===i); c.setAttribute('aria-label','獎品 '+fmt(v)); c.onclick=()=>{p.claw=i;draw(p)}}
+}if(round===2)g.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';else g.style.gridTemplateColumns='';p.tiles.forEach((v,i)=>{const c=document.createElement('button');c.className='tile '+(v<0?'neg ':'')+(p.sel===i?'sel ':'')+(v===null?'gone ':'')+(round===4?'bubble ':'')+(round===3?'mole ':'');c.innerHTML=typeof v==='string'?math(v):(round===3?'🐹 ':'')+answerText(v);
+if(round===4){c.classList.toggle('sel',p.claw===i); c.setAttribute('aria-label','獎品 '+answerText(v)); c.onclick=()=>{p.claw=i;draw(p)}}
 else c.onclick=()=>choose(p,i);g.append(c)})}update(p)}
 function overlay(html){$('overlay').classList.remove('hidden');$('overlay').innerHTML=html}
 function menu(){active=false;clearInterval(timer);stopMusic();overlay('<h1>數學全能競技場</h1><p>雙人同屏・六關極速對決</p><label>數學單元 <select id="lesson">'+lessons.map(l=>'<option>'+l+'</option>').join('')+'</select></label><label>難度 <select id="difficulty"><option>初階</option><option>進階</option><option>挑戰</option></select></label><button id="go">開始六關競賽</button><p>每關60秒，滿分100分，共600分。</p>');$('go').onclick=()=>{initAudio();difficulty=$('difficulty').selectedIndex;lesson=$('lesson').selectedIndex;seed=Math.floor(Math.random()*4294967296);round=0;teams.forEach(p=>{p.total=0;p.results=[]});startRound()}}

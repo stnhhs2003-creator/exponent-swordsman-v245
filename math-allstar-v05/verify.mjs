@@ -26,6 +26,12 @@ for(let d=0;d<3;d++){
  const [,boxes,extra,total]=word.label.match(/([0-9]+) 盒.*另有 ([0-9]+) 顆.*合計 ([0-9]+) 顆/);
  assert.equal((Number(total)-Number(extra))/Number(boxes),word.answer);
 }
+lesson=8;
+assert.equal(answerText(9),'9x');
+assert.equal(answerText(0),'0');
+assert.equal(answerText(1),'x');
+assert.equal(answerText(-1),'−x');
+assert.equal(answerText(-9),'−9x');
 active=true;deadline=60000;
 for(round=0;round<6;round++){
  const [red,blue]=teams;red.score=0;blue.score=0;fresh(red);fresh(blue);
