@@ -16,6 +16,16 @@ for(let l=0;l<lessons.length;l++)for(let d=0;d<3;d++)for(let seed=0;seed<150;see
  assert(!math(q.tex).includes('\\\\'),q.tex);
  tested++;
 }
+for(let d=0;d<3;d++){
+ const q=question(9,d,()=>0);
+ assert.match(q.tex,/^[0-9]+x[+-][0-9]+=[0-9]+$/);
+ const [,coef,sign,offset,rhs]=q.tex.match(/^([0-9]+)x([+-])([0-9]+)=([0-9]+)$/);
+ assert.equal((Number(rhs)-(sign==='-'?-1:1)*Number(offset))/Number(coef),q.answer);
+ assert.equal(sign,d===0?'+':'-');
+ const word=question(10,d,()=>0);
+ const [,boxes,extra,total]=word.label.match(/([0-9]+) 盒.*另有 ([0-9]+) 顆.*合計 ([0-9]+) 顆/);
+ assert.equal((Number(total)-Number(extra))/Number(boxes),word.answer);
+}
 active=true;deadline=60000;
 for(round=0;round<6;round++){
  const [red,blue]=teams;red.score=0;blue.score=0;fresh(red);fresh(blue);

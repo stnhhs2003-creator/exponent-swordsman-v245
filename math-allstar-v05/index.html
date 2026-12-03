@@ -49,9 +49,22 @@ function question(id,level,r){
         :q(u+', '+w,u*w/gcd(u,w),v=>v>0&&v%u===0&&v%w===0&&Array.from({length:Math.floor((v-1)/u)},(_,i)=>(i+1)*u).every(i=>i%w),'求最小公倍數');}
     case 6:return q(frac(a,x)+(level===0?'+':'−')+frac(b,x),a+positive*b,v=>v-a===positive*b,'通分後求分子（保留原分母）');
     case 7:return level===0?q(frac(a,x)+'\\times '+frac(x,1),a,v=>v*x===a*x):q('('+frac(a,x)+')^{'+power+'}'+'\\times '+x+'^{'+power+'}',a**power,v=>v>0&&Math.round(v**(1/power))===a&&Math.abs(v-(a/x)**power*x**power)<1e-8);
-    case 8:return q(a+'x+'+b+'x',a+b,v=>v*7===a*7+b*7,'合併同類項，求 x 的係數');
-    case 9:return q(a+'x+'+signed+'='+String(a*x+signed),x,v=>a*v+signed===a*x+signed,'求 x');
-    case 10:return q(a+'x+'+b+'='+String(a*x+b),x,v=>a*v+b===a*x+b,'每盒等量，另有 '+b+' 顆，共 '+(a*x+b)+' 顆。'+a+' 盒時每盒幾顆？');
+    case 8:{
+      const second=level===0?b:-b;
+      const expression=a+'x'+(second<0?'-':'+')+Math.abs(second)+'x';
+      return q(expression,a+second,v=>v*7===a*7+second*7,'合併同類項，求 x 的係數');
+    }
+    case 9:{
+      const rhs=a*x+signed;
+      const left=a+'x'+(signed<0?'-':'+')+Math.abs(signed);
+      return q(left+'='+rhs,x,v=>a*v+signed===rhs,'解方程式，求 x');
+    }
+    case 10:{
+      const total=a*x+b;
+      return q(a+'x+'+b+'='+total,x,
+        v=>Number.isInteger(v)&&v>0&&(total-b)%a===0&&v===(total-b)/a,
+        a+' 盒糖果每盒同樣多，盒外另有 '+b+' 顆，合計 '+total+' 顆。每盒有幾顆？');
+    }
     case 11:return q('('+a+', '+b+')',-a,v=>v+a===0&&v<0,'此點對 y 軸鏡射後，求 x 座標');
     case 12:return q(a+'\\times '+b+'\\times '+x,a*b,v=>v/a===b,'長 × 寬 × 高的實心方塊，俯視有幾格？');
     default:throw Error('未知單元');
