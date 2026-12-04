@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>數學勇者・魔境尋寶｜魔法森林｜開發預覽</title><style>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>數學勇者・魔境尋寶 V1.8｜魔法森林</title><style>
 *{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:#071915;color:#fff;font:16px system-ui;display:grid;place-items:center;min-height:100dvh}main{width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*1.77778));aspect-ratio:16/9;display:grid;grid-template-rows:9% 61% 30%;background:#12372d;overflow:hidden}header{display:flex;align-items:center;justify-content:space-between;padding:0 2%;font-size:clamp(12px,2vw,23px)}canvas{width:100%;height:100%;min-height:0}footer{display:grid;grid-template-columns:28fr 44fr 28fr;gap:4px;padding:4px 8px;min-height:0}button{font:inherit;color:white;background:#25594b;border:1px solid #92d3a7;border-radius:8px;touch-action:none;min-height:0}button:disabled{opacity:.45}#pad{display:grid;grid-template:repeat(2,1fr)/repeat(3,1fr);gap:4px}#up{grid-column:2}#left{grid-row:2;grid-column:1}#down{grid-row:2;grid-column:2}#right{grid-row:2;grid-column:3}#quiz{display:grid;grid-template-rows:1fr 1fr 1fr;min-height:0;text-align:center}.fraction{display:inline-grid;vertical-align:middle;text-align:center;font-size:.76em;line-height:1.05;margin:0 .12em}.fraction span:first-child{border-bottom:1px solid currentColor;padding:0 .12em .08em}#q{font-size:clamp(12px,2.3vw,26px);align-self:center}#answers{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#msg{font-size:clamp(10px,1.5vw,17px);align-self:center}#actions{display:grid;grid-template:repeat(3,1fr)/repeat(2,1fr);gap:4px}select{max-width:37%;font:inherit;color:#fff;background:#16382e;border:1px solid #85ac90;border-radius:6px}#actions button{font-size:clamp(9px,1.6vw,16px)}button:active{background:#589a69}@media(orientation:portrait){body:after{content:'建議橫向遊玩';position:fixed;bottom:10%;color:#9ad1b1}} main{position:relative}#story{position:absolute;left:30%;right:2%;bottom:31%;max-height:57%;overflow:auto;background:#102b23f5;border:2px solid #d1b873;border-radius:12px;padding:1.2%;display:grid;grid-template-columns:20% 1fr;gap:10px;z-index:4;font-size:clamp(10px,1.7vw,20px);box-shadow:0 4px 18px #0008}#story[hidden]{display:none}#story svg{width:100%;align-self:center}#story h3{margin:0;color:#f4dc9a;font-size:1em}#story p{margin:4px 0}#story button{padding:.3em .7em;margin:2px}#quest{position:absolute;top:10%;left:2%;max-width:57%;background:#132d25df;border:1px solid #9dbb82;padding:.4em .7em;border-radius:8px;font-size:clamp(10px,1.5vw,18px);pointer-events:none}#storyTools{display:flex;gap:4px;grid-column:1/-1}#storyTools button{flex:1}#storyTools button{font-size:clamp(9px,1.3vw,15px)} 
 /* Safe 16:9 single-operator layout */
 html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
@@ -33,21 +33,22 @@ footer{grid-template-columns:minmax(0,17fr) minmax(0,73fr) minmax(0,10fr);gap:.8
 #actions{position:static}#storyTools:not([hidden]){display:grid}#menuToggle{touch-action:manipulation}
 #answers:empty:after{content:'移動勇者，靠近機關自動出題';grid-column:1/-1;align-self:center;text-align:center;font-size:1.9cqw;color:#b8cdb1;letter-spacing:.08em}
 /* Cover is an isolated overlay, leaving the game stage and system controls unchanged. */
-#cover[hidden]{display:none!important}#cover{position:absolute;inset:0;z-index:20;display:grid;grid-template-columns:1.08fr .92fr;align-items:center;padding:4cqw 5cqw;gap:3cqw;background:radial-gradient(ellipse at 15% 20%,#567c60,#203f35 48%,#111f21 90%);color:#fff4d8;overflow:hidden;isolation:isolate}
-#cover:before{content:'';position:absolute;inset:1.5cqw;border:1px solid #b7a16c;box-shadow:inset 0 0 0 .35cqw #c1a86e22;pointer-events:none;z-index:-1}
-#cover .covercopy{position:relative;z-index:1}#cover .eyebrow{font-size:1.5cqw;letter-spacing:.24em;color:#e4c588}
-#cover h1{font-size:5.2cqw;line-height:1.06;margin:1cqw 0;text-shadow:0 .3cqw .5cqw #0008;letter-spacing:.06em}
-#cover h2{font-size:2.3cqw;color:#dfc78e;margin:.8cqw 0 1.5cqw;font-weight:600}
-#cover p{font-size:1.9cqw;line-height:1.55;margin:1cqw 0;color:#f4f0de}
-#cover .missions{font-size:1.65cqw;color:#e2dab9;line-height:1.65;margin:1cqw 0 1.5cqw}
-#cover label{display:block;font-size:1.6cqw;color:#d7c9a2;margin:.6cqw 0}#cover select{width:100%;max-width:100%;font-size:1.9cqw;min-height:3.8cqw;padding:.4cqw;border:1px solid #c1ae7b}
-#startAdventure{display:block;width:100%;font-size:2.4cqw;font-weight:800;min-height:5.7cqw;margin-top:1.2cqw;background:linear-gradient(#f5d68b,#ad8544);color:#253227;border:1px solid #fff0b8;box-shadow:0 .4cqw 1cqw #0006}
-#cover .coverart{position:relative;align-self:stretch;display:flex;align-items:center;justify-content:center;border:1px solid #bca67488;border-radius:1cqw;overflow:hidden;background:linear-gradient(135deg,#4b6d5580,#112b2b)}
-#cover .coverart img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#152c27;z-index:1}
-#cover .coverfallback{padding:3cqw;text-align:center;font-size:2cqw;color:#ded3b0;line-height:1.7}
-#cover .coverfallback strong{display:block;font-size:3.4cqw;color:#f1d99a}
-#cover .covernote{font-size:1.15cqw;color:#cdc5a7;margin-top:.6cqw}
-</style></head><body><main><header><b>魔法森林 <small id="version">V1.8</small></b><span id="hud"></span><select id="mode" aria-label="數學模式"><option value="">綜合冒險</option><optgroup label="七年級上學期・教師指定">
+#cover[hidden]{display:none!important}#cover{position:absolute;inset:0;z-index:20;overflow:auto;overscroll-behavior:contain;isolation:isolate;background:#10201d;color:#f9f3df}
+#cover .cover-art{position:absolute;inset:0;z-index:-2;background-color:#192d26;background-position:68% center;background-size:cover;pointer-events:none}
+#cover:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#081713 4%,#091813f2 31%,#09181388 59%,#09181318 100%);pointer-events:none}
+#cover .covercopy{box-sizing:border-box;min-height:100%;width:min(57%,43rem);display:flex;flex-direction:column;justify-content:center;padding:clamp(14px,3.8cqw,50px)}
+#cover .eyebrow{font-size:clamp(12px,1.45cqw,19px);font-weight:700;letter-spacing:.13em;color:#f0d392;margin:0 0 .65em}
+#cover h1{font-size:clamp(22px,4.4cqw,60px);line-height:1.08;margin:0;text-shadow:0 2px 10px #0009;text-wrap:balance}
+#cover h1 span{display:block;font-size:.6em;font-weight:600;color:#f3d99e;margin-top:.28em}
+#cover .cover-story{font-size:clamp(13px,1.55cqw,21px);line-height:1.55;margin:.9em 0;color:#f6f1df}
+#cover label{font-size:clamp(12px,1.35cqw,17px);color:#edd8a7;margin:0 0 .35em}
+#cover select,#startAdventure{width:100%;min-height:44px;font-size:clamp(14px,1.65cqw,22px);padding:.35em .65em}
+#cover select{background:#162923;color:#fff4d8;border:1px solid #ba9f68;border-radius:8px}
+#startAdventure{margin-top:.55em;background:#f0ce87;color:#202419;font-weight:800;border:1px solid #ffe3ac}
+#cover :focus-visible{outline:3px solid #fff1bb;outline-offset:3px}
+#cover .covernote{font-size:clamp(11px,1.15cqw,16px);color:#d8e6d5;margin:.65em 0 0}
+@container (max-width:600px){#cover .covercopy{width:min(77%,24rem)}#cover:before{background:linear-gradient(90deg,#081713f7 14%,#081713e0 55%,#0817133b)}}
+</style><link rel="stylesheet" href="./assets/forest-cover.css"></head><body><main><header><b>魔法森林 <small id="version">V1.8</small></b><span id="hud"></span><select id="mode" aria-label="數學模式"><option value="">綜合冒險</option><optgroup label="七年級上學期・教師指定">
 <option value="seal">指數律</option>
 <option value="fractions">分數四則</option>
 <option value="expression">一元一次式</option>
@@ -55,7 +56,18 @@ footer{grid-template-columns:minmax(0,17fr) minmax(0,73fr) minmax(0,10fr);gap:.8
 <option value="gcdLcm">最大公因數與最小公倍數</option>
 <option value="signed">正負數四則</option>
 <option value="prime">因數倍數與質數</option>
-</optgroup><optgroup label="冒險延伸"><option value="geometry">幾何推理</option><option value="key">生活應用</option></optgroup></select><button id="heroChoice" hidden disabled>星辰劍士</button></header><section id="questionTop" aria-label="數學題目"><div id="q"></div></section><canvas id="world" width="960" height="366"></canvas><aside id="quest" aria-live="polite"></aside><section id="story" hidden role="region" aria-label="劇情對話"><svg viewBox="0 0 100 124" aria-label="森林精靈艾莉亞原創向量立繪"><defs><linearGradient id="hair" x2="1" y2="1"><stop stop-color="#f5f9e6"/><stop offset="1" stop-color="#819f9b"/></linearGradient></defs><path fill="url(#hair)" d="M17 90Q3 12 50 7Q92 8 85 96Z"/><path fill="#e8c8a3" d="M24 37L6 30 24 57M76 37L94 30 76 57"/><ellipse cx="50" cy="42" rx="25" ry="30" fill="#f0d4b5"/><path fill="url(#hair)" d="M22 37Q10 0 58 8Q84 13 79 42L56 19 39 32Z"/><path fill="#276c4e" stroke="#d9b76c" stroke-width="2" d="M8 124Q12 77 39 73L50 85 61 73Q88 77 92 124Z"/><path fill="#b8e8bd" d="M43 83L50 76 57 83 50 94Z"/><path stroke="#304e42" stroke-width="3" d="M31 40h9m20 0h9"/><circle cx="36" cy="44" r="3" fill="#337b66"/><circle cx="64" cy="44" r="3" fill="#337b66"/><path id="elfMouth" d="M42 59Q50 66 58 59" fill="none" stroke="#a65e5c" stroke-width="2"/></svg><div><h3>森林精靈・艾莉亞</h3><p id="storyText"></p><div><button id="storyNext">繼續</button><button id="storySkip">略過</button></div></div></section><footer><div id="pad"><div id="stick" role="group" aria-label="八方向虛擬搖桿"><span class="stick-arrow stick-left" aria-hidden="true">◀</span><span class="stick-arrow stick-right" aria-hidden="true">▶</span><div id="knob"></div></div><button id="up" aria-label="上">▲</button><button id="left" aria-label="左">◀</button><button id="down" aria-label="下">▼</button><button id="right" aria-label="右">▶</button></div><div id="quiz"><div id="answers"></div><div id="msg" aria-live="polite"></div></div><div id="actions"><button id="interact" hidden>調查</button><button id="cast" hidden>施法</button><button id="dash" hidden>閃避</button><button id="menuToggle" aria-expanded="false">選單 ☰</button><div id="storyTools" hidden><button id="restart">重來</button><button id="reread">重讀劇情</button><button id="hint">智慧提示</button></div></div></footer><section id="cover" role="dialog" aria-modal="true" aria-labelledby="coverTitle"><div class="covercopy"><div class="eyebrow">星辰傳說 · 數學冒險</div><h1 id="coverTitle">數學勇者</h1><h2>第一章・魔法森林</h2><p>星辰劍士，古老的封印正等待你的智慧。跟隨森林精靈艾莉亞，尋找失落的星辰寶石。</p><div class="missions">破解石門 · 解除封印<br>擊敗千年樹妖 · 尋獲星辰寶石</div><label for="coverMode">選擇數學單元</label><select id="coverMode"></select><button id="startAdventure">開始冒險 ▶</button><div class="covernote">一人操縱・全組共同解題</div></div><div class="coverart"><div class="coverfallback"><strong>星辰劍士</strong>森林精靈艾莉亞的召喚<br>失落的封印<br><small>正式插畫待匯入</small></div><img id="coverImage" alt="魔法森林故事封面" hidden></div></section></main><script type="module">
+</optgroup><optgroup label="冒險延伸"><option value="geometry">幾何推理</option><option value="key">生活應用</option></optgroup></select><button id="heroChoice" hidden disabled>星辰劍士</button></header><section id="questionTop" aria-label="數學題目"><div id="q"></div></section><canvas id="world" width="960" height="366"></canvas><aside id="quest" aria-live="polite"></aside><section id="story" hidden role="region" aria-label="劇情對話"><svg viewBox="0 0 100 124" aria-label="森林精靈艾莉亞原創向量立繪"><defs><linearGradient id="hair" x2="1" y2="1"><stop stop-color="#f5f9e6"/><stop offset="1" stop-color="#819f9b"/></linearGradient></defs><path fill="url(#hair)" d="M17 90Q3 12 50 7Q92 8 85 96Z"/><path fill="#e8c8a3" d="M24 37L6 30 24 57M76 37L94 30 76 57"/><ellipse cx="50" cy="42" rx="25" ry="30" fill="#f0d4b5"/><path fill="url(#hair)" d="M22 37Q10 0 58 8Q84 13 79 42L56 19 39 32Z"/><path fill="#276c4e" stroke="#d9b76c" stroke-width="2" d="M8 124Q12 77 39 73L50 85 61 73Q88 77 92 124Z"/><path fill="#b8e8bd" d="M43 83L50 76 57 83 50 94Z"/><path stroke="#304e42" stroke-width="3" d="M31 40h9m20 0h9"/><circle cx="36" cy="44" r="3" fill="#337b66"/><circle cx="64" cy="44" r="3" fill="#337b66"/><path id="elfMouth" d="M42 59Q50 66 58 59" fill="none" stroke="#a65e5c" stroke-width="2"/></svg><div><h3>森林精靈・艾莉亞</h3><p id="storyText"></p><div><button id="storyNext">繼續</button><button id="storySkip">略過</button></div></div></section><footer><div id="pad"><div id="stick" role="group" aria-label="八方向虛擬搖桿"><span class="stick-arrow stick-left" aria-hidden="true">◀</span><span class="stick-arrow stick-right" aria-hidden="true">▶</span><div id="knob"></div></div><button id="up" aria-label="上">▲</button><button id="left" aria-label="左">◀</button><button id="down" aria-label="下">▼</button><button id="right" aria-label="右">▶</button></div><div id="quiz"><div id="answers"></div><div id="msg" aria-live="polite"></div></div><div id="actions"><button id="interact" hidden>調查</button><button id="cast" hidden>施法</button><button id="dash" hidden>閃避</button><button id="menuToggle" aria-expanded="false">選單 ☰</button><div id="storyTools" hidden><button id="restart">重來</button><button id="reread">重讀劇情</button><button id="hint">智慧提示</button></div></div></footer><section id="cover" role="dialog" aria-modal="true" aria-labelledby="coverTitle">
+  <div class="cover-art" aria-hidden="true"></div>
+  <div class="covercopy">
+    <p class="eyebrow">第一章・魔法森林</p>
+    <h1 id="coverTitle">數學勇者<span>魔境尋寶</span></h1>
+    <p class="cover-story">星辰寶石失去光芒後，千年樹妖封住了森林。艾莉亞循著最後一點星光找到你。跟著她穿過古代石門，用數學解除封印，讓星光重回森林。</p>
+    <label for="coverMode">選擇數學單元</label>
+    <select id="coverMode"></select>
+    <button id="startAdventure" type="button">開始冒險</button>
+    <p class="covernote">一人操縱，全組共同解題</p>
+  </div>
+</section></main><script type="module">
 import {createMagic,resolveSpell} from '../magic.mjs';
 const $=id=>document.getElementById(id),ctx=$('world').getContext('2d'),W=960,H=366,unit=30,magic=createMagic();
 const keys=new Set(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),random=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
@@ -486,12 +498,24 @@ function releaseStick(){stickId=null;for(const k of ['up','down','left','right']
 function moveStick(e){if(e.pointerId!==stickId)return;const b=stick.getBoundingClientRect(),radius=b.width*.28;let x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,m=Math.hypot(x,y);if(m>radius){x*=radius/m;y*=radius/m}for(const k of ['up','down','left','right'])keys.delete(k);if(!$('story').hidden){releaseStick();return}if(x>radius*.24)keys.add('right');if(x< -radius*.24)keys.add('left');if(y>radius*.24)keys.add('down');if(y< -radius*.24)keys.add('up');knob.style.transform='translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px))'}
 stick.addEventListener('pointerdown',e=>{e.preventDefault();if(!$('story').hidden||stickId!==null)return;stickId=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});stick.addEventListener('pointermove',moveStick);for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(e.pointerId===stickId)releaseStick()});addEventListener('blur',releaseStick);document.addEventListener('visibilitychange',releaseStick);
 $('menuToggle').onclick=()=>{const p=$('storyTools');p.hidden=!p.hidden;$('menuToggle').setAttribute('aria-expanded',String(!p.hidden));keys.clear();releaseStick()};addEventListener('keydown',e=>{if(e.repeat||e.target?.tagName==='SELECT')return;if(!$('story').hidden){if(e.key==='Enter'){e.preventDefault();$('storyNext').click()}return}if(q&&/^[1-4]$/.test(e.key)){e.preventDefault();answer(q.options[Number(e.key)-1])}if(e.key==='Escape')$('menuToggle').click()});let coverActive=true;
+const cover=$('cover');
+const gameControls=[...cover.parentElement.children].filter(element=>element!==cover);
+for(const element of gameControls)element.inert=true;
 $('coverMode').innerHTML=$('mode').innerHTML;
 $('coverMode').value=$('mode').value;
-$('startAdventure').onclick=()=>{if(!coverActive)return;coverActive=false;$('mode').value=$('coverMode').value;$('cover').hidden=true;releaseStick();keys.clear();unlockAudio();reset();};
-$('coverImage').onload=()=>{$('coverImage').hidden=false};
-$('coverImage').onerror=()=>{$('coverImage').hidden=true};
-$('coverImage').src='./assets/cover.webp';
-addEventListener('keydown',e=>{if(coverActive&&e.key==='Enter'&&e.target?.tagName!=='SELECT'){e.preventDefault();$('startAdventure').click()}},true);
+$('startAdventure').onclick=()=>{
+ if(!coverActive)return;
+ coverActive=false;
+ $('mode').value=$('coverMode').value;
+ cover.hidden=true;
+ for(const element of gameControls)element.inert=false;
+ releaseStick();
+ keys.clear();
+ unlockAudio();
+ reset();
+ const nextControl=$('story').hidden?$('menuToggle'):$('storyNext');
+ nextControl.focus({preventScroll:true});
+};
+
 reset();function frame(t){let dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(!document.hidden&&!coverActive)update(dt);draw();guideDraw();requestAnimationFrame(frame)}requestAnimationFrame(frame);
 </script></body></html>
