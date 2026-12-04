@@ -30,10 +30,22 @@ footer{grid-template-columns:minmax(0,17fr) minmax(0,73fr) minmax(0,10fr);gap:.8
 .stick-arrow{position:absolute;top:50%;transform:translateY(-50%);font-size:1.65cqw;color:#fff5d7;line-height:1;pointer-events:none}.stick-left{left:5%}.stick-right{right:5%}
 #knob{width:42%;height:42%;background:radial-gradient(circle at 30% 25%,#e1e8c7,#73967b 45%,#3a6350 85%);border:2px solid #e6d6a7}
 #storyTools[hidden]{display:none!important}
-#actions{position:static}#storyTools:not([hidden]){display:grid}#menuToggle{touch-action:manipulation}
-#answers:empty:after{content:'移動勇者，靠近機關自動出題';grid-column:1/-1;align-self:center;text-align:center;font-size:1.9cqw;color:#b8cdb1;letter-spacing:.08em}
+#actions{position:static;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));align-items:stretch}
+#actions #cast,#actions #interact{font-size:clamp(10px,1.55cqw,20px);padding:0 .2em}
+#actions #cast{background:#335d81;border-color:#a9cef3}
+#actions #menuToggle{grid-column:1/-1;height:100%}#storyTools:not([hidden]){display:grid}#menuToggle{touch-action:manipulation}
+#answers:empty:after{content:'靠近機關後按「調查／拾取」';grid-column:1/-1;align-self:center;text-align:center;font-size:1.9cqw;color:#b8cdb1;letter-spacing:.08em}
 /* Cover is an isolated overlay, leaving the game stage and system controls unchanged. */
-#cover[hidden]{display:none!important}#cover{position:absolute;inset:0;z-index:20;overflow:auto;overscroll-behavior:contain;isolation:isolate;background:#10201d;color:#f9f3df}
+#cover[hidden]{display:none!important}
+#interactionChoice{width:min(86%,460px);max-height:80%;padding:clamp(12px,2.6vw,26px);color:#fff1cf;background:#142e26;border:1px solid #cdb578;border-radius:12px;box-shadow:0 10px 44px #071611b0}
+#interactionChoice::backdrop{background:#061511aa}
+#interactionChoice h2{font-size:clamp(18px,3vw,27px);margin:0}
+#interactionChoice p{line-height:1.5}
+#spellPicker:not([hidden]){display:grid;gap:.35rem;margin-bottom:.9rem}
+#spellChoice{width:100%;min-height:44px}
+#interactionChoice form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#interactionChoice button{min-height:44px}
+#interactionConfirm{background:#e8cb86;color:#18251e;font-weight:700}#cover{position:absolute;inset:0;z-index:20;overflow:auto;overscroll-behavior:contain;isolation:isolate;background:#10201d;color:#f9f3df}
 #cover .cover-art{position:absolute;inset:0;z-index:-2;background-color:#192d26;background-position:68% center;background-size:cover;pointer-events:none}
 #cover:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#081713 4%,#091813f2 31%,#09181388 59%,#09181318 100%);pointer-events:none}
 #cover .covercopy{box-sizing:border-box;min-height:100%;width:min(57%,43rem);display:flex;flex-direction:column;justify-content:center;padding:clamp(14px,3.8cqw,50px)}
@@ -56,7 +68,7 @@ footer{grid-template-columns:minmax(0,17fr) minmax(0,73fr) minmax(0,10fr);gap:.8
 <option value="gcdLcm">最大公因數與最小公倍數</option>
 <option value="signed">正負數四則</option>
 <option value="prime">因數倍數與質數</option>
-</optgroup><optgroup label="冒險延伸"><option value="geometry">幾何推理</option><option value="key">生活應用</option></optgroup></select><button id="heroChoice" hidden disabled>星辰劍士</button></header><section id="questionTop" aria-label="數學題目"><div id="q"></div></section><canvas id="world" width="960" height="366"></canvas><aside id="quest" aria-live="polite"></aside><section id="story" hidden role="region" aria-label="劇情對話"><svg viewBox="0 0 100 124" aria-label="森林精靈艾莉亞原創向量立繪"><defs><linearGradient id="hair" x2="1" y2="1"><stop stop-color="#f5f9e6"/><stop offset="1" stop-color="#819f9b"/></linearGradient></defs><path fill="url(#hair)" d="M17 90Q3 12 50 7Q92 8 85 96Z"/><path fill="#e8c8a3" d="M24 37L6 30 24 57M76 37L94 30 76 57"/><ellipse cx="50" cy="42" rx="25" ry="30" fill="#f0d4b5"/><path fill="url(#hair)" d="M22 37Q10 0 58 8Q84 13 79 42L56 19 39 32Z"/><path fill="#276c4e" stroke="#d9b76c" stroke-width="2" d="M8 124Q12 77 39 73L50 85 61 73Q88 77 92 124Z"/><path fill="#b8e8bd" d="M43 83L50 76 57 83 50 94Z"/><path stroke="#304e42" stroke-width="3" d="M31 40h9m20 0h9"/><circle cx="36" cy="44" r="3" fill="#337b66"/><circle cx="64" cy="44" r="3" fill="#337b66"/><path id="elfMouth" d="M42 59Q50 66 58 59" fill="none" stroke="#a65e5c" stroke-width="2"/></svg><div><h3>森林精靈・艾莉亞</h3><p id="storyText"></p><div><button id="storyNext">繼續</button><button id="storySkip">略過</button></div></div></section><footer><div id="pad"><div id="stick" role="group" aria-label="八方向虛擬搖桿"><span class="stick-arrow stick-left" aria-hidden="true">◀</span><span class="stick-arrow stick-right" aria-hidden="true">▶</span><div id="knob"></div></div><button id="up" aria-label="上">▲</button><button id="left" aria-label="左">◀</button><button id="down" aria-label="下">▼</button><button id="right" aria-label="右">▶</button></div><div id="quiz"><div id="answers"></div><div id="msg" aria-live="polite"></div></div><div id="actions"><button id="interact" hidden>調查</button><button id="cast" hidden>施法</button><button id="dash" hidden>閃避</button><button id="menuToggle" aria-expanded="false">選單 ☰</button><div id="storyTools" hidden><button id="restart">重來</button><button id="reread">重讀劇情</button><button id="hint">智慧提示</button></div></div></footer><section id="cover" role="dialog" aria-modal="true" aria-labelledby="coverTitle">
+</optgroup><optgroup label="冒險延伸"><option value="geometry">幾何推理</option><option value="key">生活應用</option></optgroup></select><button id="heroChoice" hidden disabled>星辰劍士</button></header><section id="questionTop" aria-label="數學題目"><div id="q"></div></section><canvas id="world" width="960" height="366"></canvas><aside id="quest" aria-live="polite"></aside><section id="story" hidden role="region" aria-label="劇情對話"><svg viewBox="0 0 100 124" aria-label="森林精靈艾莉亞原創向量立繪"><defs><linearGradient id="hair" x2="1" y2="1"><stop stop-color="#f5f9e6"/><stop offset="1" stop-color="#819f9b"/></linearGradient></defs><path fill="url(#hair)" d="M17 90Q3 12 50 7Q92 8 85 96Z"/><path fill="#e8c8a3" d="M24 37L6 30 24 57M76 37L94 30 76 57"/><ellipse cx="50" cy="42" rx="25" ry="30" fill="#f0d4b5"/><path fill="url(#hair)" d="M22 37Q10 0 58 8Q84 13 79 42L56 19 39 32Z"/><path fill="#276c4e" stroke="#d9b76c" stroke-width="2" d="M8 124Q12 77 39 73L50 85 61 73Q88 77 92 124Z"/><path fill="#b8e8bd" d="M43 83L50 76 57 83 50 94Z"/><path stroke="#304e42" stroke-width="3" d="M31 40h9m20 0h9"/><circle cx="36" cy="44" r="3" fill="#337b66"/><circle cx="64" cy="44" r="3" fill="#337b66"/><path id="elfMouth" d="M42 59Q50 66 58 59" fill="none" stroke="#a65e5c" stroke-width="2"/></svg><div><h3>森林精靈・艾莉亞</h3><p id="storyText"></p><div><button id="storyNext">繼續</button><button id="storySkip">略過</button></div></div></section><footer><div id="pad"><div id="stick" role="group" aria-label="八方向虛擬搖桿"><span class="stick-arrow stick-left" aria-hidden="true">◀</span><span class="stick-arrow stick-right" aria-hidden="true">▶</span><div id="knob"></div></div><button id="up" aria-label="上">▲</button><button id="left" aria-label="左">◀</button><button id="down" aria-label="下">▼</button><button id="right" aria-label="右">▶</button></div><div id="quiz"><div id="answers"></div><div id="msg" aria-live="polite"></div></div><div id="actions"><button id="interact" type="button" title="鍵盤 E">調查／拾取</button><button id="cast" type="button" title="鍵盤 J">攻擊</button><button id="dash" hidden>閃避</button><button id="menuToggle" aria-expanded="false">選單 ☰</button><div id="storyTools" hidden><button id="restart">重來</button><button id="reread">重讀劇情</button><button id="hint">智慧提示</button></div></div></footer><section id="cover" role="dialog" aria-modal="true" aria-labelledby="coverTitle">
   <div class="cover-art" aria-hidden="true"></div>
   <div class="covercopy">
     <p class="eyebrow">第一章・魔法森林</p>
@@ -67,15 +79,20 @@ footer{grid-template-columns:minmax(0,17fr) minmax(0,73fr) minmax(0,10fr);gap:.8
     <button id="startAdventure" type="button">開始冒險</button>
     <p class="covernote">一人操縱，全組共同解題</p>
   </div>
-</section></main><script type="module">
-import {createMagic,resolveSpell} from '../magic.mjs';
+</section><dialog id="interactionChoice" aria-labelledby="interactionTitle">
+  <h2 id="interactionTitle"></h2>
+  <p id="interactionText"></p>
+  <label id="spellPicker" hidden>選擇已解鎖法術 <select id="spellChoice"></select></label>
+  <form method="dialog"><button value="cancel" autofocus>取消</button><button id="interactionConfirm" value="confirm"></button></form>
+</dialog></main><script type="module">
+import {createMagic,resolveSpell,SPELLS} from '../magic.mjs';
 import knightSprite from './assets/star-knight.mjs';
 const $=id=>document.getElementById(id),ctx=$('world').getContext('2d'),W=960,H=366,unit=30,magic=createMagic();
 const keys=new Set(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),random=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 let hero,enemies,gate,seal,secret,chest,q,id,phase,fx,solved,coins,last=0,inv=0,audio;
 let charge,dashTime,dashCooldown,dashVector,castTime,hasKey,shrineUsed;const shrine={x:21,y:3};
 let storySeen=new Set(),storyLines=[],storyIndex=0,storyKey='',hintLevel=0,gateMistakes=0,guideIdle=0;
-const stories={intro:['勇者，森林被古老的數學封印困住了。','沿金色足跡前進，靠近石門後，數學機關會自動啟動。'],gate:['石門刻著一元一次方程式。','運用等量公理，讓等號兩邊保持平衡。'],opened:['封印已解除！等石門完全升起，再穿越石門。','沿發光道路前往下一個魔法封印。']};
+const stories={intro:['勇者，森林被古老的數學封印困住了。','沿金色足跡靠近石門，再按「調查／拾取」查看機關。'],gate:['石門刻著一元一次方程式。','運用等量公理，讓等號兩邊保持平衡。'],opened:['封印已解除！等石門完全升起，再穿越石門。','沿發光道路前往下一個魔法封印。']};
 function showStory(key,repeat=false){if(!repeat&&storySeen.has(key))return;storySeen.add(key);storyKey=key;storyLines=stories[key];storyIndex=0;keys.clear();$('story').hidden=false;paintStory()}
 function paintStory(){$('storyText').textContent=storyLines[storyIndex];$('storyNext').textContent=storyIndex===storyLines.length-1?'完成':'繼續';$('elfMouth').setAttribute('d',storyKey==='gate'?'M44 60H56':'M42 59Q50 66 58 59')}
 function closeStory(){$('story').hidden=true;keys.clear()}
@@ -86,7 +103,7 @@ $('hint').onclick=()=>{unlockAudio();if(q&&phase==='gate'){hintLevel=Math.min(3,
 function questTarget(){if(phase==='explore')return !gate.open?gate:!seal.open?seal:!secret.open?secret:{x:17,y:6};if(phase==='treasure')return chest;return null}
 function guideDraw(){const target=questTarget();$('quest').textContent=phase==='win'?'任務完成：森林尋寶成功':phase==='lose'?'挑戰失敗，請重來':phase==='gate'?'任務：解開石門方程式':phase==='explore'?(!gate.open?'任務：前往古代石門':!seal.open?'任務：解除魔法封印':!secret.open?'任務：尋找幾何石板':'任務：前往森林深處'):phase==='treasure'?'任務：取得寶箱':'任務：完成目前數學挑戰';if(!target||!$('story').hidden)return;const dx=target.x-hero.x,dy=target.y-hero.y,d=Math.hypot(dx,dy);for(let i=1;i<=Math.min(7,Math.floor(d/.45));i++){const f=i*.45/d;ctx.save();ctx.globalAlpha=.55+.35*Math.sin(last/350-i*.5);ctx.shadowColor='#ffe98a';ctx.shadowBlur=guideIdle>=15?15:6;circle(hero.x+dx*f,hero.y+dy*f,3,'#ffe98a');ctx.restore()}}
 let female=false,walk=0,walking=false,facing=1,bossAdded=false,nextNote=0,noteIndex=0;const msg=t=>$('msg').textContent=t;
-function reset(){$('storyTools').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');storySeen.clear();hintLevel=0;gateMistakes=0;guideIdle=0;closeStory();charge=null;dashTime=0;dashCooldown=0;dashVector=[1,0];castTime=0;hasKey=false;shrineUsed=false;bossAdded=false;walk=0;walking=false;facing=1;noteIndex=0;magic.reset();keys.clear();hero={x:3,y:6,hp:5,maxHp:5};enemies=[{x:18,y:4,hp:3,kind:'runner'},{x:20,y:8,hp:3,kind:'caster'},{x:23,y:5,hp:3,kind:'runner'},{x:25,y:8,hp:3,kind:'caster'}];gate={x:7,y:6,open:false,progress:0};seal={x:12,y:6,open:false,progress:0};secret={x:16,y:6,open:false,progress:0};chest={x:28,y:6,open:false};id=0;phase='explore';fx=[];solved=0;coins=0;inv=0;q=null;msg('前往古代石門，靠近自動解題');renderQuestion();hud();showStory('intro')}
+function reset(){$('storyTools').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');storySeen.clear();hintLevel=0;gateMistakes=0;guideIdle=0;closeStory();charge=null;dashTime=0;dashCooldown=0;dashVector=[1,0];castTime=0;hasKey=false;shrineUsed=false;bossAdded=false;walk=0;walking=false;facing=1;noteIndex=0;magic.reset();keys.clear();hero={x:3,y:6,hp:5,maxHp:5};enemies=[{x:18,y:4,hp:3,kind:'runner'},{x:20,y:8,hp:3,kind:'caster'},{x:23,y:5,hp:3,kind:'runner'},{x:25,y:8,hp:3,kind:'caster'}];gate={x:7,y:6,open:false,progress:0};seal={x:12,y:6,open:false,progress:0};secret={x:16,y:6,open:false,progress:0};chest={x:28,y:6,open:false};id=0;phase='explore';fx=[];solved=0;coins=0;inv=0;q=null;msg('靠近古代石門後按「調查／拾取」');renderQuestion();hud();showStory('intro')}
 function hud(){$('hud').textContent='生命 '+hero.hp+'/'+hero.maxHp+'　連擊 '+magic.streak+'/6　金幣 '+coins}
 function renderMath(element,text){
   const parts=String(text).split(/(−?\d+\/\d+)/);
@@ -104,7 +121,7 @@ function renderMath(element,text){
     element.append(fraction);
   }
 }
-function renderQuestion(){$('q').textContent=q?q.text:phase==='win'?'森林尋寶成功！':phase==='lose'?'挑戰失敗':phase==='explore'?(!gate.open?'前往古代石門':!seal.open?'前往魔法封印':'尋找幾何石板'):phase==='treasure'?'前往金色寶箱':charge?'移動接近敵人，自動施法':'擊敗森林守衛';$('answers').replaceChildren();if(q){$('q').dataset.latex=q.latex;renderMath($('q'),q.text);}else delete $('q').dataset.latex;if(q)q.options.forEach((v,i)=>{let b=document.createElement('button');b.dataset.key=i+1;renderMath(b,v);const current=q;b.onclick=()=>{if(q===current)answer(v)};$('answers').append(b)})}
+function renderQuestion(){$('q').textContent=q?q.text:phase==='win'?'森林尋寶成功！':phase==='lose'?'挑戰失敗':phase==='explore'?(!gate.open?'前往古代石門':!seal.open?'前往魔法封印':'尋找幾何石板'):phase==='treasure'?'前往金色寶箱':charge?'靠近敵人後按「攻擊」':'擊敗森林守衛';$('answers').replaceChildren();if(q){$('q').dataset.latex=q.latex;renderMath($('q'),q.text);}else delete $('q').dataset.latex;if(q)q.options.forEach((v,i)=>{let b=document.createElement('button');b.dataset.key=i+1;renderMath(b,v);const current=q;b.onclick=()=>{if(q===current)answer(v)};$('answers').append(b)})}
 const semesterUnits=['seal','fractions','expression','gate','gcdLcm','signed','prime'];
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const displayInteger=n=>String(n).replace('-', '−');
@@ -234,26 +251,35 @@ function answer(value){
     phase='explore';
     if(current.gateData){hintLevel=0;gateMistakes=0;showStory('opened')}
   }else if(phase==='key'){
-    hasKey=true;phase='treasure';msg('取得寶箱鑰匙，靠近寶箱自動開啟');
+    hasKey=true;phase='treasure';msg('取得寶箱鑰匙，再按「調查／拾取」開箱');
   }else if(phase==='shield'){
     const boss=enemies.find(e=>e.boss&&e.hp>0);
     boss.shield--;
     fx.push({...boss,t:0,color:'#95dcff',tier:spell.tier});
-    msg(boss.shield?'護盾剩餘 '+boss.shield+' 層':'護盾粉碎！答對後自動施法');
+    msg(boss.shield?'護盾剩餘 '+boss.shield+' 層':'護盾粉碎！答對後按「攻擊」施法');
     battleQuestion();
   }else{
     charge=spell;
-    msg(spell.name+'已蓄力，靠近敵人自動施法');
-    if(enemies.some(e=>e.hp>0&&distance(hero,e)<=5))cast();
+    msg(spell.name+'已蓄力，靠近敵人後按「攻擊」');
   }
   sound(spell.tier);renderQuestion();hud();
 }
 function cast(){
   unlockAudio();
-  if(!$('story').hidden||!charge||phase!=='fight')return;
+  if(!$('story').hidden||interactionChoice.open||phase==='win'||phase==='lose')return;
+  if(phase==='shield'){msg('先解題破除護盾');return}
+  if(phase!=='fight'){msg('目前沒有可攻擊的敵人');return}
+  if(!charge){msg('先答對戰鬥題蓄力，再按「攻擊」');return}
   const target=enemies.filter(e=>e.hp>0).sort((a,b)=>distance(a,hero)-distance(b,hero))[0];
   if(!target||distance(hero,target)>5){msg('敵人超出施法距離');return}
-  const spell=charge;charge=null;castTime=.3;
+  const spells=SPELLS.slice(0,charge.tier).map((spell,i)=>({...spell,tier:i+1}));
+  chooseInteraction('選擇攻擊法術','可選擇本次連續答對已解鎖的法術。確認後消耗一次蓄力。','施放法術',tier=>{
+    const spell=spells.find(option=>String(option.tier)===tier);
+    if(spell&&charge&&phase==='fight')castSpell(spell,target);
+  },spells);
+}
+function castSpell(spell,target){
+  charge=null;castTime=.3;
   resolveSpell(spell,hero,enemies,target);
   fx.push({...target,t:0,color:spell.color,tier:spell.tier});
   msg(spell.name+'！');sound(spell.tier);
@@ -280,27 +306,54 @@ function openChest(){
   chest.open=true;coins=100;phase='win';noteIndex=0;nextNote=0;q=null;keys.clear();sound(5);
   msg('取得森林寶藏！');renderQuestion();hud();
 }
+const interactionChoice=$('interactionChoice');
+let pendingInteraction=null;
+function chooseInteraction(title,description,confirmLabel,action,spells=[]){
+  if(interactionChoice.open)return;
+  keys.clear();
+  releaseStick();
+  dashTime=0;
+  interactionChoice.returnValue='cancel';
+  $('interactionTitle').textContent=title;
+  $('interactionText').textContent=description;
+  $('interactionConfirm').textContent=confirmLabel;
+  const picker=$('spellChoice');
+  picker.replaceChildren(...spells.map(spell=>new Option(spell.name,String(spell.tier))));
+  $('spellPicker').hidden=spells.length===0;
+  if(spells.length)picker.value=String(spells[spells.length-1].tier);
+  pendingInteraction=()=>action(picker.value);
+  interactionChoice.showModal();
+}
+interactionChoice.addEventListener('close',()=>{
+  const action=pendingInteraction;
+  pendingInteraction=null;
+  if(interactionChoice.returnValue==='confirm'&&action)action();
+});
 function interact(){
-  unlockAudio();if(!$('story').hidden)return;
+  unlockAudio();if(!$('story').hidden||q||interactionChoice.open)return;
   if(secret.open&&!shrineUsed&&distance(hero,shrine)<1.5&&phase!=='win'&&phase!=='lose'){
-    shrineUsed=true;hero.hp=hero.maxHp;msg('瀑布旁的泉水恢復了生命');hud();return;
+    chooseInteraction('森林之泉','使用泉水可恢復所有生命，每輪限一次。','飲用泉水',()=>{
+      shrineUsed=true;hero.hp=hero.maxHp;msg('瀑布旁的泉水恢復了生命');hud();
+    });
+    return;
   }
-  if(q)return;
   if(phase==='explore'){
     const next=[[gate,'gate','古代石門'],[seal,'seal','魔法封印'],[secret,'geometry','幾何石板']].find(([obstacle])=>!obstacle.open);
     if(!next){msg('穿越隱藏道路，前往森林深處');return}
     const [obstacle,unit,name]=next;
     if(distance(hero,obstacle)>=2){msg('請先靠近'+name);return}
-    phase=unit;hintLevel=0;gateMistakes=0;question();msg('解開'+name+'的數學機關');if(unit==='gate')showStory('gate');
+    chooseInteraction(name,'要解開這道機關嗎？','開始解題',()=>{
+      phase=unit;hintLevel=0;gateMistakes=0;question();msg('解開'+name+'的數學機關');if(unit==='gate')showStory('gate');
+    });
   }else if(phase==='treasure'){
     if(distance(hero,chest)>2){msg('請先靠近金色寶箱');return}
-    if(hasKey)openChest();
-    else{phase='key';question();msg('解出生活應用題，取得鑰匙')}
+    if(hasKey)chooseInteraction('金色寶箱','使用鑰匙取得星辰寶石。','打開寶箱',openChest);
+    else chooseInteraction('金色寶箱','解開數學機關才能取得鑰匙。','開始解題',()=>{phase='key';question();msg('解出生活應用題，取得鑰匙')});
   }
 }
 function update(dt){
   walking=false;
-  musicTick();if(!$('story').hidden)return;guideIdle=keys.size?0:guideIdle+dt;
+  musicTick();if(!$('story').hidden||interactionChoice.open)return;guideIdle=keys.size?0:guideIdle+dt;
   if(phase==='lose')return;
   fx=fx.filter(effect=>(effect.t+=dt)<.7);
   if(phase==='win')return;
@@ -323,10 +376,6 @@ function update(dt){
     walk=(walk+travelled)%1.6;
     if(Math.abs(hero.x-oldX)>.0001)facing=Math.sign(hero.x-oldX);
   }
-  if(secret.open&&!shrineUsed&&!q&&distance(hero,shrine)<1.5){shrineUsed=true;hero.hp=hero.maxHp;msg('森林之泉恢復生命');hud();}
-  if(phase==='explore'&&!q){const obstacle=[gate,seal,secret].find(o=>!o.open);if(obstacle&&distance(hero,obstacle)<1.8){keys.clear();interact();return;}}
-  if(phase==='treasure'&&!q&&distance(hero,chest)<1.8){if(!hasKey){keys.clear();interact();return;}else{openChest();return;}}
-  if(phase==='fight'&&charge&&enemies.some(e=>e.hp>0&&distance(hero,e)<=5)){cast();}
   if(phase==='explore'&&secret.progress===1&&hero.x>secret.x+.7){msg('森林守衛出現，答題蓄力');battleQuestion()}
   dashTime=Math.max(0,dashTime-dt);dashCooldown=Math.max(0,dashCooldown-dt);
   castTime=Math.max(0,castTime-dt);inv=Math.max(0,inv-dt);
@@ -515,7 +564,7 @@ function enemyArt(enemy){if(enemy.boss){ancientTreeArt(enemy);return;}
   ctx.restore();
 }
 function draw(){forestArt();forestPolish();if(secret.open){shadow(shrine.x*unit,shrine.y*unit+5,14);circle(shrine.x,shrine.y,12,shrineUsed?'#416662':'#83dabb');ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#dbf7e3';ctx.fillText('森林之泉',shrine.x*unit,shrine.y*unit-15);}const gx=gate.x*unit;ctx.fillStyle='#354b42';ctx.fillRect(gx-14,0,28,130);ctx.fillRect(gx-14,236,28,H-236);for(let y=0;y<H;y+=26){if(y>=130&&y<236)continue;ctx.strokeStyle='#809487';ctx.strokeRect(gx-14,y,28,24)}ctx.save();ctx.beginPath();ctx.rect(gx-19,130,38,106);ctx.clip();ctx.fillStyle='#9b9c78';ctx.fillRect(gx-18,130-108*gate.progress,36,106);ctx.strokeStyle='#d9ca8e';for(let i=0;i<4;i++)ctx.strokeRect(gx-17,131+i*26-108*gate.progress,34,25);ctx.restore();gatePolish();ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillStyle='#ffe6a4';ctx.fillText(gate.open?'石門已開':'古代石門',gx,117);if(seal.progress<1){ctx.save();ctx.globalAlpha=1-seal.progress;ctx.fillStyle='#7ee5cc88';ctx.fillRect(seal.x*unit-6,0,12,H);circle(seal.x,seal.y,24,'#9bf9df');ctx.restore()}ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(seal.open?'封印已解':'數學封印',seal.x*unit,seal.y*unit-30);const sx=secret.x*unit;ctx.fillStyle='#344d38';ctx.fillRect(sx-15,0,30,140);ctx.fillRect(sx-15,220,30,H-220);ctx.save();ctx.beginPath();ctx.rect(sx-16,140,32,80);ctx.clip();ctx.fillStyle='#77856b';ctx.fillRect(sx-15,140-82*secret.progress,30,80);ctx.strokeStyle='#c4d4a0';for(let j=0;j<4;j++)ctx.strokeRect(sx-14,141+j*20-82*secret.progress,28,19);ctx.restore();ctx.fillStyle='#e7d99a';ctx.fillText(secret.open?'秘密道路已開':'幾何石板',sx,130);if(secret.open){ctx.fillStyle='#b7d78a66';ctx.fillRect(sx-15,145,85,70)}if(phase==='geometry'&&q?.diagram){ctx.save();ctx.fillStyle='#152d27ee';ctx.fillRect(540,15,235,145);ctx.strokeStyle='#ffe4a1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(655,38);ctx.lineTo(570,132);ctx.lineTo(740,132);ctx.closePath();ctx.stroke();ctx.fillStyle='#fff';ctx.font='14px system-ui';ctx.fillText('A '+q.diagram[0]+'°',655,30);ctx.fillText('B '+(q.diagram[1]===null?'?':q.diagram[1]+'°'),565,150);ctx.fillText('C '+(q.diagram[1]===null?'':'?'),745,150);if(q.diagram[1]===null){for(const x of [612,698]){ctx.beginPath();ctx.moveTo(x-5,82);ctx.lineTo(x+5,88);ctx.stroke()}}ctx.restore()}ctx.save();if(phase==='treasure'){ctx.shadowColor='#ffe477';ctx.shadowBlur=25}ctx.fillStyle=chest.open?'#9a805a':'#c69b42';ctx.fillRect(chest.x*unit-22,chest.y*unit-17,44,28);ctx.strokeStyle='#ffe5a1';ctx.strokeRect(chest.x*unit-22,chest.y*unit-17,44,28);ctx.fillStyle='#fff0a8';ctx.fillRect(chest.x*unit-3,chest.y*unit-11,6,10);if(chest.open){ctx.fillStyle='#ffe477';ctx.fillRect(chest.x*unit-21,chest.y*unit-29,42,8);for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(chest.x*unit-18+i*6,chest.y*unit-20-i%2*5,4,0,Math.PI*2);ctx.fill()}}ctx.restore();ctx.fillStyle=phase==='treasure'?'#ffe477':'#fff';ctx.fillText(chest.open?'已開啟 +100':phase==='treasure'?'已解鎖・靠近開啟':'🔒 寶箱鎖定',chest.x*unit,chest.y*unit-42);for(const e of enemies){if(!secret.open||!e.hp)continue;if(e.windup>0){ctx.fillStyle='#ef69494d';ctx.strokeStyle='#ffae78';ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.aim.x*unit,e.aim.y*unit,(e.boss?1.55:.85)*unit,0,2*Math.PI);ctx.fill();ctx.stroke()}enemyArt(e);if(e.shield>0){ctx.strokeStyle='#b9e7ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x*unit,e.y*unit,39,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('護盾 '+e.shield,e.x*unit,e.y*unit-43)}ctx.fillStyle='white';ctx.fillText('♥'.repeat(e.hp),e.x*unit,e.y*unit-23)}heroArt();ctx.fillStyle='white';for(const f of fx){ctx.save();ctx.globalAlpha=1-f.t/.7;ctx.strokeStyle=f.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x*unit,f.y*unit,10+f.t*85,0,Math.PI*2);ctx.stroke();for(let i=0;i<18;i++){let a=i*Math.PI/9+f.t*f.tier;let rr=f.t*2,xx=f.x+Math.cos(a)*rr,yy=f.y+Math.sin(a)*rr;if(f.tier===6){xx=f.x+Math.cos(a)*(1.5-rr);yy=f.y+Math.sin(a)*(1.5-rr)}if(f.tier===2){ctx.fillStyle=f.color;ctx.fillRect(xx*unit,yy*unit,4,10)}else if(f.tier===3){ctx.beginPath();ctx.moveTo(f.x*unit,f.y*unit);ctx.lineTo(xx*unit+Math.sin(i)*9,yy*unit);ctx.stroke()}else if(f.tier===5){ctx.fillStyle=f.color;ctx.fillRect(xx*unit,yy*unit-55,3,55)}else circle(xx,yy,f.tier===1?5:3,f.color)}ctx.restore()}}
-const keymap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};addEventListener('keydown',e=>{if(!$('story').hidden)return;if(keymap[e.key]&&e.target?.tagName!=='SELECT'){e.preventDefault();keys.add(keymap[e.key])}else if(!e.repeat&&e.target?.tagName!=='SELECT'){if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='j')cast();if(false)dash()}});addEventListener('keyup',e=>keys.delete(keymap[e.key]));for(const k of ['up','down','left','right']){const b=$(k);b.onpointerdown=e=>{e.preventDefault();if(!$('story').hidden)return;keys.add(k);try{b.setPointerCapture(e.pointerId)}catch{}};for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(k))}addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{keys.clear();last=0});$('interact').onclick=interact;$('cast').onclick=cast;$('dash').onclick=dash;$('mode').onchange=()=>{if(q&&(phase==='fight'||phase==='shield'))question()};$('restart').onclick=()=>{unlockAudio();reset()};
+const keymap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};addEventListener('keydown',e=>{if(interactionChoice.open)return;if(!$('story').hidden)return;if(keymap[e.key]&&e.target?.tagName!=='SELECT'){e.preventDefault();keys.add(keymap[e.key])}else if(!e.repeat&&e.target?.tagName!=='SELECT'){if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='j')cast();if(false)dash()}});addEventListener('keyup',e=>keys.delete(keymap[e.key]));for(const k of ['up','down','left','right']){const b=$(k);b.onpointerdown=e=>{e.preventDefault();if(!$('story').hidden)return;keys.add(k);try{b.setPointerCapture(e.pointerId)}catch{}};for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(k))}addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{keys.clear();last=0});$('interact').onclick=interact;$('cast').onclick=cast;$('dash').onclick=dash;$('mode').onchange=()=>{if(q&&(phase==='fight'||phase==='shield'))question()};$('restart').onclick=()=>{unlockAudio();reset()};
 // Viewport and single-player touch input
 function fitStage(){const v=window.visualViewport;document.documentElement.style.setProperty('--safeW',Math.floor(v?v.width:innerWidth)+'px');document.documentElement.style.setProperty('--safeH',Math.floor(v?v.height:innerHeight)+'px')}
 fitStage();addEventListener('resize',fitStage);window.visualViewport?.addEventListener('resize',fitStage);
@@ -523,7 +572,7 @@ const stick=$('stick'),knob=$('knob');let stickId=null;
 function releaseStick(){stickId=null;for(const k of ['up','down','left','right'])keys.delete(k);knob.style.transform='translate(-50%,-50%)'}
 function moveStick(e){if(e.pointerId!==stickId)return;const b=stick.getBoundingClientRect(),radius=b.width*.28;let x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,m=Math.hypot(x,y);if(m>radius){x*=radius/m;y*=radius/m}for(const k of ['up','down','left','right'])keys.delete(k);if(!$('story').hidden){releaseStick();return}if(x>radius*.24)keys.add('right');if(x< -radius*.24)keys.add('left');if(y>radius*.24)keys.add('down');if(y< -radius*.24)keys.add('up');knob.style.transform='translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px))'}
 stick.addEventListener('pointerdown',e=>{e.preventDefault();if(!$('story').hidden||stickId!==null)return;stickId=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});stick.addEventListener('pointermove',moveStick);for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(e.pointerId===stickId)releaseStick()});addEventListener('blur',releaseStick);document.addEventListener('visibilitychange',releaseStick);
-$('menuToggle').onclick=()=>{const p=$('storyTools');p.hidden=!p.hidden;$('menuToggle').setAttribute('aria-expanded',String(!p.hidden));keys.clear();releaseStick()};addEventListener('keydown',e=>{if(e.repeat||e.target?.tagName==='SELECT')return;if(!$('story').hidden){if(e.key==='Enter'){e.preventDefault();$('storyNext').click()}return}if(q&&/^[1-4]$/.test(e.key)){e.preventDefault();answer(q.options[Number(e.key)-1])}if(e.key==='Escape')$('menuToggle').click()});let coverActive=true;
+$('menuToggle').onclick=()=>{const p=$('storyTools');p.hidden=!p.hidden;$('menuToggle').setAttribute('aria-expanded',String(!p.hidden));keys.clear();releaseStick()};addEventListener('keydown',e=>{if(interactionChoice.open)return;if(e.repeat||e.target?.tagName==='SELECT')return;if(!$('story').hidden){if(e.key==='Enter'){e.preventDefault();$('storyNext').click()}return}if(q&&/^[1-4]$/.test(e.key)){e.preventDefault();answer(q.options[Number(e.key)-1])}if(e.key==='Escape')$('menuToggle').click()});let coverActive=true;
 const cover=$('cover');
 const gameControls=[...cover.parentElement.children].filter(element=>element!==cover);
 for(const element of gameControls)element.inert=true;
