@@ -69,6 +69,7 @@ footer{grid-template-columns:minmax(0,17fr) minmax(0,73fr) minmax(0,10fr);gap:.8
   </div>
 </section></main><script type="module">
 import {createMagic,resolveSpell} from '../magic.mjs';
+import knightSprite from './assets/star-knight.mjs';
 const $=id=>document.getElementById(id),ctx=$('world').getContext('2d'),W=960,H=366,unit=30,magic=createMagic();
 const keys=new Set(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),random=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 let hero,enemies,gate,seal,secret,chest,q,id,phase,fx,solved,coins,last=0,inv=0,audio;
@@ -84,8 +85,8 @@ $('reread').onclick=()=>showStory(storyKey||'intro',true);
 $('hint').onclick=()=>{unlockAudio();if(q&&phase==='gate'){hintLevel=Math.min(3,hintLevel+1);const {a,b,total}=q.gateData;msg(['先將等號兩邊同減 '+b,'得到 '+a+'x = '+(total-b)+'，再同除以 '+a,'完整解法：x = '+(total-b)+' ÷ '+a+' = '+q.correct][hintLevel-1])}else{guideIdle=16;msg('跟隨金色足跡前往目前任務')}};
 function questTarget(){if(phase==='explore')return !gate.open?gate:!seal.open?seal:!secret.open?secret:{x:17,y:6};if(phase==='treasure')return chest;return null}
 function guideDraw(){const target=questTarget();$('quest').textContent=phase==='win'?'任務完成：森林尋寶成功':phase==='lose'?'挑戰失敗，請重來':phase==='gate'?'任務：解開石門方程式':phase==='explore'?(!gate.open?'任務：前往古代石門':!seal.open?'任務：解除魔法封印':!secret.open?'任務：尋找幾何石板':'任務：前往森林深處'):phase==='treasure'?'任務：取得寶箱':'任務：完成目前數學挑戰';if(!target||!$('story').hidden)return;const dx=target.x-hero.x,dy=target.y-hero.y,d=Math.hypot(dx,dy);for(let i=1;i<=Math.min(7,Math.floor(d/.45));i++){const f=i*.45/d;ctx.save();ctx.globalAlpha=.55+.35*Math.sin(last/350-i*.5);ctx.shadowColor='#ffe98a';ctx.shadowBlur=guideIdle>=15?15:6;circle(hero.x+dx*f,hero.y+dy*f,3,'#ffe98a');ctx.restore()}}
-let female=false,walk=0,facing=1,bossAdded=false,nextNote=0,noteIndex=0;const msg=t=>$('msg').textContent=t;
-function reset(){$('storyTools').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');storySeen.clear();hintLevel=0;gateMistakes=0;guideIdle=0;closeStory();charge=null;dashTime=0;dashCooldown=0;dashVector=[1,0];castTime=0;hasKey=false;shrineUsed=false;bossAdded=false;walk=0;facing=1;noteIndex=0;magic.reset();keys.clear();hero={x:3,y:6,hp:5,maxHp:5};enemies=[{x:18,y:4,hp:3,kind:'runner'},{x:20,y:8,hp:3,kind:'caster'},{x:23,y:5,hp:3,kind:'runner'},{x:25,y:8,hp:3,kind:'caster'}];gate={x:7,y:6,open:false,progress:0};seal={x:12,y:6,open:false,progress:0};secret={x:16,y:6,open:false,progress:0};chest={x:28,y:6,open:false};id=0;phase='explore';fx=[];solved=0;coins=0;inv=0;q=null;msg('前往古代石門，靠近自動解題');renderQuestion();hud();showStory('intro')}
+let female=false,walk=0,walking=false,facing=1,bossAdded=false,nextNote=0,noteIndex=0;const msg=t=>$('msg').textContent=t;
+function reset(){$('storyTools').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');storySeen.clear();hintLevel=0;gateMistakes=0;guideIdle=0;closeStory();charge=null;dashTime=0;dashCooldown=0;dashVector=[1,0];castTime=0;hasKey=false;shrineUsed=false;bossAdded=false;walk=0;walking=false;facing=1;noteIndex=0;magic.reset();keys.clear();hero={x:3,y:6,hp:5,maxHp:5};enemies=[{x:18,y:4,hp:3,kind:'runner'},{x:20,y:8,hp:3,kind:'caster'},{x:23,y:5,hp:3,kind:'runner'},{x:25,y:8,hp:3,kind:'caster'}];gate={x:7,y:6,open:false,progress:0};seal={x:12,y:6,open:false,progress:0};secret={x:16,y:6,open:false,progress:0};chest={x:28,y:6,open:false};id=0;phase='explore';fx=[];solved=0;coins=0;inv=0;q=null;msg('前往古代石門，靠近自動解題');renderQuestion();hud();showStory('intro')}
 function hud(){$('hud').textContent='生命 '+hero.hp+'/'+hero.maxHp+'　連擊 '+magic.streak+'/6　金幣 '+coins}
 function renderMath(element,text){
   const parts=String(text).split(/(−?\d+\/\d+)/);
@@ -298,16 +299,17 @@ function interact(){
   }
 }
 function update(dt){
+  walking=false;
   musicTick();if(!$('story').hidden)return;guideIdle=keys.size?0:guideIdle+dt;
   if(phase==='lose')return;
   fx=fx.filter(effect=>(effect.t+=dt)<.7);
-  if(phase==='win'){walk+=dt*7;return}
+  if(phase==='win')return;
   let [dx,dy]=q?[0,0]:movement();
   let length=Math.hypot(dx,dy)||1;
   dx/=length;dy/=length;
   const speed=dashTime>0?16:5;
   if(dashTime>0&&!q)[dx,dy]=dashVector;
-  if(dx||dy){walk+=dt*12;if(dx)facing=Math.sign(dx)}
+  const oldX=hero.x,oldY=hero.y;
   const nextX=clamp(hero.x+dx*speed*dt,1,30);
   const nextY=clamp(hero.y+dy*speed*dt,1,11);
   const barriers=[[gate,1.3],[seal,6],[secret,1.3]];
@@ -315,6 +317,12 @@ function update(dt){
   const blocked=(x,y)=>barriers.some(([obstacle,width])=>Math.abs(x-obstacle.x)<.55&&(obstacle.progress<1||Math.abs(y-6)>width));
   if(!blocked(nextX,hero.y))hero.x=nextX;
   if(!blocked(hero.x,nextY))hero.y=nextY;
+  const travelled=Math.hypot(hero.x-oldX,hero.y-oldY);
+  walking=travelled>.0001;
+  if(walking){
+    walk=(walk+travelled)%1.6;
+    if(Math.abs(hero.x-oldX)>.0001)facing=Math.sign(hero.x-oldX);
+  }
   if(secret.open&&!shrineUsed&&!q&&distance(hero,shrine)<1.5){shrineUsed=true;hero.hp=hero.maxHp;msg('森林之泉恢復生命');hud();}
   if(phase==='explore'&&!q){const obstacle=[gate,seal,secret].find(o=>!o.open);if(obstacle&&distance(hero,obstacle)<1.8){keys.clear();interact();return;}}
   if(phase==='treasure'&&!q&&distance(hero,chest)<1.8){if(!hasKey){keys.clear();interact();return;}else{openChest();return;}}
@@ -361,22 +369,40 @@ function update(dt){
 function unlockAudio(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{})}catch{}}
 function musicTick(){if(!audio||audio.state!=='running'||document.hidden||phase==='lose')return;const now=audio.currentTime;if(nextNote>now+.1)return;const notes=phase==='win'?[523,659,784,1047]:(phase==='fight'||phase==='shield')?(bossAdded?[110,165,147,196]:[220,330,294,392]):[262,330,392,330,294,349,440,349];if(phase==='win'&&noteIndex>=4)return;const o=audio.createOscillator(),g=audio.createGain(),t=now+.02;o.type='triangle';o.frequency.value=notes[noteIndex++%notes.length];g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.035,t+.04);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.35);nextNote=now+((phase==='fight'||phase==='shield')?.36:.55)}
 function shadow(x,y,r){ctx.fillStyle='#06151077';ctx.beginPath();ctx.ellipse(x,y,r,r*.32,0,0,Math.PI*2);ctx.fill()}
+const knightAtlas=new Image();
+knightAtlas.src=knightSprite;
 function heroArt(){
- const x=hero.x*unit,y=hero.y*unit,t=last/1000,step=keys.size?Math.sin(walk)*7:0,bob=keys.size?Math.abs(Math.sin(walk))*2:Math.sin(t*3)*.8;
- shadow(x,y+13,20);ctx.save();ctx.translate(x,y-bob);ctx.scale(facing*1.43,1.43);ctx.rotate(dashTime?.22:0);if(inv>.3&&Math.sin(inv*35)>0)ctx.globalAlpha=.55;
- const poly=(p,c,stroke)=>{ctx.fillStyle=c;ctx.beginPath();p.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}};
- let metal=ctx.createLinearGradient(-13,0,13,0);metal.addColorStop(0,'#536982');metal.addColorStop(.4,'#eff6ff');metal.addColorStop(.65,'#a5b9ce');metal.addColorStop(1,'#43516a');
- let cape=Math.sin(t*5)*3+(keys.size?6:0);
- poly([[-9,-18],[-17-cape,5],[-19-cape,18],[-4,12],[7,-15]],'#17366d','#6389bf');
- for(let k of [-1,1]){trail([[k*5,4],[k*5+step*k*.45,12],[k*6+step*k,20]],7,'#293348');trail([[k*5+step*k*.45,12],[k*6+step*k,19]],4,metal);ellipse(k*6+step*k+2,21,5,2.7,'#182436')}
- poly([[-12,-15],[12,-15],[10,5],[0,10],[-10,5]],metal,'#d9ba72');poly([[-9,-11],[0,-5],[9,-11],[6,1],[0,5],[-6,1]],'#32568c','#e4c478');
- for(let k of [-1,1]){ellipse(k*12,-13,7,5,metal);trail([[k*8,-15],[k*12,-17],[k*17,-13]],1.4,'#dfbd75');trail([[k*13,-9],[k*16,1]],5,metal)}
- ellipse(0,-24,9,10,'#e4b992');trail([[-6,-20],[-1,-18],[5,-20]],1,'#b98165');poly([[-10,-25],[-9,-34],[-2,-37],[8,-33],[11,-25],[5,-29],[0,-24],[-5,-30]],'#202b3b');ellipse(4,-24,1.4,1.4,'#1c3750');trail([[-6,-26],[-3,-27]],1,'#29354a');trail([[2,-27],[6,-27]],1,'#29354a');ellipse(0,-5,3,3,'#94d9ff');trail([[-9,0],[0,5],[9,0]],1.2,'#f0cb79');trail([[-8,7],[8,7]],2.4,'#6c5139');ellipse(0,7,2.7,2,'#f1cd83');
- ctx.save();ctx.translate(15,2);ctx.rotate(phase==='win'?-.6:castTime?Math.sin(t*25)*1.1:keys.size?.22+Math.sin(walk)*.12:.12);
- ctx.shadowColor='#65c8ff';ctx.shadowBlur=castTime?18:7;poly([[-2,0],[2,0],[4,-32],[0,-39],[-4,-32]],'#b9eaff','#57b9ff');ctx.shadowBlur=0;trail([[0,-5],[0,-32]],1.1,'#f0fbff');trail([[-6,-1],[6,-1]],3,'#d9b66a');trail([[0,0],[0,7]],3,'#544132');ctx.restore();
- if(castTime){ctx.strokeStyle='#72d5ff';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(5,-5,29,18,0,-1.4,1.5);ctx.stroke()}
- if(phase==='win'){ctx.strokeStyle='#ffe3a0';ctx.lineWidth=1;for(let i=0;i<8;i++){let a=i*Math.PI/4+t;trail([[Math.cos(a)*25,Math.sin(a)*25-9],[Math.cos(a)*33,Math.sin(a)*33-9]],2,'#ffe3a0')}}
- ctx.restore();
+  const x=hero.x*unit,y=hero.y*unit,t=last/1000;
+  const frame=walking?Math.min(3,Math.floor(walk/1.6*4)):1;
+  const bob=walking?0:Math.sin(t*3)*.65;
+  shadow(x,y+13,20);
+  ctx.save();
+  ctx.translate(x,y+15-bob);
+  ctx.scale(facing,1);
+  if(dashTime)ctx.rotate(.16);
+  if(inv>.3&&Math.sin(inv*35)>0)ctx.globalAlpha=.55;
+  if(knightAtlas.complete&&knightAtlas.naturalWidth===384){
+    ctx.drawImage(knightAtlas,frame*96,0,96,112,-31,-82,70,82);
+  }else{
+    ctx.font='bold 24px system-ui';
+    ctx.textAlign='center';
+    ctx.fillStyle='#f8e4a4';
+    ctx.fillText('✦',0,-22);
+  }
+  if(castTime){
+    ctx.strokeStyle='#72d5ff';
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.ellipse(5,-22,29,18,0,-1.4,1.5);
+    ctx.stroke();
+  }
+  if(phase==='win'){
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4+t;
+      trail([[Math.cos(a)*25,Math.sin(a)*25-26],[Math.cos(a)*33,Math.sin(a)*33-26]],2,'#ffe3a0');
+    }
+  }
+  ctx.restore();
 }
 function circle(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x*unit,y*unit,r,0,Math.PI*2);ctx.fill()}
 function ellipse(x,y,rx,ry,color){
