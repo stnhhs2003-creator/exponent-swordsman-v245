@@ -195,7 +195,7 @@ function renderMath(element,text){
     element.append(fraction);
   }
 }
-function renderQuestion(){$('q').textContent=q?q.text:phase==='win'?chapters[chapterIndex].title+'完成｜碎片 '+fragments.size+'/'+fragmentGoal:phase==='lose'?'挑戰失敗':phase==='explore'?(!gate.open?'前往古代石門':!seal.open?'前往魔法封印':'尋找幾何石板'):phase==='treasure'?'前往金色寶箱':charge?'靠近敵人後按「攻擊」':nextBattleIn>0?'走位閃避，準備下一題':'擊敗森林守衛';$('answers').replaceChildren();if(q){$('q').dataset.latex=q.latex;renderMath($('q'),q.text);}else delete $('q').dataset.latex;if(q)q.options.forEach((v,i)=>{let b=document.createElement('button');b.dataset.key=i+1;renderMath(b,v);const current=q;b.onclick=()=>{if(q===current)answer(v)};$('answers').append(b)})}
+function renderQuestion(){$('q').textContent=q?q.text:phase==='win'?chapters[chapterIndex].title+'完成｜碎片 '+fragments.size+'/'+fragmentGoal:phase==='lose'?'挑戰失敗':phase==='explore'?(!gate.open?'前往古代石門':!seal.open?'前往魔法封印':'尋找幾何石板'):phase==='treasure'?'前往金色寶箱':charge?'靠近敵人後按「攻擊」':nextBattleIn>0?'走位閃避，準備下一題':'擊敗森林守衛';$('answers').replaceChildren();if(q){$('sceneInteract').hidden=true;$('q').dataset.latex=q.latex;renderMath($('q'),q.text);}else delete $('q').dataset.latex;if(q)q.options.forEach((v,i)=>{let b=document.createElement('button');b.dataset.key=i+1;renderMath(b,v);const current=q;b.onclick=()=>{if(q===current)answer(v)};$('answers').append(b)})}
 const semesterUnits=['seal','fractions','expression','gate','gcdLcm','signed','prime'];
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const displayInteger=n=>String(n).replace('-', '−');
@@ -330,7 +330,7 @@ function answer(value){
     fx.push({...obstacle,t:0,color:spell.color,tier:spell.tier});
     msg({gate:'石門已開，前往魔法封印',seal:'封印已解，尋找幾何石板',geometry:'隱藏道路已開，前往森林深處'}[phase]);
     phase='explore';
-    if(current.gateData){hintLevel=0;gateMistakes=0;showStory('opened')}
+    if(current.gateData){hintLevel=0;gateMistakes=0}
   }else if(phase==='key'){
     hasKey=true;phase='treasure';msg('取得寶箱鑰匙，再點場景上的互動按鈕開箱');
   }else if(phase==='shield'){
@@ -474,13 +474,16 @@ function interact(){
     if(!next){msg('穿越隱藏道路，前往森林深處');return}
     const [obstacle,unit,name]=next;
     if(distance(hero,obstacle)>=2){msg('請先靠近'+name);return}
-    chooseInteraction(name,'要解開這道機關嗎？','開始解題',()=>{
-      phase=unit;hintLevel=0;gateMistakes=0;question();msg('解開'+name+'的數學機關');if(unit==='gate')showStory('gate');
-    });
+    keys.clear();releaseStick();dashTime=0;
+    phase=unit;hintLevel=0;gateMistakes=0;
+    question();msg('解開'+name+'的數學機關');
   }else if(phase==='treasure'){
     if(distance(hero,chest)>2){msg('請先靠近金色寶箱');return}
     if(hasKey)chooseInteraction('金色寶箱','使用鑰匙取得這一關的星辰碎片。','打開寶箱',openChest);
-    else chooseInteraction('金色寶箱','解開數學機關才能取得鑰匙。','開始解題',()=>{phase='key';question();msg('解出生活應用題，取得鑰匙')});
+    else{
+      keys.clear();releaseStick();dashTime=0;
+      phase='key';question();msg('答對上方題目，取得寶箱鑰匙。');
+    }
   }
 }
 function enemyAttack(enemy,hero){
