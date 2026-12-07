@@ -41,6 +41,14 @@ footer{grid-template-columns:minmax(0,23fr) minmax(0,77fr)}
 #answers:empty:after{content:'靠近機關後按「調查／拾取」';grid-column:1/-1;align-self:center;text-align:center;font-size:1.9cqw;color:#b8cdb1;letter-spacing:.08em}
 /* Cover is an isolated overlay, leaving the game stage and system controls unchanged. */
 #cover[hidden]{display:none!important}
+#summonScene{width:min(88%,620px);max-height:92%;overflow:auto;text-align:center;color:#fff2ca;background:#14252c;border:1px solid #e9c777;border-radius:16px;padding:clamp(12px,3vw,24px)}
+#summonScene::backdrop{background:#060b18e8}
+.summon-stage{position:relative;display:grid;place-items:center;overflow:hidden}
+.summon-halo{position:absolute;width:min(48vw,250px);aspect-ratio:1;border:3px solid #ffdd89;border-radius:50%;box-shadow:0 0 55px #f8c25c99,inset 0 0 28px #fff5a8;animation:guardian-halo 1.1s ease-out both}
+#guardianImage{position:relative;width:min(100%,330px);height:min(37dvh,270px);object-fit:contain;animation:guardian-arrive 1s ease-out both}
+@keyframes guardian-halo{from{transform:scale(.25);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes guardian-arrive{from{transform:translateY(25px) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.summon-halo,#guardianImage{animation:none}}
 #interactionChoice{width:min(86%,460px);max-height:80%;padding:clamp(12px,2.6vw,26px);color:#fff1cf;background:#142e26;border:1px solid #cdb578;border-radius:12px;box-shadow:0 10px 44px #071611b0}
 #interactionChoice::backdrop{background:#061511aa}
 #interactionChoice h2{font-size:clamp(18px,3vw,27px);margin:0}
@@ -68,7 +76,7 @@ footer{grid-template-columns:minmax(0,23fr) minmax(0,77fr)}
 #cover :focus-visible{outline:3px solid #fff1bb;outline-offset:3px}
 #cover .covernote{font-size:clamp(11px,1.15cqw,16px);color:#d8e6d5;margin:.65em 0 0}
 @container (max-width:600px){#cover .covercopy{width:min(77%,24rem)}#cover:before{background:linear-gradient(90deg,#081713f7 14%,#081713e0 55%,#0817133b)}}
-</style><link rel="stylesheet" href="./assets/forest-cover.css"></head><body><main><header><b>魔法森林 <small id="version">V1.8</small></b><span id="hud"></span><select id="mode" aria-label="數學模式"><option value="">綜合冒險</option><optgroup label="七年級上學期・教師指定">
+</style><link rel="stylesheet" href="./assets/forest-cover.css"></head><body><main><header><b><span id="chapterName">魔法森林</span> <small id="version">V1.8</small></b><span id="hud"></span><select id="mode" aria-label="數學模式" hidden><option value="">綜合冒險</option><optgroup label="七年級上學期・教師指定">
 <option value="seal">指數律</option>
 <option value="fractions">分數四則</option>
 <option value="expression">一元一次式</option>
@@ -81,9 +89,8 @@ footer{grid-template-columns:minmax(0,23fr) minmax(0,77fr)}
   <div class="covercopy">
     <p class="eyebrow">第一章・魔法森林</p>
     <h1 id="coverTitle">數學勇者<span>魔境尋寶</span></h1>
-    <p class="cover-story">星辰寶石失去光芒後，千年樹妖封住了森林。艾莉亞循著最後一點星光找到你。用數學解除古代石門的封印，找回第一枚星辰碎片。集齊五關的碎片，就能召喚守護神獸。</p>
-    <label for="coverMode">選擇數學單元</label>
-    <select id="coverMode"></select>
+    <p class="cover-story">星辰寶石失去光芒後，千年樹妖封住了森林。艾莉亞循著最後一點星光找到你。用數學解除古代石門的封印，找回第一枚星辰碎片。集齊三關的碎片，就能召喚守護神獸。</p>
+    <p class="cover-story">翰林版七上第三次段考複習：一元一次式 → 一元一次方程式 → 應用問題</p>
     <button id="startAdventure" type="button">開始冒險</button>
     <p class="covernote">一人操縱，全組共同解題</p>
   </div>
@@ -93,9 +100,16 @@ footer{grid-template-columns:minmax(0,23fr) minmax(0,77fr)}
   <ol id="fragmentList" hidden></ol>
   <label id="spellPicker" hidden>選擇已解鎖法術 <select id="spellChoice"></select></label>
   <form method="dialog"><button value="cancel" autofocus>取消</button><button id="interactionConfirm" value="confirm"></button></form>
+</dialog><dialog id="summonScene" aria-labelledby="summonTitle">
+  <div class="summon-stage"><div class="summon-halo" aria-hidden="true"></div><img id="guardianImage" alt="守護神獸星光麒麟"></div>
+  <h2 id="summonTitle">星光麒麟現身</h2>
+  <p>三枚星辰碎片在祭壇合一。守護神獸循著光芒醒來，森林的封印隨之消散。</p>
+  <form method="dialog"><button>完成冒險</button></form>
 </dialog></main><script type="module">
 import {createMagic,resolveSpell,SPELLS} from '../magic.mjs';
 import knightSprite from './assets/star-knight.mjs';
+import guardianArt from './assets/star-guardian.mjs';
+document.getElementById('guardianImage').src=guardianArt;
 const $=id=>document.getElementById(id),ctx=$('world').getContext('2d'),W=960,H=366,unit=30,magic=createMagic();
 const keys=new Set(),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),random=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
 let hero,enemies,gate,seal,secret,chest,q,id,phase,fx,solved,coins,last=0,inv=0,audio;
@@ -103,13 +117,13 @@ let nextBattleIn=0;
 let charge,dashTime,dashCooldown,dashVector,castTime,hasKey,shrineUsed;const shrine={x:21,y:3};
 let storySeen=new Set(),storyLines=[],storyIndex=0,storyKey='',hintLevel=0,gateMistakes=0,guideIdle=0;
 const stories={intro:['勇者，森林被古老的數學封印困住了。','沿金色足跡靠近石門，再按「調查／拾取」查看機關。'],gate:['石門刻著一元一次方程式。','運用等量公理，讓等號兩邊保持平衡。'],opened:['封印已解除！等石門完全升起，再穿越石門。','沿發光道路前往下一個魔法封印。']};
-function showStory(key,repeat=false){if(!repeat&&storySeen.has(key))return;storySeen.add(key);storyKey=key;storyLines=stories[key];storyIndex=0;keys.clear();$('story').hidden=false;paintStory()}
+function showStory(key,repeat=false){if(!repeat&&storySeen.has(key))return;storySeen.add(key);storyKey=key;storyLines=key==='intro'?[['星光碎成三塊。先整理石門上的同類項，找回森林碎片。','石窟只回應等號兩邊的平衡。解開方程式，找回第二枚碎片。','祭壇將三隊旅人的線索刻成故事。把文字列成式子，找回最後一枚碎片。'][chapterIndex],...stories.intro.slice(1)]:key==='gate'&&chapterIndex!==1?['石門刻著'+chapters[chapterIndex].lesson+'。','請全組一起算出答案。']:stories[key];storyIndex=0;keys.clear();$('story').hidden=false;paintStory()}
 function paintStory(){$('storyText').textContent=storyLines[storyIndex];$('storyNext').textContent=storyIndex===storyLines.length-1?'完成':'繼續';$('elfMouth').setAttribute('d',storyKey==='gate'?'M44 60H56':'M42 59Q50 66 58 59')}
 function closeStory(){$('story').hidden=true;keys.clear()}
 $('storyNext').onclick=()=>{unlockAudio();if(++storyIndex>=storyLines.length)closeStory();else paintStory()};
 $('storySkip').onclick=()=>{unlockAudio();closeStory()};
 $('reread').onclick=()=>showStory(storyKey||'intro',true);
-$('hint').onclick=()=>{unlockAudio();if(q&&phase==='gate'){hintLevel=Math.min(3,hintLevel+1);const {a,b,total}=q.gateData;msg(['先將等號兩邊同減 '+b,'得到 '+a+'x = '+(total-b)+'，再同除以 '+a,'完整解法：x = '+(total-b)+' ÷ '+a+' = '+q.correct][hintLevel-1])}else{guideIdle=16;msg(taskHint())}};
+$('hint').onclick=()=>{unlockAudio();if(q?.gateData&&phase==='gate'){hintLevel=Math.min(3,hintLevel+1);const {a,b,total}=q.gateData;msg(['先將等號兩邊同減 '+b,'得到 '+a+'x = '+(total-b)+'，再同除以 '+a,'完整解法：x = '+(total-b)+' ÷ '+a+' = '+q.correct][hintLevel-1])}else{guideIdle=16;msg(taskHint())}};
 function taskHint(){
   if(nextBattleIn>0)return '注意橘色預警，走位閃避，準備下一題。';
   if(phase==='fight')return charge?'靠近敵人後按「攻擊」，立即施放已蓄力的法術。':'請全組先回答上方戰鬥題，答對後按「攻擊」。';
@@ -119,11 +133,17 @@ function taskHint(){
   return '跟隨金色足跡，靠近機關後按「調查／拾取」。';
 }
 function questTarget(){if(phase==='explore')return !gate.open?gate:!seal.open?seal:!secret.open?secret:{x:17,y:6};if(phase==='treasure')return chest;return null}
-function guideDraw(){const target=questTarget();$('quest').textContent=phase==='win'?'第一關完成：取得森林碎片':phase==='lose'?'挑戰失敗，請重來':phase==='gate'?'任務：解開石門方程式':phase==='explore'?(!gate.open?'任務：前往古代石門':!seal.open?'任務：解除魔法封印':!secret.open?'任務：尋找幾何石板':'任務：沿金色足跡往右迎戰守衛'):phase==='treasure'?'任務：往右找寶箱，按調查':phase==='shield'?'任務：答題破除樹妖護盾':phase==='fight'?(charge?'任務：靠近守衛，按攻擊施法':nextBattleIn>0?'任務：走位閃避，下一題即將出現':'任務：全組答題蓄力'):'任務：完成目前數學挑戰';if(!target||!$('story').hidden)return;const dx=target.x-hero.x,dy=target.y-hero.y,d=Math.hypot(dx,dy);for(let i=1;i<=Math.min(7,Math.floor(d/.45));i++){const f=i*.45/d;ctx.save();ctx.globalAlpha=.55+.35*Math.sin(last/350-i*.5);ctx.shadowColor='#ffe98a';ctx.shadowBlur=guideIdle>=15?15:6;circle(hero.x+dx*f,hero.y+dy*f,3,'#ffe98a');ctx.restore()}}
+function guideDraw(){const target=questTarget();$('quest').textContent=phase==='win'?chapters[chapterIndex].title+'完成：取得碎片':phase==='lose'?'挑戰失敗，請重來':phase==='gate'?'任務：解開石門方程式':phase==='explore'?(!gate.open?'任務：前往古代石門':!seal.open?'任務：解除魔法封印':!secret.open?'任務：尋找幾何石板':'任務：沿金色足跡往右迎戰守衛'):phase==='treasure'?'任務：往右找寶箱，按調查':phase==='shield'?'任務：答題破除樹妖護盾':phase==='fight'?(charge?'任務：靠近守衛，按攻擊施法':nextBattleIn>0?'任務：走位閃避，下一題即將出現':'任務：全組答題蓄力'):'任務：完成目前數學挑戰';if(!target||!$('story').hidden)return;const dx=target.x-hero.x,dy=target.y-hero.y,d=Math.hypot(dx,dy);for(let i=1;i<=Math.min(7,Math.floor(d/.45));i++){const f=i*.45/d;ctx.save();ctx.globalAlpha=.55+.35*Math.sin(last/350-i*.5);ctx.shadowColor='#ffe98a';ctx.shadowBlur=guideIdle>=15?15:6;circle(hero.x+dx*f,hero.y+dy*f,3,'#ffe98a');ctx.restore()}}
 let female=false,walk=0,walking=false,facing=1,bossAdded=false,nextNote=0,noteIndex=0;const msg=t=>$('msg').textContent=t;
-function reset(){$('storyTools').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');storySeen.clear();hintLevel=0;gateMistakes=0;guideIdle=0;closeStory();nextBattleIn=0;charge=null;dashTime=0;dashCooldown=0;dashVector=[1,0];castTime=0;hasKey=false;shrineUsed=false;bossAdded=false;walk=0;walking=false;facing=1;noteIndex=0;magic.reset();keys.clear();hero={x:3,y:6,hp:5,maxHp:5};enemies=[{x:18,y:4,hp:3,kind:'runner'},{x:20,y:8,hp:3,kind:'caster'},{x:23,y:5,hp:3,kind:'runner'},{x:25,y:8,hp:3,kind:'caster'}];gate={x:7,y:6,open:false,progress:0};seal={x:12,y:6,open:false,progress:0};secret={x:16,y:6,open:false,progress:0};chest={x:28,y:6,open:false};id=0;phase='explore';fx=[];solved=0;coins=0;inv=0;q=null;msg('靠近古代石門後按「調查／拾取」');renderQuestion();hud();showStory('intro')}
-const fragmentGoal=5;
-const fragmentKey='math-hero-v18-fragments';
+function reset(){const chapter=chapters[chapterIndex];$('chapterName').textContent=chapter.title+'｜'+chapter.lesson;$('storyTools').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');storySeen.clear();hintLevel=0;gateMistakes=0;guideIdle=0;closeStory();nextBattleIn=0;charge=null;dashTime=0;dashCooldown=0;dashVector=[1,0];castTime=0;hasKey=false;shrineUsed=false;bossAdded=false;walk=0;walking=false;facing=1;noteIndex=0;magic.reset();keys.clear();hero={x:3,y:6,hp:5,maxHp:5};enemies=[{x:18,y:4,hp:3,kind:'runner'},{x:20,y:8,hp:3,kind:'caster'},{x:23,y:5,hp:3,kind:'runner'},{x:25,y:8,hp:3,kind:'caster'}];gate={x:chapter.gates[0],y:6,open:false,progress:0};seal={x:chapter.gates[1],y:6,open:false,progress:0};secret={x:chapter.gates[2],y:6,open:false,progress:0};chest={x:28,y:6,open:false};id=0;phase='explore';fx=[];solved=0;coins=0;inv=0;q=null;msg('靠近古代石門後按「調查／拾取」');renderQuestion();hud();showStory('intro')}
+const chapters=[
+ {title:'魔法森林',unit:'expression',lesson:'一元一次式',gates:[7,12,16],tint:''},
+ {title:'回聲石窟',unit:'gate',lesson:'一元一次方程式',gates:[6,13,17],tint:'#54447766'},
+ {title:'星辰祭壇',unit:'application',lesson:'應用問題',gates:[8,12,17],tint:'#80477c66'}
+];
+let chapterIndex=0;
+const fragmentGoal=chapters.length;
+const fragmentKey='math-hero-hanlin-three-fragments';
 function loadFragments(){
   try {
     const saved=JSON.parse(localStorage.getItem(fragmentKey)||'[]');
@@ -154,7 +174,7 @@ function renderMath(element,text){
     element.append(fraction);
   }
 }
-function renderQuestion(){$('q').textContent=q?q.text:phase==='win'?'第一關完成｜森林碎片 '+fragments.size+'/'+fragmentGoal:phase==='lose'?'挑戰失敗':phase==='explore'?(!gate.open?'前往古代石門':!seal.open?'前往魔法封印':'尋找幾何石板'):phase==='treasure'?'前往金色寶箱':charge?'靠近敵人後按「攻擊」':nextBattleIn>0?'走位閃避，準備下一題':'擊敗森林守衛';$('answers').replaceChildren();if(q){$('q').dataset.latex=q.latex;renderMath($('q'),q.text);}else delete $('q').dataset.latex;if(q)q.options.forEach((v,i)=>{let b=document.createElement('button');b.dataset.key=i+1;renderMath(b,v);const current=q;b.onclick=()=>{if(q===current)answer(v)};$('answers').append(b)})}
+function renderQuestion(){$('q').textContent=q?q.text:phase==='win'?chapters[chapterIndex].title+'完成｜碎片 '+fragments.size+'/'+fragmentGoal:phase==='lose'?'挑戰失敗':phase==='explore'?(!gate.open?'前往古代石門':!seal.open?'前往魔法封印':'尋找幾何石板'):phase==='treasure'?'前往金色寶箱':charge?'靠近敵人後按「攻擊」':nextBattleIn>0?'走位閃避，準備下一題':'擊敗森林守衛';$('answers').replaceChildren();if(q){$('q').dataset.latex=q.latex;renderMath($('q'),q.text);}else delete $('q').dataset.latex;if(q)q.options.forEach((v,i)=>{let b=document.createElement('button');b.dataset.key=i+1;renderMath(b,v);const current=q;b.onclick=()=>{if(q===current)answer(v)};$('answers').append(b)})}
 const semesterUnits=['seal','fractions','expression','gate','gcdLcm','signed','prime'];
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const displayInteger=n=>String(n).replace('-', '−');
@@ -248,8 +268,15 @@ function question(){
     geometry:{text:'△ABC 中，∠A = '+angle+'°，∠B = 60°，∠C = ?',latex:'\\angle A='+angle+'^\\circ,\\;\\angle B=60^\\circ,\\;\\angle C=?',diagram:[angle,60],estimate:120-angle,verify:v=>v+angle+60===180},
     key:{text:'每袋 '+a+' 枚金幣，買 '+b+' 袋，共幾枚？',latex:a+'\\times '+b+'=?',estimate:cost,verify:v=>v/b===a}
   };
-  const units=semesterUnits;
-  const unit=phase==='fight'||phase==='shield'?($('mode').value||units[id%units.length]):phase;
+  const unit=chapters[chapterIndex].unit;
+  const answer=random(3,12),count=random(2,6),fee=random(2,9),paid=count*answer+fee;
+  problems.application=id%2===0?{
+    text:'買 '+count+' 本同價筆記本，再付 '+fee+' 元包裝費，共 '+paid+' 元。每本多少元？',
+    latex:count+'x+'+fee+'='+paid,estimate:answer,verify:value=>count*value+fee===paid
+  }:{
+    text:'有 '+paid+' 張星圖。先留下 '+fee+' 張，其餘平均分給 '+count+' 組。每組分到幾張？',
+    latex:paid+'-'+fee+'='+count+'x',estimate:answer,verify:value=>paid-fee===count*value
+  };
   const problem=problems[unit];
   const options=problem.options??[problem.estimate-2,problem.estimate-1,problem.estimate,problem.estimate+2];
   for(let composite=4;options.length<4;composite+=2){
@@ -269,7 +296,7 @@ function battleQuestion(){
 }
 function answer(value){
   if(!q||!$('story').hidden)return;
-  if(phase==='gate'&&value!==q.correct){magic.answer(q.id+'-wrong-'+(++gateMistakes),false);sound(0);hud();$('hint').click();return;}
+  if(phase==='gate'&&q.gateData&&value!==q.correct){magic.answer(q.id+'-wrong-'+(++gateMistakes),false);sound(0);hud();$('hint').click();return;}
   const current=q;
   q=null;
   const correct=value===current.correct;
@@ -340,8 +367,8 @@ function dash(){
 function openChest(){
   if(!hasKey||chest.open)return;
   chest.open=true;coins=100;phase='win';noteIndex=0;nextNote=0;q=null;keys.clear();sound(5);
-  const isNew=collectFragment(1);
-  msg(isNew?'取得森林碎片！':'森林碎片已收入圖鑑。');
+  const isNew=collectFragment(chapterIndex+1);
+  msg(isNew?'取得'+chapters[chapterIndex].title+'碎片！':'這枚碎片已收入圖鑑。');
   renderQuestion();hud();showFragmentMap();
 }
 const interactionChoice=$('interactionChoice');
@@ -370,11 +397,14 @@ interactionChoice.addEventListener('close',()=>{
 });
 function showFragmentMap(){
   if(interactionChoice.open)return;
-  const complete=fragments.size===fragmentGoal;
+  const complete=fragments.size===fragmentGoal&&phase==='win'&&chapterIndex===chapters.length-1;
+  const canAdvance=phase==='win'&&chapterIndex<chapters.length-1;
   chooseInteraction('星辰碎片 '+fragments.size+'/'+fragmentGoal,
-    complete?'五枚碎片已集齊。':'每一關藏有一枚碎片。集齊五枚後，即可召喚守護神獸。',
-    complete?'召喚神獸':'完成',()=>{
+    complete?'三枚碎片已集齊。':'每一關藏有一枚碎片。集齊三枚並通過星辰祭壇，就能召喚守護神獸。',
+    canAdvance?'前往下一關':complete?'召喚神獸':'完成',()=>{
+      if(canAdvance){chapterIndex++;reset();return}
       if(fragments.size!==fragmentGoal)return;
+      $('summonScene').showModal();
       msg('星辰碎片共鳴，守護神獸現身！');
       fx.push({x:hero.x,y:hero.y,t:0,color:'#ffe5a1',tier:5});
       sound(5);
@@ -385,7 +415,7 @@ function showFragmentMap(){
     const item=document.createElement('li');
     const found=fragments.has(chapter);
     item.dataset.found=String(found);
-    item.textContent=(chapter===1?'第一關・魔法森林':'第 '+chapter+' 關')+'｜'+(found?'已取得':'尚未取得');
+    item.textContent=('第 '+chapter+' 關・'+chapters[chapter-1].title+'｜'+chapters[chapter-1].lesson)+'｜'+(found?'已取得':'尚未取得');
     list.append(item);
   }
   list.hidden=false;
@@ -408,7 +438,7 @@ function interact(){
     });
   }else if(phase==='treasure'){
     if(distance(hero,chest)>2){msg('請先靠近金色寶箱');return}
-    if(hasKey)chooseInteraction('金色寶箱','使用鑰匙取得第一枚星辰碎片。','打開寶箱',openChest);
+    if(hasKey)chooseInteraction('金色寶箱','使用鑰匙取得這一關的星辰碎片。','打開寶箱',openChest);
     else chooseInteraction('金色寶箱','解開數學機關才能取得鑰匙。','開始解題',()=>{phase='key';question();msg('解出生活應用題，取得鑰匙')});
   }
 }
@@ -662,7 +692,7 @@ function drawAttackWarning(enemy){
   ctx.stroke();
   ctx.restore();
 }
-function draw(){forestArt();forestPolish();if(secret.open){shadow(shrine.x*unit,shrine.y*unit+5,14);circle(shrine.x,shrine.y,12,shrineUsed?'#416662':'#83dabb');ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#dbf7e3';ctx.fillText('森林之泉',shrine.x*unit,shrine.y*unit-15);}const gx=gate.x*unit;ctx.fillStyle='#354b42';ctx.fillRect(gx-14,0,28,130);ctx.fillRect(gx-14,236,28,H-236);for(let y=0;y<H;y+=26){if(y>=130&&y<236)continue;ctx.strokeStyle='#809487';ctx.strokeRect(gx-14,y,28,24)}ctx.save();ctx.beginPath();ctx.rect(gx-19,130,38,106);ctx.clip();ctx.fillStyle='#9b9c78';ctx.fillRect(gx-18,130-108*gate.progress,36,106);ctx.strokeStyle='#d9ca8e';for(let i=0;i<4;i++)ctx.strokeRect(gx-17,131+i*26-108*gate.progress,34,25);ctx.restore();gatePolish();ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillStyle='#ffe6a4';ctx.fillText(gate.open?'石門已開':'古代石門',gx,117);if(seal.progress<1){ctx.save();ctx.globalAlpha=1-seal.progress;ctx.fillStyle='#7ee5cc88';ctx.fillRect(seal.x*unit-6,0,12,H);circle(seal.x,seal.y,24,'#9bf9df');ctx.restore()}ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(seal.open?'封印已解':'數學封印',seal.x*unit,seal.y*unit-30);const sx=secret.x*unit;ctx.fillStyle='#344d38';ctx.fillRect(sx-15,0,30,140);ctx.fillRect(sx-15,220,30,H-220);ctx.save();ctx.beginPath();ctx.rect(sx-16,140,32,80);ctx.clip();ctx.fillStyle='#77856b';ctx.fillRect(sx-15,140-82*secret.progress,30,80);ctx.strokeStyle='#c4d4a0';for(let j=0;j<4;j++)ctx.strokeRect(sx-14,141+j*20-82*secret.progress,28,19);ctx.restore();ctx.fillStyle='#e7d99a';ctx.fillText(secret.open?'秘密道路已開':'幾何石板',sx,130);if(secret.open){ctx.fillStyle='#b7d78a66';ctx.fillRect(sx-15,145,85,70)}if(phase==='geometry'&&q?.diagram){ctx.save();ctx.fillStyle='#152d27ee';ctx.fillRect(540,15,235,145);ctx.strokeStyle='#ffe4a1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(655,38);ctx.lineTo(570,132);ctx.lineTo(740,132);ctx.closePath();ctx.stroke();ctx.fillStyle='#fff';ctx.font='14px system-ui';ctx.fillText('A '+q.diagram[0]+'°',655,30);ctx.fillText('B '+(q.diagram[1]===null?'?':q.diagram[1]+'°'),565,150);ctx.fillText('C '+(q.diagram[1]===null?'':'?'),745,150);if(q.diagram[1]===null){for(const x of [612,698]){ctx.beginPath();ctx.moveTo(x-5,82);ctx.lineTo(x+5,88);ctx.stroke()}}ctx.restore()}ctx.save();if(phase==='treasure'){ctx.shadowColor='#ffe477';ctx.shadowBlur=25}ctx.fillStyle=chest.open?'#9a805a':'#c69b42';ctx.fillRect(chest.x*unit-22,chest.y*unit-17,44,28);ctx.strokeStyle='#ffe5a1';ctx.strokeRect(chest.x*unit-22,chest.y*unit-17,44,28);ctx.fillStyle='#fff0a8';ctx.fillRect(chest.x*unit-3,chest.y*unit-11,6,10);if(chest.open){ctx.fillStyle='#ffe477';ctx.fillRect(chest.x*unit-21,chest.y*unit-29,42,8);for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(chest.x*unit-18+i*6,chest.y*unit-20-i%2*5,4,0,Math.PI*2);ctx.fill()}}ctx.restore();ctx.fillStyle=phase==='treasure'?'#ffe477':'#fff';ctx.fillText(chest.open?'已開啟 +100':phase==='treasure'?'已解鎖・調查開啟':'🔒 寶箱鎖定',chest.x*unit,chest.y*unit-42);for(const e of enemies){if(!secret.open||!e.hp)continue;if(e.windup>0)drawAttackWarning(e);enemyArt(e);if(e.shield>0){ctx.strokeStyle='#b9e7ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x*unit,e.y*unit,39,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('護盾 '+e.shield,e.x*unit,e.y*unit-43)}ctx.fillStyle='white';ctx.fillText('♥'.repeat(e.hp),e.x*unit,e.y*unit-23)}heroArt();ctx.fillStyle='white';for(const f of fx){ctx.save();ctx.globalAlpha=1-f.t/.7;ctx.strokeStyle=f.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x*unit,f.y*unit,10+f.t*85,0,Math.PI*2);ctx.stroke();for(let i=0;i<18;i++){let a=i*Math.PI/9+f.t*f.tier;let rr=f.t*2,xx=f.x+Math.cos(a)*rr,yy=f.y+Math.sin(a)*rr;if(f.tier===6){xx=f.x+Math.cos(a)*(1.5-rr);yy=f.y+Math.sin(a)*(1.5-rr)}if(f.tier===2){ctx.fillStyle=f.color;ctx.fillRect(xx*unit,yy*unit,4,10)}else if(f.tier===3){ctx.beginPath();ctx.moveTo(f.x*unit,f.y*unit);ctx.lineTo(xx*unit+Math.sin(i)*9,yy*unit);ctx.stroke()}else if(f.tier===5){ctx.fillStyle=f.color;ctx.fillRect(xx*unit,yy*unit-55,3,55)}else circle(xx,yy,f.tier===1?5:3,f.color)}ctx.restore()}}
+function draw(){forestArt();forestPolish();const tint=chapters[chapterIndex].tint;if(tint){ctx.fillStyle=tint;ctx.fillRect(0,0,W,H)}if(secret.open){shadow(shrine.x*unit,shrine.y*unit+5,14);circle(shrine.x,shrine.y,12,shrineUsed?'#416662':'#83dabb');ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillStyle='#dbf7e3';ctx.fillText('森林之泉',shrine.x*unit,shrine.y*unit-15);}const gx=gate.x*unit;ctx.fillStyle='#354b42';ctx.fillRect(gx-14,0,28,130);ctx.fillRect(gx-14,236,28,H-236);for(let y=0;y<H;y+=26){if(y>=130&&y<236)continue;ctx.strokeStyle='#809487';ctx.strokeRect(gx-14,y,28,24)}ctx.save();ctx.beginPath();ctx.rect(gx-19,130,38,106);ctx.clip();ctx.fillStyle='#9b9c78';ctx.fillRect(gx-18,130-108*gate.progress,36,106);ctx.strokeStyle='#d9ca8e';for(let i=0;i<4;i++)ctx.strokeRect(gx-17,131+i*26-108*gate.progress,34,25);ctx.restore();gatePolish();ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillStyle='#ffe6a4';ctx.fillText(gate.open?'石門已開':'古代石門',gx,117);if(seal.progress<1){ctx.save();ctx.globalAlpha=1-seal.progress;ctx.fillStyle='#7ee5cc88';ctx.fillRect(seal.x*unit-6,0,12,H);circle(seal.x,seal.y,24,'#9bf9df');ctx.restore()}ctx.font='bold 16px system-ui';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText(seal.open?'封印已解':'數學封印',seal.x*unit,seal.y*unit-30);const sx=secret.x*unit;ctx.fillStyle='#344d38';ctx.fillRect(sx-15,0,30,140);ctx.fillRect(sx-15,220,30,H-220);ctx.save();ctx.beginPath();ctx.rect(sx-16,140,32,80);ctx.clip();ctx.fillStyle='#77856b';ctx.fillRect(sx-15,140-82*secret.progress,30,80);ctx.strokeStyle='#c4d4a0';for(let j=0;j<4;j++)ctx.strokeRect(sx-14,141+j*20-82*secret.progress,28,19);ctx.restore();ctx.fillStyle='#e7d99a';ctx.fillText(secret.open?'秘密道路已開':'幾何石板',sx,130);if(secret.open){ctx.fillStyle='#b7d78a66';ctx.fillRect(sx-15,145,85,70)}if(phase==='geometry'&&q?.diagram){ctx.save();ctx.fillStyle='#152d27ee';ctx.fillRect(540,15,235,145);ctx.strokeStyle='#ffe4a1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(655,38);ctx.lineTo(570,132);ctx.lineTo(740,132);ctx.closePath();ctx.stroke();ctx.fillStyle='#fff';ctx.font='14px system-ui';ctx.fillText('A '+q.diagram[0]+'°',655,30);ctx.fillText('B '+(q.diagram[1]===null?'?':q.diagram[1]+'°'),565,150);ctx.fillText('C '+(q.diagram[1]===null?'':'?'),745,150);if(q.diagram[1]===null){for(const x of [612,698]){ctx.beginPath();ctx.moveTo(x-5,82);ctx.lineTo(x+5,88);ctx.stroke()}}ctx.restore()}ctx.save();if(phase==='treasure'){ctx.shadowColor='#ffe477';ctx.shadowBlur=25}ctx.fillStyle=chest.open?'#9a805a':'#c69b42';ctx.fillRect(chest.x*unit-22,chest.y*unit-17,44,28);ctx.strokeStyle='#ffe5a1';ctx.strokeRect(chest.x*unit-22,chest.y*unit-17,44,28);ctx.fillStyle='#fff0a8';ctx.fillRect(chest.x*unit-3,chest.y*unit-11,6,10);if(chest.open){ctx.fillStyle='#ffe477';ctx.fillRect(chest.x*unit-21,chest.y*unit-29,42,8);for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(chest.x*unit-18+i*6,chest.y*unit-20-i%2*5,4,0,Math.PI*2);ctx.fill()}}ctx.restore();ctx.fillStyle=phase==='treasure'?'#ffe477':'#fff';ctx.fillText(chest.open?'已開啟 +100':phase==='treasure'?'已解鎖・調查開啟':'🔒 寶箱鎖定',chest.x*unit,chest.y*unit-42);for(const e of enemies){if(!secret.open||!e.hp)continue;if(e.windup>0)drawAttackWarning(e);enemyArt(e);if(e.shield>0){ctx.strokeStyle='#b9e7ff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x*unit,e.y*unit,39,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('護盾 '+e.shield,e.x*unit,e.y*unit-43)}ctx.fillStyle='white';ctx.fillText('♥'.repeat(e.hp),e.x*unit,e.y*unit-23)}heroArt();ctx.fillStyle='white';for(const f of fx){ctx.save();ctx.globalAlpha=1-f.t/.7;ctx.strokeStyle=f.color;ctx.lineWidth=3;ctx.beginPath();ctx.arc(f.x*unit,f.y*unit,10+f.t*85,0,Math.PI*2);ctx.stroke();for(let i=0;i<18;i++){let a=i*Math.PI/9+f.t*f.tier;let rr=f.t*2,xx=f.x+Math.cos(a)*rr,yy=f.y+Math.sin(a)*rr;if(f.tier===6){xx=f.x+Math.cos(a)*(1.5-rr);yy=f.y+Math.sin(a)*(1.5-rr)}if(f.tier===2){ctx.fillStyle=f.color;ctx.fillRect(xx*unit,yy*unit,4,10)}else if(f.tier===3){ctx.beginPath();ctx.moveTo(f.x*unit,f.y*unit);ctx.lineTo(xx*unit+Math.sin(i)*9,yy*unit);ctx.stroke()}else if(f.tier===5){ctx.fillStyle=f.color;ctx.fillRect(xx*unit,yy*unit-55,3,55)}else circle(xx,yy,f.tier===1?5:3,f.color)}ctx.restore()}}
 const keymap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',w:'up',s:'down',a:'left',d:'right'};addEventListener('keydown',e=>{if(interactionChoice.open)return;if(!$('story').hidden)return;if(keymap[e.key]&&e.target?.tagName!=='SELECT'){e.preventDefault();keys.add(keymap[e.key])}else if(!e.repeat&&e.target?.tagName!=='SELECT'){if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='j')cast();if(e.key==='Shift'){e.preventDefault();dash()}}});addEventListener('keyup',e=>keys.delete(keymap[e.key]));for(const k of ['up','down','left','right']){const b=$(k);b.onpointerdown=e=>{e.preventDefault();if(!$('story').hidden)return;keys.add(k);try{b.setPointerCapture(e.pointerId)}catch{}};for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys.delete(k))}addEventListener('blur',()=>keys.clear());document.addEventListener('visibilitychange',()=>{keys.clear();last=0});$('interact').onclick=interact;$('cast').onclick=()=>cast();
 $('fragmentMap').onclick=()=>{
  $('storyTools').hidden=true;
@@ -682,16 +712,13 @@ const stick=$('stick'),knob=$('knob');let stickId=null;
 function releaseStick(){stickId=null;for(const k of ['up','down','left','right'])keys.delete(k);knob.style.transform='translate(-50%,-50%)'}
 function moveStick(e){if(e.pointerId!==stickId)return;const b=stick.getBoundingClientRect(),radius=b.width*.28;let x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,m=Math.hypot(x,y);if(m>radius){x*=radius/m;y*=radius/m}for(const k of ['up','down','left','right'])keys.delete(k);if(!$('story').hidden){releaseStick();return}if(x>radius*.24)keys.add('right');if(x< -radius*.24)keys.add('left');if(y>radius*.24)keys.add('down');if(y< -radius*.24)keys.add('up');knob.style.transform='translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px))'}
 stick.addEventListener('pointerdown',e=>{e.preventDefault();if(!$('story').hidden||stickId!==null)return;stickId=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});stick.addEventListener('pointermove',moveStick);for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(e.pointerId===stickId)releaseStick()});addEventListener('blur',releaseStick);document.addEventListener('visibilitychange',releaseStick);
-$('menuToggle').onclick=()=>{const p=$('storyTools');p.hidden=!p.hidden;$('menuToggle').setAttribute('aria-expanded',String(!p.hidden));keys.clear();releaseStick()};addEventListener('keydown',e=>{if(interactionChoice.open)return;if(e.repeat||e.target?.tagName==='SELECT')return;if(!$('story').hidden){if(e.key==='Enter'){e.preventDefault();$('storyNext').click()}return}if(q&&/^[1-4]$/.test(e.key)){e.preventDefault();answer(q.options[Number(e.key)-1])}if(e.key==='Escape')$('menuToggle').click()});let coverActive=true;
+$('menuToggle').onclick=()=>{const p=$('storyTools');p.hidden=!p.hidden;$('menuToggle').setAttribute('aria-expanded',String(!p.hidden));keys.clear();releaseStick()};addEventListener('keydown',e=>{if(interactionChoice.open||$('summonScene').open)return;if(e.repeat||e.target?.tagName==='SELECT')return;if(!$('story').hidden){if(e.key==='Enter'){e.preventDefault();$('storyNext').click()}return}if(q&&/^[1-4]$/.test(e.key)){e.preventDefault();answer(q.options[Number(e.key)-1])}if(e.key==='Escape')$('menuToggle').click()});let coverActive=true;
 const cover=$('cover');
 const gameControls=[...cover.parentElement.children].filter(element=>element!==cover);
 for(const element of gameControls)element.inert=true;
-$('coverMode').innerHTML=$('mode').innerHTML;
-$('coverMode').value=$('mode').value;
 $('startAdventure').onclick=()=>{
  if(!coverActive)return;
  coverActive=false;
- $('mode').value=$('coverMode').value;
  cover.hidden=true;
  for(const element of gameControls)element.inert=false;
  releaseStick();
