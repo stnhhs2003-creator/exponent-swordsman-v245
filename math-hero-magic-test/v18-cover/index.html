@@ -103,9 +103,16 @@ function closeStory(){$('story').hidden=true;keys.clear()}
 $('storyNext').onclick=()=>{unlockAudio();if(++storyIndex>=storyLines.length)closeStory();else paintStory()};
 $('storySkip').onclick=()=>{unlockAudio();closeStory()};
 $('reread').onclick=()=>showStory(storyKey||'intro',true);
-$('hint').onclick=()=>{unlockAudio();if(q&&phase==='gate'){hintLevel=Math.min(3,hintLevel+1);const {a,b,total}=q.gateData;msg(['先將等號兩邊同減 '+b,'得到 '+a+'x = '+(total-b)+'，再同除以 '+a,'完整解法：x = '+(total-b)+' ÷ '+a+' = '+q.correct][hintLevel-1])}else{guideIdle=16;msg('跟隨金色足跡前往目前任務')}};
+$('hint').onclick=()=>{unlockAudio();if(q&&phase==='gate'){hintLevel=Math.min(3,hintLevel+1);const {a,b,total}=q.gateData;msg(['先將等號兩邊同減 '+b,'得到 '+a+'x = '+(total-b)+'，再同除以 '+a,'完整解法：x = '+(total-b)+' ÷ '+a+' = '+q.correct][hintLevel-1])}else{guideIdle=16;msg(taskHint())}};
+function taskHint(){
+  if(phase==='fight')return charge?'往右靠近森林守衛，再按「攻擊」選擇法術。':'請全組先回答上方戰鬥題，答對後按「攻擊」。';
+  if(phase==='shield')return '請全組回答上方題目，逐層打破千年樹妖的護盾。';
+  if(phase==='treasure')return '沿金色足跡找寶箱，靠近後按「調查／拾取」。';
+  if(phase==='explore'&&secret.open)return '沿金色足跡走隱藏道路，往右迎戰森林守衛。';
+  return '跟隨金色足跡，靠近機關後按「調查／拾取」。';
+}
 function questTarget(){if(phase==='explore')return !gate.open?gate:!seal.open?seal:!secret.open?secret:{x:17,y:6};if(phase==='treasure')return chest;return null}
-function guideDraw(){const target=questTarget();$('quest').textContent=phase==='win'?'任務完成：森林尋寶成功':phase==='lose'?'挑戰失敗，請重來':phase==='gate'?'任務：解開石門方程式':phase==='explore'?(!gate.open?'任務：前往古代石門':!seal.open?'任務：解除魔法封印':!secret.open?'任務：尋找幾何石板':'任務：前往森林深處'):phase==='treasure'?'任務：取得寶箱':'任務：完成目前數學挑戰';if(!target||!$('story').hidden)return;const dx=target.x-hero.x,dy=target.y-hero.y,d=Math.hypot(dx,dy);for(let i=1;i<=Math.min(7,Math.floor(d/.45));i++){const f=i*.45/d;ctx.save();ctx.globalAlpha=.55+.35*Math.sin(last/350-i*.5);ctx.shadowColor='#ffe98a';ctx.shadowBlur=guideIdle>=15?15:6;circle(hero.x+dx*f,hero.y+dy*f,3,'#ffe98a');ctx.restore()}}
+function guideDraw(){const target=questTarget();$('quest').textContent=phase==='win'?'任務完成：森林尋寶成功':phase==='lose'?'挑戰失敗，請重來':phase==='gate'?'任務：解開石門方程式':phase==='explore'?(!gate.open?'任務：前往古代石門':!seal.open?'任務：解除魔法封印':!secret.open?'任務：尋找幾何石板':'任務：沿金色足跡往右迎戰守衛'):phase==='treasure'?'任務：往右找寶箱，按調查':phase==='shield'?'任務：答題破除樹妖護盾':phase==='fight'?(charge?'任務：靠近守衛，按攻擊選法術':'任務：全組答題蓄力'):'任務：完成目前數學挑戰';if(!target||!$('story').hidden)return;const dx=target.x-hero.x,dy=target.y-hero.y,d=Math.hypot(dx,dy);for(let i=1;i<=Math.min(7,Math.floor(d/.45));i++){const f=i*.45/d;ctx.save();ctx.globalAlpha=.55+.35*Math.sin(last/350-i*.5);ctx.shadowColor='#ffe98a';ctx.shadowBlur=guideIdle>=15?15:6;circle(hero.x+dx*f,hero.y+dy*f,3,'#ffe98a');ctx.restore()}}
 let female=false,walk=0,walking=false,facing=1,bossAdded=false,nextNote=0,noteIndex=0;const msg=t=>$('msg').textContent=t;
 function reset(){$('storyTools').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');storySeen.clear();hintLevel=0;gateMistakes=0;guideIdle=0;closeStory();charge=null;dashTime=0;dashCooldown=0;dashVector=[1,0];castTime=0;hasKey=false;shrineUsed=false;bossAdded=false;walk=0;walking=false;facing=1;noteIndex=0;magic.reset();keys.clear();hero={x:3,y:6,hp:5,maxHp:5};enemies=[{x:18,y:4,hp:3,kind:'runner'},{x:20,y:8,hp:3,kind:'caster'},{x:23,y:5,hp:3,kind:'runner'},{x:25,y:8,hp:3,kind:'caster'}];gate={x:7,y:6,open:false,progress:0};seal={x:12,y:6,open:false,progress:0};secret={x:16,y:6,open:false,progress:0};chest={x:28,y:6,open:false};id=0;phase='explore';fx=[];solved=0;coins=0;inv=0;q=null;msg('靠近古代石門後按「調查／拾取」');renderQuestion();hud();showStory('intro')}
 function hud(){$('hud').textContent='生命 '+hero.hp+'/'+hero.maxHp+'　連擊 '+magic.streak+'/6　金幣 '+coins}
@@ -337,7 +344,7 @@ function interact(){
   unlockAudio();if(!$('story').hidden||q||interactionChoice.open)return;
   if(secret.open&&!shrineUsed&&distance(hero,shrine)<1.5&&phase!=='win'&&phase!=='lose'){
     chooseInteraction('森林之泉','使用泉水可恢復所有生命，每輪限一次。','飲用泉水',()=>{
-      shrineUsed=true;hero.hp=hero.maxHp;msg('瀑布旁的泉水恢復了生命');hud();
+      shrineUsed=true;hero.hp=hero.maxHp;msg('生命已補滿。'+taskHint());hud();
     });
     return;
   }
@@ -392,7 +399,7 @@ function update(dt){
     walk=(walk+travelled)%1.6;
     if(Math.abs(hero.x-oldX)>.0001)facing=Math.sign(hero.x-oldX);
   }
-  if(phase==='explore'&&secret.progress===1&&hero.x>secret.x+.7){msg('森林守衛出現，答題蓄力');battleQuestion()}
+  if(phase==='explore'&&secret.progress===1&&hero.x>secret.x+.7){battleQuestion();msg(taskHint())}
   dashTime=Math.max(0,dashTime-dt);dashCooldown=Math.max(0,dashCooldown-dt);
   castTime=Math.max(0,castTime-dt);inv=Math.max(0,inv-dt);
   $('dash').disabled=dashCooldown>0;
