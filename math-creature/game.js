@@ -172,6 +172,8 @@ function render() {
     }
     const markup = playerPanel(p,i,ended);
     if (panel.lastMarkup === markup) return;
+    // Preserve a live gesture while the other player updates the board.
+    if (phase === 'catch' && [...swipes.values()].some(s => s.player === i && s.round === roundId && s.aim === p.aimStart)) return;
     panel.innerHTML = markup;
     panel.lastMarkup = markup;
   });
@@ -237,13 +239,14 @@ arena.addEventListener('pointerup',event => {
   if (up>=Math.min(26,swipe.box.height*.22) && up>=Math.abs(event.clientX-swipe.x)) {
     throwBall(swipe.player,{x:point.x-swipe.box.width/2,y:point.y-swipe.box.height/2,
       width:swipe.box.width,height:swipe.box.height,path:swipe.points.join(' ')});
-  }
+  } else if (phase === 'catch') render();
 });
 for (const type of ['pointercancel','lostpointercapture']) {
   arena.addEventListener(type,event => {
     const swipe=swipes.get(event.pointerId);
     if (swipe) clearSwipe(swipe);
     swipes.delete(event.pointerId);
+    if (swipe && phase === 'catch') render();
   });
 }
 
