@@ -52,7 +52,7 @@ const left = Math.max(0, Math.ceil((deadline-now())/1000));
 clock.textContent = Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
 document.querySelector('#phase-time').textContent = Math.max(0,Math.ceil((limit-elapsed)/1000))+' 秒';if(phase==='catch'&&elapsed>=120000){phase='team';teams.forEach(p=>p.selected=p.caught.slice().sort((a,b)=>b.star-a.star).slice(0,3));render()}if(phase==='team'&&elapsed>=135000){phase='battle';sharedQ=question();render();check()}if(phase==='battle'&&elapsed>=285000)finish();if(phase==='battle')teams.forEach((p,i)=>{if(p.lock&&now()>=p.lock){p.lock=0;render()}});if(elapsed>=300000){clearInterval(timer);document.querySelector('#replay').hidden=false}}
 function target(p){return beasts[p.target%6]}
-function answer(i,n,id){if(phase!=='catch'&&phase!=='battle')return;if(id!==(phase==='catch'?teams[i].q:sharedQ).id)return;if(phase==='catch'&&now()-begin>=120000||phase==='battle'&&now()-begin>=285000)return;let p=teams[i];if(phase==='catch'){if(p.ball>=0||p.busy)return;p.failure=null;if(!p.streak||now()-p.window>30000){p.window=now();p.streak=0}if(n===p.q.x){p.total++;p.count++;p.answerTime+=now()-p.questionStart;p.streak++;p.msg='答對！';}else{p.streak=0;p.msg='答錯，請再試下一題'}p.q=question(p.total);p.questionStart=now();render()}else if(phase==='battle'&&!locked&&now()>=p.lock){if(n!==sharedQ.x){p.combo=0;p.lock=now()+2000;p.msg='答錯，暫停2秒';render();return}locked=true;p.total++;battleCorrect++;p.combo=Math.min(5,p.combo+1);let enemy=teams[1-i];enemy.combo=0;let a=p.selected[p.active],d=enemy.selected[enemy.active];if(!a||!d){locked=false;return}let m=strong[a.element].includes(d.element)?1.5:strong[d.element].includes(a.element)?.75:1;let dmg=Math.round(a.atk*100/(100+d.def)*m*[0,1,1.2,1.5,1.8,2.2][p.combo]*.45);d.hp=Math.max(0,d.hp-dmg);p.msg='技能 '+p.combo+' 階！傷害 '+dmg;if(!d.hp)enemy.active++;render();if(check())return;const round=roundId;setTimeout(()=>{if(round===roundId&&phase==='battle'&&now()-begin<285000&&!check()){sharedQ=question(battleCorrect);locked=false;render()}},650)}}
+function answer(i,n,id){if(phase!=='catch'&&phase!=='battle')return;if(id!==(phase==='catch'?teams[i].q:sharedQ).id)return;if(phase==='catch'&&now()-begin>=120000||phase==='battle'&&now()-begin>=285000)return;let p=teams[i];if(phase==='catch'){if(p.ball>=0||p.busy)return;p.failure=null;if(!p.streak||now()-p.window>30000){p.window=now();p.streak=0}if(n===p.q.x){p.total++;p.count++;p.answerTime+=now()-p.questionStart;p.streak++;p.msg='答對！';}else{p.streak=0;p.msg='答錯，請再試下一題'}p.q=question(p.total);p.questionStart=now();render()}else if(phase==='battle'&&!locked&&now()>=p.lock){if(n!==sharedQ.x){p.combo=0;p.lock=now()+2000;p.msg='答錯，暫停2秒';render();return}locked=true;p.total++;battleCorrect++;p.combo=Math.min(5,p.combo+1);let enemy=teams[1-i];enemy.combo=0;let a=p.selected[p.active],d=enemy.selected[enemy.active];if(!a||!d){locked=false;return}let m=strong[a.element].includes(d.element)?1.5:strong[d.element].includes(a.element)?.75:1;let dmg=Math.round(a.atk*100/(100+d.def)*m*[0,1,1.2,1.5,1.8,2.2][p.combo]*.45);d.hp=Math.max(0,d.hp-dmg);p.strike='attack';enemy.strike='hit';p.msg='技能 '+p.combo+' 階！傷害 '+dmg;if(!d.hp)enemy.active++;render();if(check())return;const round=roundId;setTimeout(()=>{if(round===roundId&&phase==='battle'&&now()-begin<285000&&!check()){teams.forEach(team=>team.strike='');sharedQ=question(battleCorrect);locked=false;render()}},650)}}
 function claim(i){let p=teams[i];if(phase!=='catch'||now()-begin>=117800||p.count<3||p.ball>=0||p.caught.length>=6)return;let s=now()-p.window<=30000?p.streak:0;p.failure=null;p.aimStart=now();p.ball=s>=6?4:s>=5?3:s>=4?2:s>=3?1:0;p.speedBonus=answerSpeedBonus(p.answerTime/p.count);p.count=0;p.answerTime=0;p.streak=0;p.window=now();p.msg='取得'+balls[p.ball];render()}
 function answerSpeedBonus(averageMs) {
   if (averageMs <= 4000) return 12;
@@ -79,7 +79,7 @@ function rescue(i) {
   render();
 }
 function aimQuality(p){let v=Math.abs(((now()-p.aimStart)%1800)/900-1);return v<.16?1.5:v<.4?1.25:1}
-function throwBall(i){let p=teams[i];if(phase!=='catch'||now()-begin>=117800||p.ball<0||p.busy||p.caught.length>=6)return;let [name,element,star]=target(p),r=captureRate(p,aimQuality(p));const round=roundId;p.busy=true;p.catchResult=rand(100)<r?'caught':'escaped';p.throwStart=now();p.msg='投球・命中・吸收中…';render();setTimeout(()=>{if(round!==roundId)return;if(phase!=='catch'){p.busy=false;return}p.msg='捕獲球晃動中…';render()},650);setTimeout(()=>{if(round!==roundId)return;p.busy=false;if(phase!=='catch')return;p.ball=-1;if(p.catchResult==='caught'){let hp=[100,120,150][star-3];p.caught.push({name,element,star,art:roster[p.target%roster.length],hp,max:hp,atk:[60,80,100][star-3],def:[50,65,80][star-3]});p.msg='捕獲成功！'+name}else {
+function throwBall(i,release){let p=teams[i];if(phase!=='catch'||now()-begin>=117800||p.ball<0||p.busy||p.caught.length>=6)return;let [name,element,star]=target(p),r=captureRate(p,aimQuality(p));const round=roundId;p.busy=true;p.release=release;p.catchResult=rand(100)<r?'caught':'escaped';p.throwStart=now();p.msg='投球・命中・吸收中…';render();setTimeout(()=>{if(round!==roundId)return;if(phase!=='catch'){p.busy=false;return}p.msg='捕獲球晃動中…';render()},650);setTimeout(()=>{if(round!==roundId)return;p.busy=false;if(phase!=='catch')return;p.ball=-1;if(p.catchResult==='caught'){let hp=[100,120,150][star-3];p.caught.push({name,element,star,art:roster[p.target%roster.length],hp,max:hp,atk:[60,80,100][star-3],def:[50,65,80][star-3]});p.msg='捕獲成功！'+name}else {
   p.msg=name+'掙脫逃跑！';
   const failure = {name,rate:r};
   p.failure = failure;
@@ -111,14 +111,17 @@ function creatureArt(key, className = '') {
 function captureField(p, i) {
   const key = roster[p.target % roster.length];
   const elapsed = p.busy ? Math.max(0,now()-p.throwStart) : 0;
+  const flight = p.release ? '--launch-x:'+p.release.x+'px;--launch-y:'+p.release.y+'px;' : '';
+  const trail = p.release && p.busy ? '<svg class="gesture-trail fading" viewBox="0 0 '+p.release.width+' '+p.release.height+'"><polyline points="'+p.release.path+'"/></svg>' : '';
   const effect = p.busy
-    ? '<span class="capture-orb has-art tier-'+p.ball+' '+p.catchResult+'" style="animation-delay:-'+elapsed+'ms">'+orbArt(p.ball)+'<span class="capture-energy"></span></span>'
+    ? '<span class="capture-orb has-art tier-'+p.ball+' '+p.catchResult+'" style="'+flight+'animation-delay:-'+elapsed+'ms">'+orbArt(p.ball)+'<span class="capture-energy"></span></span>'
     : p.ball >= 0 ? '<span class="aim-ring" style="animation-delay:-'+((now()-p.aimStart)%1800)+'ms"></span>' : '';
   const player = '<img class="trainer" src="assets/characters/'+(i === 0 ? 'xingyu.webp" alt="星宇' : 'miyan.webp" alt="米妍')+'">';
   const ready = p.ball >= 0 && !p.busy;
-  const hint = ready ? '<span class="swipe-hint">↑ '+balls[p.ball]+'｜'+captureRate(p)+'%'+(p.speedBonus?'（快答 +'+p.speedBonus+' 點）':'')+'｜↑ 滑動</span>' : '';
+  const hint = ready ? '<span class="swipe-hint">↑ '+balls[p.ball]+'｜'+captureRate(p)+'%'+(p.speedBonus?'（快答 +'+p.speedBonus+' 點）':'')+'｜往上滑投球</span>' : '';
   const failure = p.failure ? '<div class="capture-failed" role="status"><strong>捕獲失敗</strong><span>'+p.failure.name+'逃走了｜本次成功率 '+p.failure.rate+'%</span></div>' : '';
-  return '<div class="field'+(ready ? ' aiming' : '')+'">'+player+hint+failure+'<div class="capture-target'+(p.busy ? ' absorbing '+p.catchResult : '')+'" style="--throw-delay:-'+elapsed+'ms">'+creatureArt(key)+'</div>'+effect+'</div>';
+  const rig = ready ? '<svg class="gesture-trail" aria-hidden="true"><polyline/></svg><img class="drag-ball" src="'+orbAssets[p.ball][0]+'" alt="">' : '';
+  return '<div class="field'+(ready ? ' aiming' : '')+'">'+player+hint+failure+rig+trail+'<div class="capture-target'+(p.busy ? ' absorbing '+p.catchResult : '')+'" style="--throw-delay:-'+elapsed+'ms">'+creatureArt(key)+'</div>'+effect+'</div>';
 }
 
 function playerPanel(p,i,ended) {
@@ -141,8 +144,8 @@ function playerPanel(p,i,ended) {
       '<button data-action="toggle" data-value="'+j+'" aria-pressed="'+p.selected.includes(beast)+'">'+creatureArt(beast.art)+beast.name+' ★'+beast.star+'</button>').join('')+
       '</div>'+(p.caught.length?'出戰 '+p.selected.length+'／3':'本輪沒有捕獲精靈');
   } else if (phase === 'battle') {
-    content = active ? '<div class="field">'+creatureArt(active.art)+'</div><div class="target-info">'+active.name+
-      ' <meter min="0" max="'+active.max+'" value="'+active.hp+'"></meter> '+active.hp+'/'+active.max+'</div>'+answers : '<div class="empty-team">無出戰精靈</div>';
+    content = active ? '<div class="field duel-field '+(p.strike||'')+'">'+creatureArt(active.art)+'</div><div class="target-info duel-health"><strong>'+active.name+
+      '</strong><meter aria-label="血量" min="0" max="'+active.max+'" value="'+active.hp+'"></meter><span>'+active.hp+'/'+active.max+'</span></div>'+answers : '<div class="empty-team">無出戰精靈</div>';
   } else {
     content = '<div class="score">捕獲 '+p.caught.length+' 隻<br>答對 '+p.total+' 題</div>';
   }
@@ -189,26 +192,107 @@ arena.addEventListener('click',event => {
   actions[button.dataset.action]();
 });
 const swipes = new Map();
-arena.addEventListener('pointerdown', event => {
+
+function drawSwipe(swipe,event) {
+  const x = Math.round(Math.min(swipe.box.width,Math.max(0,event.clientX-swipe.box.left)));
+  const y = Math.round(Math.min(swipe.box.height,Math.max(0,event.clientY-swipe.box.top)));
+  swipe.points.push(x+','+y);
+  if (swipe.points.length > 90) swipe.points.shift();
+  swipe.line.setAttribute('points',swipe.points.join(' '));
+  swipe.ball.style.left=x+'px';
+  swipe.ball.style.top=y+'px';
+  return {x,y};
+}
+function clearSwipe(swipe) {
+  swipe.line.removeAttribute('points');
+  swipe.field.classList.remove('dragging');
+}
+arena.addEventListener('pointerdown',event => {
   if (phase !== 'catch' || event.button !== 0) return;
   const field = event.target.closest('.field.aiming');
   if (!field) return;
   const player = Number(field.closest('section').dataset.player);
-  swipes.set(event.pointerId,{player, x:event.clientX, y:event.clientY, round:roundId, aim:teams[player].aimStart});
+  if ([...swipes.values()].some(s=>s.player===player)) return;
+  const box = field.getBoundingClientRect();
+  field.querySelector('svg').setAttribute('viewBox','0 0 '+box.width+' '+box.height);
+  const swipe={player,field,box,line:field.querySelector('polyline'),ball:field.querySelector('.drag-ball'),
+    x:event.clientX,y:event.clientY,round:roundId,aim:teams[player].aimStart,points:[]};
+  swipes.set(event.pointerId,swipe);
+  field.classList.add('dragging');
+  drawSwipe(swipe,event);
   arena.setPointerCapture(event.pointerId);
 });
-arena.addEventListener('pointerup', event => {
-  const swipe = swipes.get(event.pointerId);
+arena.addEventListener('pointermove',event => {
+  const swipe=swipes.get(event.pointerId);
+  if (swipe) drawSwipe(swipe,event);
+});
+arena.addEventListener('pointerup',event => {
+  const swipe=swipes.get(event.pointerId);
+  if (!swipe) return;
   swipes.delete(event.pointerId);
-  if (!swipe || swipe.round !== roundId || swipe.aim !== teams[swipe.player].aimStart) return;
-  const up = swipe.y - event.clientY;
-  const sideways = Math.abs(event.clientX - swipe.x);
-  if (up >= 26 && up >= sideways) throwBall(swipe.player);
+  const point=drawSwipe(swipe,event);
+  clearSwipe(swipe);
+  if (swipe.round !== roundId || swipe.aim !== teams[swipe.player].aimStart) return;
+  const up=swipe.y-event.clientY;
+  if (up>=Math.min(26,swipe.box.height*.22) && up>=Math.abs(event.clientX-swipe.x)) {
+    throwBall(swipe.player,{x:point.x-swipe.box.width/2,y:point.y-swipe.box.height/2,
+      width:swipe.box.width,height:swipe.box.height,path:swipe.points.join(' ')});
+  }
 });
 for (const type of ['pointercancel','lostpointercapture']) {
-  arena.addEventListener(type,event => swipes.delete(event.pointerId));
+  arena.addEventListener(type,event => {
+    const swipe=swipes.get(event.pointerId);
+    if (swipe) clearSwipe(swipe);
+    swipes.delete(event.pointerId);
+  });
 }
-document.querySelector('#start').addEventListener('click',start);
+
+const musicButton=document.querySelector('#music');
+let audio,musicGain,musicTimer,musicBeat=0,musicOn=true;
+const forestTheme=[60,64,67,69,67,64,62,67,60,64,67,72,69,67,64,62];
+const battleTheme=[45,45,52,57,48,48,55,60,43,43,50,55,47,47,54,59];
+function playNote(midi,length,volume,type) {
+  const tone=audio.createOscillator(), gain=audio.createGain(), t=audio.currentTime;
+  tone.type=type;
+  tone.frequency.value=440*2**((midi-69)/12);
+  gain.gain.setValueAtTime(.0001,t);
+  gain.gain.exponentialRampToValueAtTime(volume,t+.025);
+  gain.gain.exponentialRampToValueAtTime(.0001,t+length);
+  tone.connect(gain).connect(musicGain);
+  tone.start(t);
+  tone.stop(t+length+.01);
+}
+function musicPulse() {
+  const mode=ui.dataset.phase;
+  if (mode==='idle'||!musicOn||document.hidden||audio.state!=='running') return;
+  const combat=mode==='battle', theme=combat?battleTheme:forestTheme;
+  const note=theme[musicBeat%theme.length];
+  playNote(note,.29,.055,combat?'triangle':'sine');
+  if (musicBeat%4===0) playNote(note-12,.55,.037,'sine');
+  if (combat && musicBeat%2===0) playNote(note+12,.12,.025,'triangle');
+  musicBeat++;
+}
+function enableMusic() {
+  if (!musicOn) return;
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  if (!AudioEngine) return;
+  if (!audio) {
+    audio=new AudioEngine();
+    musicGain=audio.createGain();
+    musicGain.gain.value=.8;
+    musicGain.connect(audio.destination);
+  }
+  audio.resume().catch(()=>{});
+  if (!musicTimer) musicTimer=setInterval(musicPulse,320);
+}
+musicButton.addEventListener('click',() => {
+  musicOn=!musicOn;
+  musicButton.setAttribute('aria-pressed',String(musicOn));
+  musicButton.textContent=musicOn?'配樂開':'配樂關';
+  if (musicGain) musicGain.gain.setTargetAtTime(musicOn?.8:0,audio.currentTime,.02);
+  if (musicOn) enableMusic();
+});
+document.querySelector('#start').addEventListener('click',() => {start();enableMusic();});
 document.querySelector('#replay').addEventListener('click',() => {
   ui.dataset.phase = 'idle';
   document.querySelector('#match').hidden = true;

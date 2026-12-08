@@ -64,7 +64,7 @@ meter { width:25%; accent-color:#71e6bc }
 .tier-1 { --glow:#36aaff } .tier-2 { --glow:#ffcf42 } .tier-3 { --glow:#d48aff } .tier-4 { --glow:#fff3ad }
 .orb-art { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
 @keyframes orb-flight {
-  0% { transform:translate(-170%,90%) rotate(0) scale(.6) }
+  0% { transform:translate(var(--launch-x,-170%),var(--launch-y,90%)) rotate(0) scale(.6) }
   20% { transform:translate(0,-34%) rotate(360deg) }
   33% { transform:scale(1.18) }
   43%,96%,100% { transform:rotate(0) }
@@ -171,3 +171,28 @@ section+section .trainer { left:auto; right:1% }
 }
 .capture-failed strong { font-size:1.6em; color:#ffbe9e }
 .capture-failed span { font-size:.85em }
+
+#music { font-size:.7em; padding:.22em .6em; flex:none; color:#ffe7af; background:#29334d }
+.gesture-trail { position:absolute; inset:0; width:100%; height:100%; z-index:5; pointer-events:none }
+.gesture-trail polyline { fill:none; stroke:#ffed9c; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 6px #ffc032) }
+.gesture-trail.fading { animation:fade-trail .5s ease-out both }
+@keyframes fade-trail { to { opacity:0 } }
+.drag-ball { display:none; position:absolute; z-index:6; width:15%; min-width:26px; transform:translate(-50%,-50%); pointer-events:none; filter:drop-shadow(0 0 9px #ffc532) }
+.dragging .drag-ball { display:block }
+.dragging .swipe-hint { opacity:.4 }
+[data-phase="battle"] #match { grid-template-rows:1fr; background:linear-gradient(#080e227d,#14223814 47%,#080e24 86%) }
+[data-phase="battle"] #arena { padding:.4em 2%; gap:2% }
+[data-phase="battle"] section { grid-template-rows:9% minmax(0,44%) 9% 16% 14% 8%; gap:0; padding:0 .45em; background:none; border:0 }
+[data-phase="battle"] .match-status { position:absolute; top:62%; height:16%; inset-inline:2%; z-index:3; justify-content:center; border:1px solid #ffe29a; border-radius:.45em; text-align:center; font-size:1.25em }
+[data-phase="battle"] #phase-time { position:absolute; right:.6em; top:.25em; font-size:.45em }
+[data-phase="battle"] .answers { grid-row:5; align-items:center }
+[data-phase="battle"] .feedback { grid-row:6; align-content:center }
+.duel-field::before { content:""; position:absolute; inset:70% 18% 4%; border-radius:50%; background:radial-gradient(ellipse,var(--team),transparent 68%); opacity:.48; z-index:-1 }
+.duel-health { display:grid; grid-template-columns:1fr 1.5fr auto; align-items:center; gap:.55em; padding:0 .55em; background:#080e24df }
+.duel-health meter { width:100%; accent-color:var(--team) }
+.duel-field.attack .creature-art { animation:duel-attack .42s ease-out both }
+.duel-field.hit .creature-art { animation:duel-hit .38s ease-out both }
+section+section .duel-field { --strike-direction:-1 }
+@keyframes duel-attack { 35% { transform:translateX(calc(25% * var(--strike-direction,1))) scale(1.14); filter:brightness(1.8) drop-shadow(0 0 10px var(--team)) } }
+@keyframes duel-hit { 30% { transform:translateX(calc(-10% * var(--strike-direction,1))); filter:brightness(2.4) } }
+@media(prefers-reduced-motion:reduce) { .duel-field .creature-art { animation:none!important } }
