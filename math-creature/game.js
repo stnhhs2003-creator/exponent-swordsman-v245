@@ -38,7 +38,7 @@ function orbArt(tier) {
 }
 
 function creatureArt(key, className = '') {
-  return '<img class="creature-art '+(key === 'ice-wolf' ? 'sprite ' : 'portrait ')+className+'" alt="" src="assets/creatures/'+key+'.webp">';
+  return '<img class="creature-art sprite '+className+'" alt="" src="assets/creatures/'+key+'.webp">';
 }
 
 function captureField(p, i) {
@@ -47,8 +47,9 @@ function captureField(p, i) {
   const effect = p.busy
     ? '<span class="capture-orb has-art tier-'+p.ball+' '+p.catchResult+'" style="animation-delay:-'+elapsed+'ms">'+orbArt(p.ball)+'<span class="capture-energy"></span></span>'
     : p.ball >= 0 ? '<span class="aim-ring" style="animation-delay:-'+((now()-p.aimStart)%1800)+'ms"></span>' : '';
-  const player = i === 0 ? '<img class="trainer" src="assets/characters/xingyu.webp" alt="星宇">' : '';
-  return '<div class="field">'+player+'<div class="capture-target'+(p.busy ? ' absorbing '+p.catchResult : '')+'" style="--throw-delay:-'+elapsed+'ms">'+creatureArt(key)+'</div>'+effect+'</div>';
+  const player = '<img class="trainer" src="assets/characters/'+(i === 0 ? 'xingyu.webp" alt="星宇' : 'miyan.webp" alt="米妍')+'">';
+  const ready = p.ball >= 0 && !p.busy;
+  return '<div class="field'+(ready ? ' aiming' : '')+'">'+player+'<div class="capture-target'+(p.busy ? ' absorbing '+p.catchResult : '')+'" style="--throw-delay:-'+elapsed+'ms">'+creatureArt(key)+'</div>'+effect+'</div>';
 }
 
 function playerPanel(p,i,ended) {
@@ -88,7 +89,7 @@ function render() {
   document.querySelector('#stage').textContent = {catch:'探索捕獲',team:'編隊',battle:'競技場對戰',end:'頒獎'}[phase];
   if (phase !== 'end') {
     shared.textContent = phase === 'battle' ? (ended?'戰鬥結束，等待頒獎':sharedQ.t)
-      : phase === 'catch' ? '答對 3 題即可領球，30 秒內連對可升階。瞄準圈最小時投球。'
+      : phase === 'catch' ? '答對 3 題即可領球，30 秒內連對可升階。領球後往上滑，或按投球。瞄準圈最小時較容易捕獲。'
       : '選擇最多三隻出戰精靈';
   }
   teams.forEach((p,i) => {
@@ -119,6 +120,26 @@ arena.addEventListener('click',event => {
   };
   actions[button.dataset.action]();
 });
+const swipes = new Map();
+arena.addEventListener('pointerdown', event => {
+  if (phase !== 'catch' || event.button !== 0) return;
+  const field = event.target.closest('.field.aiming');
+  if (!field) return;
+  const player = Number(field.closest('section').dataset.player);
+  swipes.set(event.pointerId,{player, x:event.clientX, y:event.clientY, round:roundId, aim:teams[player].aimStart});
+  arena.setPointerCapture(event.pointerId);
+});
+arena.addEventListener('pointerup', event => {
+  const swipe = swipes.get(event.pointerId);
+  swipes.delete(event.pointerId);
+  if (!swipe || swipe.round !== roundId || swipe.aim !== teams[swipe.player].aimStart) return;
+  const up = swipe.y - event.clientY;
+  const sideways = Math.abs(event.clientX - swipe.x);
+  if (up >= 26 && up >= sideways) throwBall(swipe.player);
+});
+for (const type of ['pointercancel','lostpointercapture']) {
+  arena.addEventListener(type,event => swipes.delete(event.pointerId));
+}
 document.querySelector('#start').addEventListener('click',start);
 document.querySelector('#replay').addEventListener('click',() => {
   ui.dataset.phase = 'idle';

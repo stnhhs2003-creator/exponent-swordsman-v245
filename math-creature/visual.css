@@ -155,3 +155,7 @@ meter { width:25%; accent-color:#71e6bc }
   94% { opacity: 1; transform: translate(42%, -55%) scale(.95); }
   100% { opacity: 0; transform: translate(190%, -130%) scale(.75); }
 }
+.field.aiming { touch-action:none; cursor:grab; user-select:none }
+.field.aiming:active { cursor:grabbing }
+.field img { -webkit-user-drag:none }
+section+section .trainer { left:auto; right:1% }
