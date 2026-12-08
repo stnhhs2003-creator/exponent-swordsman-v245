@@ -118,7 +118,7 @@ function captureField(p, i) {
     : p.ball >= 0 ? '<span class="aim-ring" style="animation-delay:-'+((now()-p.aimStart)%1800)+'ms"></span>' : '';
   const player = '<img class="trainer" src="assets/characters/'+(i === 0 ? 'xingyu.webp" alt="星宇' : 'miyan.webp" alt="米妍')+'">';
   const ready = p.ball >= 0 && !p.busy;
-  const hint = ready ? '<span class="swipe-hint">↑ '+balls[p.ball]+'｜'+captureRate(p)+'%'+(p.speedBonus?'（快答 +'+p.speedBonus+' 點）':'')+'｜往上滑投球</span>' : '';
+  const hint = ready ? '<span class="swipe-hint">↑ '+balls[p.ball]+'｜'+captureRate(p)+'%'+(p.speedBonus?'（快答 +'+p.speedBonus+' 點）':'')+'｜往上滑或按鍵投球</span>' : '';
   const failure = p.failure ? '<div class="capture-failed" role="status"><strong>捕獲失敗</strong><span>'+p.failure.name+'逃走了｜本次成功率 '+p.failure.rate+'%</span></div>' : '';
   const rig = ready ? '<svg class="gesture-trail" aria-hidden="true"><polyline/></svg><img class="drag-ball" src="'+orbAssets[p.ball][0]+'" alt="">' : '';
   return '<div class="field'+(ready ? ' aiming' : '')+'">'+player+hint+failure+rig+trail+'<div class="capture-target'+(p.busy ? ' absorbing '+p.catchResult : '')+'" style="--throw-delay:-'+elapsed+'ms">'+creatureArt(key)+'</div>'+effect+'</div>';
@@ -138,7 +138,8 @@ function playerPanel(p,i,ended) {
       '<div class="question">'+difficulty[q.level]+'｜'+q.t+'</div>'+answers+
       '<div class="capture-controls"><button data-action="next" '+(p.ball>=0?'disabled':'')+'>換目標</button>'+
       '<button data-action="claim" '+(canClaim?'':'disabled')+'>領球 '+p.count+'/3</button>'+
-      '<button data-action="rescue" '+(canUseRescue(p)?'':'disabled')+'>'+(p.rescueUsed?'備用球已用':'備用普通球')+'</button></div>';
+      '<button data-action="throw" '+(p.ball>=0&&!p.busy?'':'disabled')+'>投球</button>'+
+       '<button data-action="rescue" '+(canUseRescue(p)?'':'disabled')+'>'+(p.rescueUsed?'備用球已用':'備用普通球')+'</button></div>';
   } else if (phase === 'team') {
     content = '<div class="team-grid">'+p.caught.map((beast,j) =>
       '<button data-action="toggle" data-value="'+j+'" aria-pressed="'+p.selected.includes(beast)+'">'+creatureArt(beast.art)+beast.name+' ★'+beast.star+'</button>').join('')+
@@ -155,6 +156,13 @@ function playerPanel(p,i,ended) {
 
 function render() {
   const ended = phase === 'battle' && teams.some(p=>p.active>=p.selected.length);
+  if (phase !== 'catch' || ui.dataset.phase !== phase) {
+    for (const [id, swipe] of swipes) {
+      clearSwipe(swipe);
+      swipes.delete(id);
+      if (arena.hasPointerCapture(id)) arena.releasePointerCapture(id);
+    }
+  }
   ui.dataset.phase = phase;
   document.querySelector('#match').hidden = false;
   document.querySelector('#stage').textContent = {catch:'探索捕獲',team:'編隊',battle:'競技場對戰',end:'頒獎'}[phase];
@@ -189,6 +197,7 @@ arena.addEventListener('click',event => {
     next: () => next(i),
     claim: () => claim(i),
     rescue: () => rescue(i),
+     throw: () => { if (![...swipes.values()].some(s=>s.player===i)) throwBall(i); },
     toggle: () => toggle(i,value)
   };
   actions[button.dataset.action]();
