@@ -23,7 +23,7 @@ button,select {
 button:hover:not(:disabled) { background:#fff1bc }
 button:focus-visible,select:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
 button:disabled { opacity:.45; cursor:default }
-#start,#replay,[data-action="throw"] { background:var(--gold) }
+#start,#replay { background:var(--gold) }
 #match { min-height:0; display:grid; grid-template-rows:8% 1fr; position:relative; background:linear-gradient(#0410244f,#050b1c22 60%,#070e20eb) }
 .match-status { padding:0 2.5%; background:#091525d9; color:var(--gold); font-size:.91em; font-weight:750 }
 #phase-time { flex:none }
@@ -159,3 +159,15 @@ meter { width:25%; accent-color:#71e6bc }
 .field.aiming:active { cursor:grabbing }
 .field img { -webkit-user-drag:none }
 section+section .trainer { left:auto; right:1% }
+.swipe-hint {
+  position:absolute; z-index:3; bottom:.4em; left:50%; transform:translateX(-50%);
+  padding:.24em .62em; border-radius:1em; white-space:nowrap;
+  color:#182742; background:var(--gold); font-size:.85em; font-weight:800; pointer-events:none;
+}
+.capture-failed {
+  position:absolute; z-index:4; inset:0; display:grid; place-content:center; gap:.28em;
+  background:radial-gradient(ellipse,#291726ef,#1a132886 64%,transparent);
+  color:#ffdbc2; text-align:center; font-weight:750; pointer-events:none;
+}
+.capture-failed strong { font-size:1.6em; color:#ffbe9e }
+.capture-failed span { font-size:.85em }
