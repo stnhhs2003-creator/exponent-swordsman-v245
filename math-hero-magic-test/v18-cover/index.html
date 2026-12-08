@@ -38,6 +38,7 @@ footer{grid-template-columns:minmax(0,23fr) minmax(0,77fr)}
 #pad #cast{background:#335d81;border-color:#a9cef3;font-weight:800}
 #pad #menuToggle{height:100%}
 #storyTools{left:1%;right:auto}#storyTools:not([hidden]){display:grid}#menuToggle{touch-action:manipulation}
+#answers .retryQuestion{grid-column:1/-1}
 #answers:empty:after{content:'靠近機關後點場景上的互動按鈕';grid-column:1/-1;align-self:center;text-align:center;font-size:1.9cqw;color:#b8cdb1;letter-spacing:.08em}
 /* Cover is an isolated overlay, leaving the game stage and system controls unchanged. */
 #cover[hidden]{display:none!important}
@@ -196,13 +197,22 @@ function renderMath(element,text){
     element.append(fraction);
   }
 }
-function renderQuestion(){$('q').textContent=q?q.text:phase==='win'?chapters[chapterIndex].title+'完成｜碎片 '+fragments.size+'/'+fragmentGoal:phase==='lose'?'挑戰失敗':phase==='explore'?(!gate.open?'前往古代石門':!seal.open?'前往魔法封印':'尋找'+passageName()):phase==='treasure'?'前往金色寶箱':charge?'靠近敵人後按「攻擊」':nextBattleIn>0?'走位閃避，準備下一題':'擊敗森林守衛';$('answers').replaceChildren();if(q){$('sceneInteract').hidden=true;$('q').dataset.latex=q.latex;renderMath($('q'),q.text);}else delete $('q').dataset.latex;if(q)q.options.forEach((v,i)=>{let b=document.createElement('button');b.dataset.key=i+1;renderMath(b,v);const current=q;b.onclick=()=>{if(q===current)answer(v)};$('answers').append(b)})}
+function renderQuestion(){$('q').textContent=q?q.text:phase==='win'?chapters[chapterIndex].title+'完成｜碎片 '+fragments.size+'/'+fragmentGoal:phase==='lose'?'挑戰失敗':phase==='explore'?(!gate.open?'前往古代石門':!seal.open?'前往魔法封印':'尋找'+passageName()):phase==='treasure'?'前往金色寶箱':charge?'靠近敵人後按「攻擊」':nextBattleIn>0?'走位閃避，準備下一題':'擊敗森林守衛';$('answers').replaceChildren();if(q){$('sceneInteract').hidden=true;$('q').dataset.latex=q.latex;renderMath($('q'),q.text);}else delete $('q').dataset.latex;
+if(q?.review){
+  const reviewed=q;
+  renderMath($('q'),reviewed.explain);
+  const next=document.createElement('button');
+  next.type='button';next.className='retryQuestion';next.textContent='看完解法，下一題';
+  next.onclick=()=>{if(q===reviewed){hintLevel=0;question(reviewed.text)}};
+  $('answers').append(next);return;
+}
+if(q)q.options.forEach((v,i)=>{let b=document.createElement('button');b.dataset.key=i+1;renderMath(b,v);const current=q;b.onclick=()=>{if(q===current)answer(v)};$('answers').append(b)})}
 const semesterUnits=['seal','fractions','expression','gate','gcdLcm','signed','prime'];
 const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const displayInteger=n=>String(n).replace('-', '−');
 const superscript=n=>String(n).replace(/\d/g,d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
-function semesterProblems(){
-  const a=random(2,9), b=random(2,9), c=random(2,9), d=random(2,9);
+function semesterProblems(variation=0){
+  const a=random(2,9)+variation, b=random(2,9), c=random(2,9), d=random(2,9);
   const operatorIndex=random(0,3);
   const sign=['＋','−','×','÷'][operatorIndex];
   const [fractionNumerator,fractionDenominator]=[
@@ -248,6 +258,7 @@ function semesterProblems(){
     expression:{
       text:'化簡 '+a+'x ＋ '+b+'x − '+c+'x，x 的係數為？',
       latex:a+'x+'+b+'x-'+c+'x=?',estimate:a+b-c,
+      explain:'同類項只加減係數：'+a+'＋'+b+'−'+c+'＝'+(a+b-c)+'。x 的係數是 '+(a+b-c)+'。',
       verify:value=>value*2===a*2+b*2-c*2
     },
     gcdLcm:{
@@ -280,18 +291,18 @@ function semesterProblems(){
     }
   };
 }
-function question(){
-  const x=random(-8,12), a=random(2,7), b=random(1,12), angle=random(35,75);
+function makeQuestion(variation=0){
+  const x=random(-8,12), a=random(2,7), b=random(1,12)+variation, angle=random(35,75);
   const total=a*x+b, power=a+b, cost=a*b;
   const problems={
-    ...semesterProblems(),
-    gate:{text:a+'x + '+b+' = '+total,latex:a+'x+'+b+'='+total,estimate:x,gateData:{a,b,total},verify:v=>a*v+b===total},
+    ...semesterProblems(variation),
+    gate:{text:a+'x + '+b+' = '+total,latex:a+'x+'+b+'='+total,estimate:x,gateData:{a,b,total},explain:'兩邊同減 '+b+'，得 '+a+'x＝'+(total-b)+'；再同除以 '+a+'，得 x＝'+x+'。',verify:v=>a*v+b===total},
     seal:{text:'2'+superscript(a)+' × 2'+superscript(b)+' = 2 的幾次方？',latex:'2^{'+a+'}\\times 2^{'+b+'}=2^x',estimate:power,verify:v=>2**v===2**a*2**b},
     geometry:{text:'△ABC 中，∠A = '+angle+'°，∠B = 60°，∠C = ?',latex:'\\angle A='+angle+'^\\circ,\\;\\angle B=60^\\circ,\\;\\angle C=?',diagram:[angle,60],estimate:120-angle,verify:v=>v+angle+60===180},
     key:{text:'每袋 '+a+' 枚金幣，買 '+b+' 袋，共幾枚？',latex:a+'\\times '+b+'=?',estimate:cost,verify:v=>v/b===a}
   };
   const unit=chapters[chapterIndex].unit;
-  const answer=random(3,12),count=random(2,6),fee=random(2,9),paid=count*answer+fee;
+  const answer=random(3,12),count=random(2,6),fee=random(2,9)+variation,paid=count*answer+fee;
   problems.application=id%2===0?{
     text:'買 '+count+' 本同價筆記本，再付 '+fee+' 元包裝費，共 '+paid+' 元。每本多少元？',
     latex:count+'x+'+fee+'='+paid,estimate:answer,verify:value=>count*value+fee===paid
@@ -312,7 +323,13 @@ function question(){
   const verified=options.filter(problem.verify);
   if(verified.length!==1||verified[0]!==problem.estimate)throw Error('題目驗算失敗');
   for(let i=options.length-1;i>0;i--){const j=random(0,i);[options[i],options[j]]=[options[j],options[i]]}
-  q={id:++id,text:problem.text,latex:problem.latex,diagram:problem.diagram,gateData:problem.gateData,correct:verified[0],options};
+  const explain=problem.explain??('設所求數量為 x。由題意可得 '+count+'x＋'+fee+'＝'+paid+'，所以 x＝（'+paid+'−'+fee+'）÷'+count+'＝'+answer+'。');
+  return {text:problem.text,latex:problem.latex,diagram:problem.diagram,gateData:problem.gateData,correct:verified[0],options,explain};
+}
+function question(previousText){
+  let next=makeQuestion();
+  if(next.text===previousText)next=makeQuestion(12);
+  q={...next,id:++id,review:false};
   renderQuestion();
 }
 function sound(tier){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=[160,330,660,220,440,880,110][tier];o.type=tier===3?'triangle':'sine';g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.22);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.24)}catch{}}
@@ -322,13 +339,15 @@ function battleQuestion(){
   question();
 }
 function answer(value){
-  if(!q||!$('story').hidden)return;
-  if(phase==='gate'&&q.gateData&&value!==q.correct){magic.answer(q.id+'-wrong-'+(++gateMistakes),false);sound(0);hud();$('hint').click();return;}
+  if(!q||q.review||!q.options.includes(value)||!$('story').hidden)return;
   const current=q;
   q=null;
   const correct=value===current.correct;
   const spell=magic.answer(current.id,correct);
-  if(!correct){sound(0);msg('正解為 '+current.correct+'，再試一題');question();hud();return}
+  if(!correct){
+    q={...current,review:true};
+    sound(0);msg('先看解法，再挑戰一道同類新題。');renderQuestion();hud();return;
+  }
   solved++;
   if(phase==='gate'||phase==='seal'||phase==='geometry'){
     const obstacle={gate,seal,geometry:secret}[phase];
@@ -911,7 +930,7 @@ const stick=$('stick'),knob=$('knob');let stickId=null;
 function releaseStick(){stickId=null;for(const k of ['up','down','left','right'])keys.delete(k);knob.style.transform='translate(-50%,-50%)'}
 function moveStick(e){if(e.pointerId!==stickId)return;const b=stick.getBoundingClientRect(),radius=b.width*.28;let x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,m=Math.hypot(x,y);if(m>radius){x*=radius/m;y*=radius/m}for(const k of ['up','down','left','right'])keys.delete(k);if(!$('story').hidden){releaseStick();return}if(x>radius*.24)keys.add('right');if(x< -radius*.24)keys.add('left');if(y>radius*.24)keys.add('down');if(y< -radius*.24)keys.add('up');knob.style.transform='translate(calc(-50% + '+x+'px),calc(-50% + '+y+'px))'}
 stick.addEventListener('pointerdown',e=>{e.preventDefault();if(!$('story').hidden||stickId!==null)return;stickId=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)});stick.addEventListener('pointermove',moveStick);for(const ev of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(ev,e=>{if(e.pointerId===stickId)releaseStick()});addEventListener('blur',releaseStick);document.addEventListener('visibilitychange',releaseStick);
-$('menuToggle').onclick=()=>{const p=$('storyTools');p.hidden=!p.hidden;$('menuToggle').setAttribute('aria-expanded',String(!p.hidden));keys.clear();releaseStick()};addEventListener('keydown',e=>{if(interactionChoice.open||$('summonScene').open)return;if(e.repeat||e.target?.tagName==='SELECT')return;if(!$('story').hidden){if(e.key==='Enter'){e.preventDefault();$('storyNext').click()}return}if(q&&/^[1-4]$/.test(e.key)){e.preventDefault();answer(q.options[Number(e.key)-1])}if(e.key==='Escape')$('menuToggle').click()});let coverActive=true;
+$('menuToggle').onclick=()=>{const p=$('storyTools');p.hidden=!p.hidden;$('menuToggle').setAttribute('aria-expanded',String(!p.hidden));keys.clear();releaseStick()};addEventListener('keydown',e=>{if(interactionChoice.open||$('summonScene').open)return;if(e.repeat||e.target?.tagName==='SELECT')return;if(!$('story').hidden){if(e.key==='Enter'){e.preventDefault();$('storyNext').click()}return}if(q&&!q.review&&/^[1-4]$/.test(e.key)){e.preventDefault();answer(q.options[Number(e.key)-1])}if(e.key==='Escape')$('menuToggle').click()});let coverActive=true;
 const cover=$('cover');
 const gameControls=[...cover.parentElement.children].filter(element=>element!==cover);
 for(const element of gameControls)element.inert=true;
