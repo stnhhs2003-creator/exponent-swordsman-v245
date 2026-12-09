@@ -341,7 +341,7 @@ section+section .combo-5 .duel-slash { left:auto; right:13% }
   to { opacity:0; }
 }
 [data-phase="end"] #match { grid-template-rows:minmax(0,1fr) 49%; background:linear-gradient(#090f2860,#06091cf2) }
-[data-phase="end"] .match-status { display:grid; justify-items:center; align-content:center; background:none; }
+[data-phase="end"] .match-status { display:grid; grid-template-columns:1fr; justify-content:center; justify-items:center; align-content:center; background:none; }
 [data-phase="end"] #shared {
   font-weight:950; font-size:clamp(24px,5cqw,74px); line-height:1.1; color:#ffe495;
   text-shadow:0 .07em #583c20,0 0 .5em #fbb6438c; text-align:center;
