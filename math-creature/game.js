@@ -375,9 +375,10 @@ function playerPanel(p,i,ended) {
       : '';
     const label = fighter ? '<div class="duel-creature-label"><span role="img" aria-label="'+fighter.star+' 星">'+
       '★'.repeat(fighter.star)+'</span><span>'+fighter.element+'屬性</span></div>' : '';
-    content = fighter ? '<div class="field duel-field '+(p.strike||'')+' combo-'+p.combo+'" style="--skill-color:'+attackColors[fighter.element]+'">'+
-      label+creatureArt(fighter.art+'-side')+skill+impact+'</div><div class="target-info duel-health"><strong>'+fighter.name+
-      '</strong><meter aria-label="血量" min="0" max="'+fighter.max+'" value="'+fighter.hp+'"></meter><span>'+fighter.hp+'/'+fighter.max+'</span></div>'+answers
+    const health = fighter ? '<div class="target-info duel-health"><strong>'+fighter.name+
+      '</strong><meter aria-label="血量" min="0" max="'+fighter.max+'" value="'+fighter.hp+'"></meter><span>'+fighter.hp+'/'+fighter.max+'</span></div>' : '';
+    content = fighter ? health+'<div class="field duel-field '+(p.strike||'')+' combo-'+p.combo+'" style="--skill-color:'+attackColors[fighter.element]+'">'+
+      label+creatureArt(fighter.art+'-side')+skill+impact+'</div>'+answers
       : '<div class="empty-team">無出戰精靈</div>';
   } else {
     content = '<div class="score">捕獲 '+p.caught.length+' 隻<br>答對 '+p.total+' 題</div>';
@@ -515,14 +516,17 @@ const musicButton=document.querySelector('#music');
 let audio,musicGain,musicTimer,musicBeat=0,musicOn=true;
 const soundtracks = {
   beginner:{
+    captureVoice:'sine', battleVoice:'triangle', root:60, harmony:4, accents:[0,2],
     capture:[60,64,67,69,67,64,62,67,60,64,67,72,69,67,64,62],
     battle:[57,57,60,64,67,64,60,55,53,57,60,65,64,60,56,52]
   },
   advanced:{
+    captureVoice:'triangle', battleVoice:'sine', root:62, harmony:3, accents:[0,3],
     capture:[62,65,69,72,69,65,64,69,62,65,69,74,72,69,65,64],
     battle:[62,62,65,69,74,72,69,65,58,58,62,65,69,67,65,60]
   },
   challenge:{
+    captureVoice:'sine', battleVoice:'triangle', root:64, harmony:3, accents:[0,1,3],
     capture:[64,67,71,76,74,71,67,71,64,67,71,79,76,74,71,67],
     battle:[64,67,64,71,76,74,71,67,60,64,60,67,72,71,67,62]
   }
@@ -541,16 +545,28 @@ function playNote(midi,length,volume,type,delay=0) {
 function musicPulse() {
   const mode=ui.dataset.phase;
   if (mode==='idle'||mode==='end'||!musicOn||document.hidden||audio?.state!=='running') return;
-  const combat=mode==='battle';
-  const theme=soundtracks[ui.dataset.level][combat?'battle':'capture'];
-  const note=theme[musicBeat%theme.length];
-  playNote(note,.36,combat?.16:.13,'triangle');
-  if (musicBeat%4===0) playNote(note-12,.56,combat?.14:.075,'sine');
-  if (combat && musicBeat%2===0) {
-    playNote(note+12,.14,.075,'triangle');
-    playNote(33,.12,.14,'sine');
+  const track = soundtracks[ui.dataset.level];
+  const beat = musicBeat % 4;
+  if (mode === 'team') {
+    if (beat%2 === 0) playNote(track.root+(beat===2?7:0),.68,.1,'sine');
+    if (beat === 0) playNote(track.root+track.harmony,.88,.05,'triangle',.08);
+  } else if (mode === 'battle') {
+    const note = track.battle[musicBeat%track.battle.length];
+    playNote(note,.34,.15,track.battleVoice);
+    if (beat%2 === 0) playNote(track.root-12+(beat===2?7:0),.34,.12,'triangle');
+    if (track.accents.includes(beat)) playNote(31,.17,.18,'sine');
+    if (beat === 1 || beat === 3) playNote(87,.072,.055,'triangle',.12);
+    if (beat === 3) playNote(note+12,.19,.062,'sine',.095);
+  } else {
+    const note = track.capture[musicBeat%track.capture.length];
+    playNote(note,.42,.12,track.captureVoice);
+    if (beat === 0) {
+      playNote(track.root-12,.81,.074,'sine');
+      playNote(track.root+track.harmony,.68,.045,'triangle',.09);
+    } else if (beat === 2) {
+      playNote(note+12,.23,.052,'sine',.08);
+    }
   }
-  if (musicBeat%4===2) playNote(note+7,.28,combat?.075:.045,'sine',.065);
   musicBeat++;
 }
 function playBattleIntro() {
