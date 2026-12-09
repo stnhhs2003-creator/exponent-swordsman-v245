@@ -191,13 +191,10 @@ section+section .trainer { left:auto; right:1% }
 .swipe-hint { display:grid; gap:.08em; text-align:center; line-height:1.15; z-index:7 }
 .swipe-hint small { font-size:.77em }
 .dragging .swipe-hint { opacity:.4 }
-[data-phase="battle"] #match { grid-template-rows:1fr; background:linear-gradient(#080e227d,#14223814 47%,#080e24 86%) }
+[data-phase="battle"] #match { background:linear-gradient(#080e227d,#14223814 47%,#080e24 86%) }
 [data-phase="battle"] #arena { padding:.4em 2%; gap:2% }
-[data-phase="battle"] section { grid-template-rows:9% minmax(0,44%) 9% 16% 14% 8%; gap:0; padding:0 .45em; background:none; border:0 }
-[data-phase="battle"] .match-status { position:absolute; top:62%; height:16%; inset-inline:2%; z-index:3; justify-content:center; border:1px solid #ffe29a; border-radius:.45em; text-align:center; font-size:1.25em }
-[data-phase="battle"] #phase-time { position:absolute; right:.6em; top:.25em; font-size:.45em }
-[data-phase="battle"] .answers { grid-row:5; align-items:center }
-[data-phase="battle"] .feedback { grid-row:6; align-content:center }
+[data-phase="battle"] section { gap:.25em; padding:0 .45em; background:none; border:0 }
+[data-phase="battle"] .feedback { align-content:center }
 .duel-field::before { content:""; position:absolute; inset:70% 18% 4%; border-radius:50%; background:radial-gradient(ellipse,var(--team),transparent 68%); opacity:.48; z-index:-1 }
 .duel-health { display:grid; grid-template-columns:1fr 1.5fr auto; align-items:center; gap:.55em; padding:0 .55em; background:#080e24df }
 .duel-health meter { width:100%; accent-color:var(--team) }
@@ -210,6 +207,12 @@ section+section .duel-field { --strike-direction:-1 }
 
 [data-phase="catch"] .capture-controls { grid-template-columns:repeat(4,minmax(0,1fr)) }
 [data-phase="catch"] section { grid-template-rows:auto minmax(0,1fr) auto auto auto auto }
-[data-phase="catch"] .match-status { font-size:1.1em }
+[data-phase="catch"] .match-status,
+[data-phase="battle"] .match-status {
+  display:grid; grid-template-columns:5em minmax(0,1fr) 5em;
+  gap:.35em; font-size:1.1em; text-align:center;
+}
+:is([data-phase="catch"],[data-phase="battle"]) #shared { grid-column:2 }
+:is([data-phase="catch"],[data-phase="battle"]) #phase-time { text-align:right; font-size:.78em }
 [data-action="throw"]:enabled { background:var(--gold) }
 .answers button { min-height:clamp(30px,4cqw,70px) }
