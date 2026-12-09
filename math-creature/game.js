@@ -41,6 +41,10 @@ let roundId=0,teams=[],phase='idle',deadline=0,begin=0,sharedQ,battleCorrect=0,l
 function start(){document.querySelector('#replay').hidden=true;clock.textContent='5:00';roundId++;clearInterval(timer);locked=false;sharedQ=null;battleCorrect=0;setup.hidden=true;begin=now();deadline=begin+300000;phase='catch';teams=[0,1].map(()=>({caught:[],selected:[],q:question(),count:0,answerTime:0,questionStart:now(),speedBonus:0,streak:0,total:0,window:now(),ball:-1,rescueUsed:false,target:0,combo:0,active:0,msg:'答對題目取得捕獲球',lock:0}));render();timer=setInterval(tick,100)}
 function tick(){let elapsed=now()-begin;
 if (phase === 'catch' && elapsed < 120000) {
+  arena.querySelectorAll('[data-action="claim"]').forEach(button => {
+    const p = teams[Number(button.closest('section').dataset.player)];
+    button.disabled = !(elapsed < 117800 && p.count >= 3 && p.ball < 0 && !p.busy && p.caught.length < 6);
+  });
   arena.querySelectorAll('[data-action="rescue"]').forEach(button => {
     const p = teams[Number(button.closest('section').dataset.player)];
     const ready = canUseRescue(p);
@@ -133,7 +137,7 @@ function playerPanel(p,i,ended) {
     '<button data-action="answer" data-value="'+n+'" data-question="'+q.id+'" '+(blocked?'disabled':'')+'>'+n+'</button>').join('')+'</div>' : '';
   let content;
   if (phase === 'catch') {
-    const canClaim = p.count >= 3 && p.ball < 0 && p.caught.length < 6;
+    const canClaim = now()-begin < 117800 && p.count >= 3 && p.ball < 0 && !p.busy && p.caught.length < 6;
     content = captureField(p,i)+'<div class="target-info">'+name+' <span>'+ '★'.repeat(stars)+'</span></div>'+
       '<div class="question">'+difficulty[q.level]+'｜'+q.t+'</div>'+answers+
       '<div class="capture-controls"><button data-action="next" '+(p.ball>=0?'disabled':'')+'>換目標</button>'+
