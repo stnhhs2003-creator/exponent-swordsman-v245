@@ -17,14 +17,27 @@ const clock = document.querySelector('#clock');
 const unit = document.querySelector('#unit');
 const levelSelect = document.querySelector('#level');
 const arenaPreview = new URLSearchParams(location.search).get('mode') === 'arena';
-const strikeDuration = 980;
+const strikeDuration = 820;
 const arenaStart = 135000;
 const levels = {
-  beginner:{name:'翡翠森林',minimum:0,target:0,penalty:0},
-  advanced:{name:'幽竹秘境',minimum:1,target:3,penalty:8},
-  challenge:{name:'星櫻幻境',minimum:2,target:5,penalty:15}
+  beginner:{name:'翡翠森林',minimum:0,target:0,penalty:0,arena:'arena.webp?v=emerald-scenes'},
+  advanced:{name:'幽竹秘境',minimum:1,target:3,penalty:8,arena:'temple.webp'},
+  challenge:{name:'星櫻幻境',minimum:2,target:5,penalty:15,arena:'starfield.webp'}
 };
 let level = levels.beginner;
+const preloadedArenaImages = new Set();
+function preloadArena(stage) {
+  const urls = ['assets/scenes/'+stage.arena,...roster.map(art=>'assets/creatures/'+art+'-side.webp')];
+  for (const url of urls) {
+    if (preloadedArenaImages.has(url)) continue;
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'image';
+    link.href = url;
+    document.head.append(link);
+    preloadedArenaImages.add(url);
+  }
+}
 const rand=n=>Math.floor(Math.random()*n), shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 let questionId=0;
 const difficulty = ['簡單','中等','進階'];
@@ -82,6 +95,7 @@ function start(){level=levels[levelSelect.value];ui.dataset.level=levelSelect.va
   } else {
     render();
   }
+  preloadArena(level);
   timer=setInterval(tick,100);
 }
 function tick(){let elapsed=now()-begin;
@@ -107,7 +121,7 @@ if (phase === 'catch' && elapsed < 120000) {
 const limit = {catch:120000,team:135000,battle:285000,end:300000}[phase];
 const left = Math.max(0, Math.ceil((deadline-now())/1000));
 clock.textContent = Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
-document.querySelector('#phase-time').textContent = Math.max(0,Math.ceil((limit-elapsed)/1000))+' 秒';if(phase==='catch'&&elapsed>=120000){teams.forEach(p=>{if(p.settleCapture)p.settleCapture();});phase='team';teams.forEach(p=>p.selected=p.caught.slice().sort((a,b)=>b.star-a.star).slice(0,3));render()}if(phase==='team'&&elapsed>=arenaStart){startBattle()}if(phase==='battle'&&elapsed>=285000)finish();if(phase==='battle')teams.forEach((p,i)=>{if(p.lock&&now()>=p.lock){p.lock=0;render()}});if(elapsed>=300000){clearInterval(timer);document.querySelector('#replay').hidden=false}}
+document.querySelector('#phase-time').textContent = Math.max(0,Math.ceil((phase==='end'?deadline-now():limit-elapsed)/1000))+' 秒';if(phase==='catch'&&elapsed>=120000){teams.forEach(p=>{if(p.settleCapture)p.settleCapture();});phase='team';teams.forEach(p=>p.selected=p.caught.slice().sort((a,b)=>b.star-a.star).slice(0,3));render()}if(phase==='team'&&elapsed>=arenaStart){startBattle()}if(phase==='battle'&&elapsed>=285000)finish();if(phase==='battle')teams.forEach((p,i)=>{if(p.lock&&now()>=p.lock){p.lock=0;render()}});if(phase==='end'&&now()>=deadline){clearInterval(timer);document.querySelector('#replay').hidden=false}}
 function target(p){return beasts[p.target%6]}
 function makeFighter(index) {
   const [name,element,star] = beasts[index];
@@ -177,7 +191,60 @@ function startBattle() {
   render();
   playBattleIntro();
 }
-function answer(i,n,id){if(phase!=='catch'&&phase!=='battle')return;const q=roundQuestions[i];if(id!==q.id)return;if(phase==='catch'&&now()-begin>=120000||phase==='battle'&&now()-begin>=285000)return;let p=teams[i];if(phase==='catch'){answerCapture(i,n)}else if(phase==='battle'&&!locked&&now()>=p.lock){if(n!==q.x){p.combo=0;p.lock=now()+2000;p.msg='答錯，暫停2秒';render();return}locked=true;p.total++;battleCorrect++;p.combo=Math.min(5,p.combo+1);let enemy=teams[1-i];enemy.combo=0;let a=p.selected[p.active],d=enemy.selected[enemy.active];if(!a||!d){locked=false;return}let m=strong[a.element].includes(d.element)?1.5:strong[d.element].includes(a.element)?.75:1;let dmg=Math.round(a.atk*100/(100+d.def)*m*[0,1,1.2,1.5,1.8,2.2][p.combo]*.45);d.hp=Math.max(0,d.hp-dmg);p.strike='attack';enemy.strike='hit';enemy.damage=dmg;p.attackName=moveNames[p.combo]||specialMoves[a.element];p.msg=p.attackName+'｜傷害 '+dmg;enemy.hitTarget=d;if(!d.hp)enemy.active++;playStrike(p.combo);render();if(check())return;const round=roundId;setTimeout(()=>{if(round===roundId&&phase==='battle'&&now()-begin<285000&&!check()){teams.forEach(team=>team.strike='');setBattleQuestion();locked=false;render()}},strikeDuration)}}
+function answer(i,n,id) {
+  if (phase !== 'catch' && phase !== 'battle') return;
+  const q = roundQuestions[i];
+  if (id !== q.id) return;
+  const elapsed = now()-begin;
+  if (phase === 'catch') {
+    if (elapsed < 120000) answerCapture(i,n);
+    return;
+  }
+  const player = teams[i];
+  if (elapsed >= 285000 || locked || now() < player.lock) return;
+  if (n !== q.x) {
+    player.combo = 0;
+    player.lock = now()+2000;
+    player.msg = '答錯，暫停 2 秒';
+    render();
+    return;
+  }
+  const enemy = teams[1-i];
+  const attacker = player.selected[player.active];
+  const defender = enemy.selected[enemy.active];
+  if (!attacker || !defender) return;
+  locked = true;
+  player.total++;
+  battleCorrect++;
+  player.combo = Math.min(5,player.combo+1);
+  enemy.combo = 0;
+  const multiplier = strong[attacker.element].includes(defender.element) ? 1.5
+    : strong[defender.element].includes(attacker.element) ? .75 : 1;
+  const damage = Math.round(attacker.atk*100/(100+defender.def)*multiplier*[0,1,1.2,1.5,1.8,2.2][player.combo]*.45);
+  defender.hp = Math.max(0,defender.hp-damage);
+  player.strike = 'attack';
+  player.attackName = moveNames[player.combo] || specialMoves[attacker.element];
+  const affinity = multiplier > 1 ? '｜屬性相剋加成' : multiplier < 1 ? '｜效果較弱' : '';
+  player.msg = player.attackName+'｜傷害 '+damage+affinity;
+  enemy.strike = 'hit';
+  enemy.damage = damage;
+  enemy.hitTarget = defender;
+  if (!defender.hp) enemy.active++;
+  playStrike(player.combo);
+  render();
+  const round = roundId;
+  setTimeout(() => {
+    if (round !== roundId || phase !== 'battle' || now()-begin >= 285000) return;
+    teams.forEach(team => team.strike = '');
+    if (enemy.active >= enemy.selected.length) {
+      finish();
+      return;
+    }
+    setBattleQuestion();
+    locked = false;
+    render();
+  },strikeDuration);
+}
 function claim(i){let p=teams[i];if(phase!=='catch'||now()-begin>=117800||p.count<3||p.ball>=0||p.caught.length>=6)return;let s=now()-p.window<=30000?p.streak:0;p.failure=null;p.aimStart=now();p.ball=s>=6?4:s>=5?3:s>=4?2:s>=3?1:0;p.speedBonus=answerSpeedBonus(p.answerTime/p.count);p.count=0;p.answerTime=0;p.streak=0;p.window=now();p.msg='取得'+balls[p.ball];render()}
 function answerSpeedBonus(averageMs) {
   if (averageMs <= 4000) return 12;
@@ -234,8 +301,7 @@ function next(i) {
   render();
 }
 function toggle(i,j){if(phase!=='team'||now()-begin>=arenaStart)return;let p=teams[i],b=p.caught[j];if(p.selected.includes(b))p.selected=p.selected.filter(x=>x!==b);else if(p.selected.length<3)p.selected.push(b);render()}
-function check(){if(teams.some(p=>p.active>=p.selected.length)){locked=true;shared.textContent='戰鬥結束，等待頒獎倒數';return true}return false}
-function finish(){phase='end';locked=true;let score=p=>[p.selected.filter(b=>b.hp>0).length,p.selected.reduce((s,b)=>s+b.hp/b.max,0)];let a=score(teams[0]),b=score(teams[1]),d=a[0]-b[0]||a[1]-b[1]||teams[0].total-teams[1].total;ui.dataset.winner=d===0?'draw':d>0?'blue':'red';shared.textContent=d===0?'擂台平手！':(d>0?'藍隊':'紅隊')+' 勝利！';render()}
+function finish(){phase='end';locked=true;deadline=Math.min(deadline,now()+15000);let score=p=>[p.selected.filter(b=>b.hp>0).length,p.selected.reduce((s,b)=>s+b.hp/b.max,0)];let a=score(teams[0]),b=score(teams[1]),d=a[0]-b[0]||a[1]-b[1]||teams[0].total-teams[1].total;ui.dataset.winner=d===0?'draw':d>0?'blue':'red';shared.textContent=d===0?'擂台平手！':(d>0?'藍隊':'紅隊')+' 勝利！';render();playVictory(d===0)}
 
 const orbAssets = Array.from({length:5}, (_,tier) =>
   ['front','side','back'].map(view => 'assets/orbs/orb-'+tier+'-'+view+'.webp'));
@@ -307,8 +373,10 @@ function playerPanel(p,i,ended) {
     const impact = p.strike === 'hit'
       ? '<span class="duel-impact" aria-hidden="true"></span><strong class="duel-damage" aria-hidden="true">−'+p.damage+'</strong>'
       : '';
+    const label = fighter ? '<div class="duel-creature-label"><span role="img" aria-label="'+fighter.star+' 星">'+
+      '★'.repeat(fighter.star)+'</span><span>'+fighter.element+'屬性</span></div>' : '';
     content = fighter ? '<div class="field duel-field '+(p.strike||'')+' combo-'+p.combo+'" style="--skill-color:'+attackColors[fighter.element]+'">'+
-      creatureArt(fighter.art+'-side')+skill+impact+'</div><div class="target-info duel-health"><strong>'+fighter.name+
+      label+creatureArt(fighter.art+'-side')+skill+impact+'</div><div class="target-info duel-health"><strong>'+fighter.name+
       '</strong><meter aria-label="血量" min="0" max="'+fighter.max+'" value="'+fighter.hp+'"></meter><span>'+fighter.hp+'/'+fighter.max+'</span></div>'+answers
       : '<div class="empty-team">無出戰精靈</div>';
   } else {
@@ -332,7 +400,8 @@ function render() {
   if (attacker >= 0) {
     const fighter = teams[attacker].selected[teams[attacker].active];
     arena.dataset.attack = attacker === 0 ? 'blue' : 'red';
-    arena.dataset.power = teams[attacker].combo >= 3 ? 'special' : 'normal';
+    const combo = teams[attacker].combo;
+    arena.dataset.power = combo >= 5 ? 'ultimate' : combo >= 3 ? 'special' : 'normal';
     arena.style.setProperty('--impact-color',attackColors[fighter.element]);
   } else {
     delete arena.dataset.attack;
@@ -350,7 +419,7 @@ function render() {
       return label;
     }));
   } else if (phase !== 'end') {
-    shared.textContent = phase === 'battle' ? (ended ? '對戰結束，等待頒獎' : difficulty[roundQuestions[0].level]+'｜'+roundQuestions[0].t) : '選擇最多三隻出戰精靈';
+    shared.textContent = phase === 'battle' ? (ended ? '最後一擊！' : difficulty[roundQuestions[0].level]+'｜'+roundQuestions[0].t) : '選擇最多三隻出戰精靈';
   }
   teams.forEach((p,i) => {
     let panel = arena.children[i];
@@ -444,8 +513,20 @@ for (const type of ['pointercancel','lostpointercapture']) {
 
 const musicButton=document.querySelector('#music');
 let audio,musicGain,musicTimer,musicBeat=0,musicOn=true;
-const forestTheme=[60,64,67,69,67,64,62,67,60,64,67,72,69,67,64,62];
-const battleTheme=[57,57,60,64,67,64,60,55,53,57,60,65,64,60,56,52];
+const soundtracks = {
+  beginner:{
+    capture:[60,64,67,69,67,64,62,67,60,64,67,72,69,67,64,62],
+    battle:[57,57,60,64,67,64,60,55,53,57,60,65,64,60,56,52]
+  },
+  advanced:{
+    capture:[62,65,69,72,69,65,64,69,62,65,69,74,72,69,65,64],
+    battle:[62,62,65,69,74,72,69,65,58,58,62,65,69,67,65,60]
+  },
+  challenge:{
+    capture:[64,67,71,76,74,71,67,71,64,67,71,79,76,74,71,67],
+    battle:[64,67,64,71,76,74,71,67,60,64,60,67,72,71,67,62]
+  }
+};
 function playNote(midi,length,volume,type,delay=0) {
   const tone=audio.createOscillator(), gain=audio.createGain(), t=audio.currentTime+delay;
   tone.type=type;
@@ -459,30 +540,43 @@ function playNote(midi,length,volume,type,delay=0) {
 }
 function musicPulse() {
   const mode=ui.dataset.phase;
-  if (mode==='idle'||!musicOn||document.hidden||audio.state!=='running') return;
-  const combat=mode==='battle', theme=combat?battleTheme:forestTheme;
+  if (mode==='idle'||mode==='end'||!musicOn||document.hidden||audio?.state!=='running') return;
+  const combat=mode==='battle';
+  const theme=soundtracks[ui.dataset.level][combat?'battle':'capture'];
   const note=theme[musicBeat%theme.length];
-  playNote(note,.29,combat?.14:.12,'triangle');
+  playNote(note,.36,combat?.16:.13,'triangle');
   if (musicBeat%4===0) playNote(note-12,.56,combat?.14:.075,'sine');
   if (combat && musicBeat%2===0) {
     playNote(note+12,.14,.075,'triangle');
     playNote(33,.12,.14,'sine');
   }
+  if (musicBeat%4===2) playNote(note+7,.28,combat?.075:.045,'sine',.065);
   musicBeat++;
 }
 function playBattleIntro() {
   musicBeat = 0;
   if (!musicOn || audio?.state !== 'running') return;
-  playNote(57,.22,.14,'triangle');
-  playNote(64,.24,.14,'triangle',.14);
-  playNote(69,.42,.17,'triangle',.28);
+  const root = soundtracks[ui.dataset.level].battle[0];
+  playNote(root,.22,.14,'triangle');
+  playNote(root+7,.24,.14,'triangle',.14);
+  playNote(root+12,.42,.17,'triangle',.28);
 }
 
 function playStrike(combo) {
   if (!musicOn || audio?.state !== 'running') return;
   playNote(combo >= 3 ? 79 : 69,.2,.16,'triangle');
   playNote(31,.25,.2,'sine',.15);
-  if (combo >= 3) playNote(86,.32,.13,'triangle',.23);
+  if (combo >= 3) {
+    playNote(86,.32,.13,'triangle',.23);
+    playNote(91,.34,.10,'sine',.34);
+  }
+  if (combo === 5) playNote(43,.44,.18,'triangle',.33);
+}
+
+function playVictory(draw) {
+  if (!musicOn || audio?.state !== 'running') return;
+  const melody = draw ? [60,64,67,64] : [60,64,67,72,76,79];
+  melody.forEach((note,i) => playNote(note,i===melody.length-1?.62:.24,.15,'triangle',i*.155));
 }
 
 function enableMusic() {
@@ -501,7 +595,7 @@ function enableMusic() {
       if (arenaPreview && phase === 'battle' && battleCorrect === 0) playBattleIntro();
     }).catch(()=>{});
   }
-  if (!musicTimer) musicTimer=setInterval(musicPulse,320);
+  if (!musicTimer) musicTimer=setInterval(musicPulse,300);
 }
 musicButton.addEventListener('click',() => {
   musicOn=!musicOn;
@@ -512,6 +606,7 @@ musicButton.addEventListener('click',() => {
 });
 const startButton = document.querySelector('#start');
 if (arenaPreview) {
+  preloadArena(levels.beginner);
   startButton.textContent = '開始擂台試打';
   document.querySelector('#stage').textContent = '擂台試打';
   clock.textContent = '2:45';

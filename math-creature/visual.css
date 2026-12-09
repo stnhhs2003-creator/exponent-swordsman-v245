@@ -402,3 +402,60 @@ section+section .combo-5 .duel-slash { left:auto; right:13% }
   [data-phase="battle"] #arena[data-attack]::before { content:none }
   .duel-damage { animation:none }
 }
+
+.duel-field { grid-template-rows:auto minmax(0,1fr); gap:.12em }
+.duel-creature-label {
+  position:relative; z-index:4; display:flex; align-items:center; gap:.45em;
+  padding:.15em .52em; border:1px solid #fff4; border-radius:1em;
+  background:#0a142bee; font-size:clamp(11px,1.44cqw,43px); line-height:1.15;
+  font-weight:800; white-space:nowrap;
+}
+.duel-creature-label span:first-child { color:#ffe084; letter-spacing:.035em }
+.duel-creature-label span+span { color:#fff; border-left:1px solid var(--skill-color); padding-left:.45em }
+.duel-skill { top:15%; animation-duration:.79s; }
+.duel-field:not(.attack):not(.hit) .creature-art { animation:duel-breath 2.5s ease-in-out infinite }
+.duel-field.attack .creature-art { animation:duel-lunge .75s ease-in-out both }
+.duel-field.hit .creature-art { animation:duel-recoil .56s .18s ease-out both }
+@keyframes duel-breath {
+  50% { transform:translateY(-1.8%) scaleX(var(--facing)) scale(1.025); }
+}
+@keyframes duel-lunge {
+  0%,100% { transform:scaleX(var(--facing)); }
+  23% { transform:translateX(calc(-8% * var(--strike-direction))) translateY(4%) scaleX(var(--facing)) scale(.92); }
+  48% { transform:translateX(calc(23% * var(--strike-direction))) translateY(-6%) scaleX(var(--facing)) scale(1.13);
+    filter:brightness(1.24) drop-shadow(0 0 .65em var(--skill-color)); }
+  67% { transform:translateX(calc(12% * var(--strike-direction))) scaleX(var(--facing)) scale(1.05); }
+}
+@keyframes duel-recoil {
+  0%,100% { transform:scaleX(var(--facing)); }
+  32% { transform:translateX(calc(-10% * var(--strike-direction))) rotate(calc(5deg * var(--strike-direction))) scaleX(var(--facing));
+    filter:brightness(1.48) drop-shadow(0 0 .6em var(--impact-color)); }
+  58% { transform:translateX(calc(-4% * var(--strike-direction))) scaleX(var(--facing)); }
+}
+.duel-impact {
+  background:repeating-conic-gradient(transparent 0 24deg,var(--impact-color,#ffc76a) 25deg 31deg,transparent 32deg 54deg),
+    radial-gradient(circle,#fff9da 0%,var(--impact-color,#ff9e55) 22%,transparent 52%);
+  mask-image:none; border-radius:50%;
+  animation-duration:.56s; animation-delay:.19s;
+}
+.duel-impact::before,.duel-impact::after {
+  content:""; position:absolute; inset:9%; border-radius:50%; pointer-events:none;
+}
+.duel-impact::before {
+  border:.12em solid var(--impact-color,#ffe388);
+  box-shadow:0 0 .55em var(--impact-color,#ffc46e),inset 0 0 .55em var(--impact-color,#ffc46e);
+}
+.duel-impact::after {
+  inset:26%; border:.09em dashed #fff5bf; filter:drop-shadow(0 0 .35em #ffbc49);
+}
+[data-phase="battle"] #arena:is([data-power="special"],[data-power="ultimate"]) .duel-impact {
+  width:clamp(95px,17cqw,372px);
+}
+[data-phase="battle"] #arena[data-power="ultimate"] .duel-impact {
+  width:clamp(115px,21cqw,460px); box-shadow:0 0 1em var(--impact-color),inset 0 0 1.7em #fff0b5;
+}
+[data-phase="battle"] #arena[data-power="ultimate"]::before {
+  height:clamp(16px,5cqw,130px); width:33%;
+  filter:drop-shadow(0 0 1em var(--impact-color)) drop-shadow(0 0 .45em #ffd675);
+}
+.duel-damage { animation-duration:.65s; animation-delay:.16s; }
