@@ -368,3 +368,37 @@ section+section .combo-5 .duel-slash { left:auto; right:13% }
 
 .swipe-hint { max-width:96%; white-space:normal; }
 .swipe-hint small { overflow-wrap:anywhere; }
+
+/* Keep the strike and impact in the arena, below the question row. */
+[data-phase="battle"] #arena[data-attack]::before {
+  content:""; position:absolute; z-index:3; top:44%; pointer-events:none;
+  --beam-from:26%; --beam-to:74%; --beam-angle:90deg;
+  width:26%; height:clamp(6px,2cqw,58px); border-radius:100%;
+  background:linear-gradient(var(--beam-angle),transparent,var(--impact-color) 55%,#fff6ce 94%);
+  filter:drop-shadow(0 0 .6em var(--impact-color));
+  animation:arena-projectile .54s ease-out both;
+}
+[data-phase="battle"] #arena[data-attack="red"]::before {
+  --beam-from:74%; --beam-to:26%; --beam-angle:270deg;
+}
+[data-phase="battle"] #arena[data-power="special"]::before {
+  height:clamp(11px,4cqw,105px);
+  filter:drop-shadow(0 0 .75em var(--impact-color)) drop-shadow(0 0 .35em #fff1ae);
+}
+@keyframes arena-projectile {
+  from { opacity:0; left:var(--beam-from); transform:translate(-50%,-50%) scale(.38); }
+  24%,68% { opacity:1 }
+  to { opacity:0; left:var(--beam-to); transform:translate(-50%,-50%) scale(1.25); }
+}
+.duel-impact {
+  animation-duration:.55s; animation-delay:.17s;
+  width:clamp(65px,13cqw,280px);
+}
+.duel-damage { animation-duration:.78s; animation-delay:.13s }
+.duel-skill { animation-duration:.9s }
+.duel-slash { animation-duration:.64s }
+.duel-field.hit .creature-art { animation-delay:.16s }
+@media(prefers-reduced-motion:reduce) {
+  [data-phase="battle"] #arena[data-attack]::before { content:none }
+  .duel-damage { animation:none }
+}
