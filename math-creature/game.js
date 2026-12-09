@@ -148,7 +148,8 @@ function startBattle() {
   render();
 }
 function answer(i,n,id){if(phase!=='catch'&&phase!=='battle')return;const q=roundQuestions[i];if(id!==q.id)return;if(phase==='catch'&&now()-begin>=120000||phase==='battle'&&now()-begin>=285000)return;let p=teams[i];if(phase==='catch'){answerCapture(i,n)}else if(phase==='battle'&&!locked&&now()>=p.lock){if(n!==q.x){p.combo=0;p.lock=now()+2000;p.msg='答錯，暫停2秒';render();return}locked=true;p.total++;battleCorrect++;p.combo=Math.min(5,p.combo+1);let enemy=teams[1-i];enemy.combo=0;let a=p.selected[p.active],d=enemy.selected[enemy.active];if(!a||!d){locked=false;return}let m=strong[a.element].includes(d.element)?1.5:strong[d.element].includes(a.element)?.75:1;let dmg=Math.round(a.atk*100/(100+d.def)*m*[0,1,1.2,1.5,1.8,2.2][p.combo]*.45);d.hp=Math.max(0,d.hp-dmg);p.strike='attack';enemy.strike='hit';enemy.damage=dmg;p.attackName=moveNames[p.combo]||specialMoves[a.element];p.msg=p.attackName+'｜傷害 '+dmg;enemy.hitTarget=d;if(!d.hp)enemy.active++;render();if(check())return;const round=roundId;setTimeout(()=>{if(round===roundId&&phase==='battle'&&now()-begin<285000&&!check()){teams.forEach(team=>team.strike='');setBattleQuestion();locked=false;render()}},650)}}
-function claim(i){let p=teams[i];if(phase!=='catch'||now()-begin>=117800||p.count<3||p.ball>=0||p.caught.length>=6)return;let s=now()-p.window<=30000?p.streak:0;p.failure=null;p.aimStart=now();p.ball=s>=6?4:s>=5?3:s>=4?2:s>=3?1:0;p.speedBonus=answerSpeedBonus(p.answerTime/p.count);p.count=0;p.answerTime=0;p.streak=0;p.window=now();p.msg='取得'+balls[p.ball];render()}
+function orbTier(streak,elapsed){return elapsed>30000?0:streak>=6?4:streak>=5?3:streak>=4?2:streak>=3?1:0;}
+function claim(i){let p=teams[i];if(phase!=='catch'||now()-begin>=117800||p.count<3||p.ball>=0||p.caught.length>=6)return;p.failure=null;p.aimStart=now();p.ball=orbTier(p.streak,now()-p.window);p.speedBonus=answerSpeedBonus(p.answerTime/p.count);p.count=0;p.answerTime=0;p.streak=0;p.window=now();p.msg='取得'+balls[p.ball];render()}
 function answerSpeedBonus(averageMs) {
   if (averageMs <= 4000) return 12;
   if (averageMs <= 8000) return 6;
@@ -262,7 +263,7 @@ function playerPanel(p,i,ended) {
     content = captureField(p,i)+'<div class="target-info">'+name+' <span>'+ '★'.repeat(stars)+'</span>'+requirement+'</div>'+
       answers+
       '<div class="capture-controls"><button data-action="next" '+(p.busy?'disabled':'')+'>換目標</button>'+
-      '<button data-action="claim" '+(canClaim?'':'disabled')+'>領球 '+p.count+'/3</button>'+
+      '<button data-action="claim" '+(canClaim?'':'disabled')+'>領球 '+p.count+'/3'+(p.count>=3?' · '+balls[orbTier(p.streak,now()-p.window)]: '')+'</button>'+
        '<button data-action="rescue" '+(canUseRescue(p)?'':'disabled')+'>'+(p.rescueUsed?'備用球已用':'備用普通球')+'</button>'+
       '<button data-action="throw" '+(canThrow(p)?'':'disabled')+'>投球</button></div>';
   } else if (phase === 'team') {
