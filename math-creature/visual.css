@@ -225,3 +225,60 @@ section+section .duel-field { --strike-direction:-1 }
 .duel-question { grid-row:1; grid-column:1; line-height:1.15; color:#b9eaff }
 .duel-question + .duel-question { grid-column:3; color:#ffc2cb }
 .match-status:has(#shared.paired) #phase-time { grid-row:1; grid-column:2; text-align:center }
+
+/* Arcade cabinet styling for the battle phase. */
+[data-phase="battle"] #arena { position:relative; }
+[data-phase="battle"] #arena::after {
+  content:"VS"; position:absolute; z-index:2; pointer-events:none;
+  left:50%; top:45%; transform:translate(-50%,-50%) skewX(-8deg);
+  padding:.18em .34em; border:1px solid #ffd680; border-radius:.28em;
+  background:#131a2f; color:#fff0b6; font-weight:950; font-size:1.36em;
+  box-shadow:0 0 1em #ffad4659; text-shadow:0 0 .45em #ff913d;
+}
+[data-phase="battle"] .player-title {
+  color:#fff; background:linear-gradient(90deg,var(--team-bg),#0a142b);
+  border-top:2px solid var(--team);
+}
+[data-phase="battle"] .duel-health {
+  min-height:1.7em; border:1px solid var(--team);
+  background:linear-gradient(90deg,var(--team-bg),#080e24df);
+}
+[data-phase="battle"] .duel-health meter { height:.85em; }
+[data-phase="battle"] .answers {
+  padding:.22em .3em .32em; border:1px solid var(--team);
+  border-radius:.42em; background:linear-gradient(#1d2945,#070c1d);
+}
+[data-phase="battle"] .answers button {
+  box-shadow:0 .16em 0 #030815, inset 0 .13em #fff7;
+}
+[data-phase="battle"] .answers button:active:not(:disabled) {
+  transform:translateY(.12em); box-shadow:inset 0 .13em #0003;
+}
+.duel-impact,.duel-damage {
+  position:absolute; z-index:2; top:42%; left:50%; pointer-events:none;
+}
+.duel-impact {
+  width:clamp(52px,10cqw,160px); aspect-ratio:1;
+  background:repeating-conic-gradient(transparent 0 32deg,#ffe388 33deg 37deg,transparent 38deg 68deg),
+    radial-gradient(circle,#fff8dc 0%,#ffaf55 22%,transparent 57%);
+  mask-image:radial-gradient(circle,#000 15%,transparent 70%);
+  animation:duel-impact .36s ease-out both;
+}
+.duel-damage {
+  color:#fff1aa; font-size:2em; font-weight:950; white-space:nowrap;
+  text-shadow:0 2px 3px #130304,0 0 .5em #ff7941;
+  animation:duel-damage .62s ease-out both;
+}
+@keyframes duel-impact {
+  from { transform:translate(-50%,-50%) scale(.32); opacity:1; }
+  to { transform:translate(-50%,-50%) scale(1.35); opacity:0; }
+}
+@keyframes duel-damage {
+  from { transform:translate(-50%,0) scale(.8); opacity:1; }
+  60% { opacity:1; }
+  to { transform:translate(-50%,-75%) scale(1.08); opacity:0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .duel-impact { display:none; }
+  .duel-damage { animation:none; transform:translateX(-50%); }
+}
