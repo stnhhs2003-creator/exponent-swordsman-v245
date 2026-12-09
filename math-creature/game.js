@@ -11,11 +11,16 @@ const unit = document.querySelector('#unit');
 const rand=n=>Math.floor(Math.random()*n), shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 let questionId=0;
 const difficulty = ['簡單','中等','進階'];
-function question(correct = 0) {
+function questionPair(correct = 0) {
   const level = correct < 3 ? 0 : correct < 7 ? 1 : 2;
-  const x = unit.value === 'ratio' || level === 0 ? rand(9)+1 : rand(19)-9;
-  const a = rand(5)+2, b = rand(7)+2, c = rand(4)+2;
-  const y = rand(9)+1;
+  const a = rand(5)+2, b = rand(7)+2, c = rand(4)+2, y = rand(9)+1;
+  const sign = unit.value !== 'ratio' && level > 0 && rand(2) ? -1 : 1;
+  const first = rand(9)+1;
+  const second = first < 9 ? first+1 : first-1;
+  return shuffle([first,second]).map(value => question(level,sign*value,a,b,c,y));
+}
+
+function question(level,x,a,b,c,y) {
   const signed = n => '('+n+')';
   let t;
   switch (unit.value) {
@@ -39,8 +44,8 @@ function question(correct = 0) {
 const rescueWait = 20000;
 const captureAnswerWindow = 6000;
 let captureCorrect=0,captureQuestionStart=0,captureAdvanceAt=0;
-let roundId=0,teams=[],phase='idle',deadline=0,begin=0,sharedQ,battleCorrect=0,locked=false,timer;const now=()=>performance.now();
-function start(){document.querySelector('#replay').hidden=true;clock.textContent='5:00';roundId++;clearInterval(timer);locked=false;captureCorrect=0;captureAdvanceAt=0;battleCorrect=0;setup.hidden=true;begin=now();deadline=begin+300000;phase='catch';sharedQ=question();captureQuestionStart=begin;teams=[0,1].map(()=>({caught:[],selected:[],answeredQuestion:0,count:0,answerTime:0,speedBonus:0,streak:0,total:0,window:now(),ball:-1,rescueUsed:false,target:0,combo:0,active:0,msg:'答對題目取得捕獲球',lock:0}));render();timer=setInterval(tick,100)}
+let roundId=0,teams=[],phase='idle',deadline=0,begin=0,roundQuestions,battleCorrect=0,locked=false,timer;const now=()=>performance.now();
+function start(){document.querySelector('#replay').hidden=true;clock.textContent='5:00';roundId++;clearInterval(timer);locked=false;captureCorrect=0;captureAdvanceAt=0;battleCorrect=0;setup.hidden=true;begin=now();deadline=begin+300000;phase='catch';roundQuestions=questionPair();captureQuestionStart=begin;teams=[0,1].map(()=>({caught:[],selected:[],answeredQuestion:0,count:0,answerTime:0,speedBonus:0,streak:0,total:0,window:now(),ball:-1,rescueUsed:false,target:0,combo:0,active:0,msg:'答對題目取得捕獲球',lock:0}));render();timer=setInterval(tick,100)}
 function tick(){let elapsed=now()-begin;
 if (phase === 'catch' && elapsed < 120000) {
   if (captureAdvanceAt && now() >= captureAdvanceAt) {
@@ -65,26 +70,28 @@ const left = Math.max(0, Math.ceil((deadline-now())/1000));
 clock.textContent = Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
 document.querySelector('#phase-time').textContent = Math.max(0,Math.ceil((limit-elapsed)/1000))+' 秒';if(phase==='catch'&&elapsed>=120000){teams.forEach(p=>{if(p.settleCapture)p.settleCapture();});phase='team';teams.forEach(p=>p.selected=p.caught.slice().sort((a,b)=>b.star-a.star).slice(0,3));render()}if(phase==='team'&&elapsed>=135000){startBattle()}if(phase==='battle'&&elapsed>=285000)finish();if(phase==='battle')teams.forEach((p,i)=>{if(p.lock&&now()>=p.lock){p.lock=0;render()}});if(elapsed>=300000){clearInterval(timer);document.querySelector('#replay').hidden=false}}
 function target(p){return beasts[p.target%6]}
-function canAnswerCapture(player) {
-  return player.ball < 0 && !player.busy && player.answeredQuestion !== sharedQ.id;
+function canAnswerCapture(player, index) {
+  return player.ball < 0 && !player.busy && player.answeredQuestion !== roundQuestions[index].id;
 }
 
 function advanceCaptureQuestion() {
-  sharedQ = question(captureCorrect);
+  roundQuestions = questionPair(captureCorrect);
   captureQuestionStart = now();
   captureAdvanceAt = 0;
 }
 
-function answerCapture(player, value) {
-  if (!canAnswerCapture(player)) return;
-  player.answeredQuestion = sharedQ.id;
+function answerCapture(index, value) {
+  const player = teams[index];
+  const q = roundQuestions[index];
+  if (!canAnswerCapture(player,index)) return;
+  player.answeredQuestion = q.id;
   player.failure = null;
   const time = now();
   if (!player.streak || time-player.window > 30000) {
     player.window = time;
     player.streak = 0;
   }
-  if (value === sharedQ.x) {
+  if (value === q.x) {
     player.total++;
     player.count++;
     player.answerTime += time-captureQuestionStart;
@@ -105,7 +112,7 @@ function answerCapture(player, value) {
 
 function startBattle() {
   phase = 'battle';
-  sharedQ = question();
+  roundQuestions = questionPair();
   teams.forEach((player, index) => {
     if (player.selected.length) return;
     if (player.caught.length) {
@@ -120,7 +127,7 @@ function startBattle() {
   });
   render();
 }
-function answer(i,n,id){if(phase!=='catch'&&phase!=='battle')return;if(id!==sharedQ.id)return;if(phase==='catch'&&now()-begin>=120000||phase==='battle'&&now()-begin>=285000)return;let p=teams[i];if(phase==='catch'){answerCapture(p,n)}else if(phase==='battle'&&!locked&&now()>=p.lock){if(n!==sharedQ.x){p.combo=0;p.lock=now()+2000;p.msg='答錯，暫停2秒';render();return}locked=true;p.total++;battleCorrect++;p.combo=Math.min(5,p.combo+1);let enemy=teams[1-i];enemy.combo=0;let a=p.selected[p.active],d=enemy.selected[enemy.active];if(!a||!d){locked=false;return}let m=strong[a.element].includes(d.element)?1.5:strong[d.element].includes(a.element)?.75:1;let dmg=Math.round(a.atk*100/(100+d.def)*m*[0,1,1.2,1.5,1.8,2.2][p.combo]*.45);d.hp=Math.max(0,d.hp-dmg);p.strike='attack';enemy.strike='hit';p.msg='技能 '+p.combo+' 階！傷害 '+dmg;if(!d.hp)enemy.active++;render();if(check())return;const round=roundId;setTimeout(()=>{if(round===roundId&&phase==='battle'&&now()-begin<285000&&!check()){teams.forEach(team=>team.strike='');sharedQ=question(battleCorrect);locked=false;render()}},650)}}
+function answer(i,n,id){if(phase!=='catch'&&phase!=='battle')return;const q=roundQuestions[i];if(id!==q.id)return;if(phase==='catch'&&now()-begin>=120000||phase==='battle'&&now()-begin>=285000)return;let p=teams[i];if(phase==='catch'){answerCapture(i,n)}else if(phase==='battle'&&!locked&&now()>=p.lock){if(n!==q.x){p.combo=0;p.lock=now()+2000;p.msg='答錯，暫停2秒';render();return}locked=true;p.total++;battleCorrect++;p.combo=Math.min(5,p.combo+1);let enemy=teams[1-i];enemy.combo=0;let a=p.selected[p.active],d=enemy.selected[enemy.active];if(!a||!d){locked=false;return}let m=strong[a.element].includes(d.element)?1.5:strong[d.element].includes(a.element)?.75:1;let dmg=Math.round(a.atk*100/(100+d.def)*m*[0,1,1.2,1.5,1.8,2.2][p.combo]*.45);d.hp=Math.max(0,d.hp-dmg);p.strike='attack';enemy.strike='hit';p.msg='技能 '+p.combo+' 階！傷害 '+dmg;if(!d.hp)enemy.active++;render();if(check())return;const round=roundId;setTimeout(()=>{if(round===roundId&&phase==='battle'&&now()-begin<285000&&!check()){teams.forEach(team=>team.strike='');roundQuestions=questionPair(battleCorrect);locked=false;render()}},650)}}
 function claim(i){let p=teams[i];if(phase!=='catch'||now()-begin>=117800||p.count<3||p.ball>=0||p.caught.length>=6)return;let s=now()-p.window<=30000?p.streak:0;p.failure=null;p.aimStart=now();p.ball=s>=6?4:s>=5?3:s>=4?2:s>=3?1:0;p.speedBonus=answerSpeedBonus(p.answerTime/p.count);p.count=0;p.answerTime=0;p.streak=0;p.window=now();p.msg='取得'+balls[p.ball];render()}
 function answerSpeedBonus(averageMs) {
   if (averageMs <= 4000) return 12;
@@ -193,10 +200,10 @@ function captureField(p, i) {
 }
 
 function playerPanel(p,i,ended) {
-  const q = sharedQ;
+  const q = roundQuestions[i];
   const [name,,stars] = target(p);
   const active = p.selected[p.active];
-  const blocked = phase === 'catch' ? !canAnswerCapture(p) : locked || ended || now() < p.lock;
+  const blocked = phase === 'catch' ? !canAnswerCapture(p,i) : locked || ended || now() < p.lock;
   const answers = q && !ended ? '<div class="answers">'+q.o.map(n =>
     '<button data-action="answer" data-value="'+n+'" data-question="'+q.id+'" '+(blocked?'disabled':'')+'>'+n+'</button>').join('')+'</div>' : '';
   let content;
@@ -234,10 +241,17 @@ function render() {
   ui.dataset.phase = phase;
   document.querySelector('#match').hidden = false;
   document.querySelector('#stage').textContent = {catch:'探索捕獲',team:'編隊',battle:'競技場對戰',end:'頒獎'}[phase];
-  if (phase !== 'end') {
-    shared.textContent = phase === 'battle' ? (ended?'戰鬥結束，等待頒獎':difficulty[sharedQ.level]+'｜'+sharedQ.t)
-      : phase === 'catch' ? difficulty[sharedQ.level]+'｜'+sharedQ.t
-      : '選擇最多三隻出戰精靈';
+  const showQuestions = phase === 'catch' || (phase === 'battle' && !ended);
+  shared.classList.toggle('paired',showQuestions);
+  if (showQuestions) {
+    shared.replaceChildren(...roundQuestions.map((q,i) => {
+      const label = document.createElement('span');
+      label.className = 'duel-question';
+      label.textContent = (i ? '紅隊' : '藍隊')+'｜'+difficulty[q.level]+'｜'+q.t;
+      return label;
+    }));
+  } else if (phase !== 'end') {
+    shared.textContent = ended ? '戰鬥結束，等待頒獎' : '選擇最多三隻出戰精靈';
   }
   teams.forEach((p,i) => {
     let panel = arena.children[i];
