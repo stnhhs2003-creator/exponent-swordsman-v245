@@ -1,0 +1,1477 @@
+diff --git a/.gitignore b/.gitignore
+index 6746feb..9ad943b 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -35,3 +35,5 @@ Thumbs.db
+ # Blender backup files
+ *.blend1
+ *.blend2
++
++.netlify/
+diff --git a/README.md b/README.md
+index a3ece56..45a1abb 100644
+--- a/README.md
++++ b/README.md
+@@ -1,4 +1,4 @@
+-# 🏮 數學×活魚大作戰｜石門夜市撈金魚 3D 數學對戰遊戲
++# 🏮 數學×活魚大作戰｜青年夜市撈金魚 3D 數學對戰遊戲
+ 
+ 桃園市龍潭區石門國民小學「鱻魚特色學園」× 台灣夜市撈金魚 3D 數學競技場！
+ 透過 **OpenAI ImageGen**、**Blender 5.3 CLI** 與 **Three.js + React + Firebase** 打造的教育小遊戲，讓學生在單人挑戰 AI 或同機雙人即時搶撈活魚的過程中，愉快訓練心算與方程式能力。
+@@ -11,7 +11,7 @@
+ - 🧮 **國小全齡自訂數學題庫**：提供低／中／高年級一鍵預設，可自由勾選加減乘除、指定九九乘法表段數（2～9）、方框 `□` 或代數 `x` 簡易方程，以及自訂數字上限與對戰時間。
+ - 🦸 **4 位原創 3D 角色與專屬被動技**：小鱻魚隊長、夜市阿公、神算小狐、AI 招財機甲貓；內建 360° 3D 預覽展台與 AI 角色三視圖設定圖鑑。
+ - 🎯 **賽後學習診斷卡**：自動統計正確率、平均反應秒數與最常卡關題型，一鍵「專攻弱點再戰一局」。
+-- 🏆 **石門夜市英雄榜（強制姓名去識別化）**：支援 Firebase Firestore 雲端即時排行與無網路自動降級本機榜；資料寫入前即進行姓名遮罩（如 `30503林小明` → `305班 林O明`），絕不儲存真實全名或座號。
++- 🏆 **青年夜市英雄榜（強制姓名去識別化）**：支援 Firebase Firestore 雲端即時排行與無網路自動降級本機榜；資料寫入前即進行姓名遮罩（如 `30503林小明` → `305班 林O明`），絕不儲存真實全名或座號。
+ 
+ ## 🛠️ 本機開發與資產重建指令
+ 
+diff --git a/index.html b/index.html
+index ab6a2bf..68e1143 100644
+--- a/index.html
++++ b/index.html
+@@ -8,38 +8,38 @@
+     />
+     <meta name="theme-color" content="#0c1222" />
+     <meta name="math-fish-build" content="__PAGE_BUILD_VERSION__" />
+-    <title>數學×活魚大作戰｜石門夜市撈金魚 3D 數學對戰遊戲</title>
++    <title>數學×活魚大作戰｜青年夜市撈金魚 3D 數學對戰遊戲</title>
+     <meta
+       name="description"
+-      content="桃園市龍潭區石門國民小學阿凱老師設計的 3D 數學撈金魚對戰遊戲！結合 OpenAI ImageGen 角色三視圖、Blender 3D 模型與 Three.js，支援單人打 AI、雙人即時 PK、加減乘除／乘法表／簡易方程自訂難度與去識別化雲端英雄榜。"
++      content="桃園市龍潭區石門國民小學阿凱老師設計的 3D 數學撈金魚對戰遊戲！結合 OpenAI ImageGen 角色三視圖、Blender 3D 模型與 Three.js，支援單人打 AI、雙人即時 PK、國中七上與七下單元題庫與去識別化雲端英雄榜。"
+     />
+-    <link rel="canonical" href="https://cagoooo.github.io/math-fish/" />
++    <link rel="canonical" href="https://math-fish-grade7.netlify.app/" />
+ 
+     <!-- Open Graph (LINE / Facebook / Threads) -->
+     <meta property="og:type" content="website" />
+     <meta property="og:site_name" content="數學×活魚大作戰｜石門國小鱻魚特色學園" />
+     <meta property="og:locale" content="zh_TW" />
+-    <meta property="og:url" content="https://cagoooo.github.io/math-fish/" />
+-    <meta property="og:title" content="數學×活魚大作戰｜石門夜市撈金魚 3D 數學對戰遊戲" />
++    <meta property="og:url" content="https://math-fish-grade7.netlify.app/" />
++    <meta property="og:title" content="數學×活魚大作戰｜青年夜市撈金魚 3D 數學對戰遊戲" />
+     <meta
+       property="og:description"
+-      content="一邊逛石門夜市撈金魚，一邊練就閃電心算力！支援單人挑戰 AI、雙人即時 PK、國小全齡自訂題庫與去識別化英雄榜。"
++      content="一邊逛青年夜市撈金魚，一邊練就閃電心算力！支援單人挑戰 AI、雙人即時 PK、國中七上與七下單元題庫與去識別化英雄榜。"
+     />
+-    <meta property="og:image" content="https://cagoooo.github.io/math-fish/og-preview.png?v=14627d2798e6" />
+-    <meta property="og:image:secure_url" content="https://cagoooo.github.io/math-fish/og-preview.png?v=14627d2798e6" />
++    <meta property="og:image" content="https://math-fish-grade7.netlify.app/og-preview.png?v=e6377e59175f" />
++    <meta property="og:image:secure_url" content="https://math-fish-grade7.netlify.app/og-preview.png?v=e6377e59175f" />
+     <meta property="og:image:type" content="image/png" />
+     <meta property="og:image:width" content="1200" />
+     <meta property="og:image:height" content="630" />
+-    <meta property="og:image:alt" content="數學×活魚大作戰：石門夜市撈金魚 3D 數學對戰遊戲封面預覽卡片" />
++    <meta property="og:image:alt" content="數學×活魚大作戰：青年夜市撈金魚 3D 數學對戰遊戲封面預覽卡片" />
+ 
+     <!-- Twitter / X Card -->
+     <meta name="twitter:card" content="summary_large_image" />
+-    <meta name="twitter:title" content="數學×活魚大作戰｜石門夜市撈金魚 3D 數學對戰遊戲" />
++    <meta name="twitter:title" content="數學×活魚大作戰｜青年夜市撈金魚 3D 數學對戰遊戲" />
+     <meta
+       name="twitter:description"
+-      content="一邊逛石門夜市撈金魚，一邊練就閃電心算力！支援單人挑戰 AI 與雙人即時 PK。"
++      content="一邊逛青年夜市撈金魚，一邊練就閃電心算力！支援單人挑戰 AI 與雙人即時 PK。"
+     />
+-    <meta name="twitter:image" content="https://cagoooo.github.io/math-fish/og-preview.png?v=14627d2798e6" />
++    <meta name="twitter:image" content="https://math-fish-grade7.netlify.app/og-preview.png?v=e6377e59175f" />
+ 
+     <!-- Favicon & PWA Icons -->
+     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+diff --git a/public/manifest.webmanifest b/public/manifest.webmanifest
+index 62e9ca5..682ad7b 100644
+--- a/public/manifest.webmanifest
++++ b/public/manifest.webmanifest
+@@ -1,7 +1,7 @@
+ {
+-  "name": "數學×活魚大作戰｜石門夜市撈金魚 3D 數學遊戲",
++  "name": "數學×活魚大作戰｜青年夜市撈金魚 3D 數學遊戲",
+   "short_name": "數學活魚戰",
+-  "description": "桃園市龍潭區石門國民小學阿凱老師設計的石門夜市撈金魚 3D 數學對戰遊戲，支援單人挑戰 AI、雙人即時 PK、自訂題庫與去識別化雲端英雄榜。",
++  "description": "桃園市龍潭區石門國民小學阿凱老師設計的青年夜市撈金魚 3D 數學對戰遊戲，支援單人挑戰 AI、雙人即時 PK、自訂題庫與去識別化雲端英雄榜。",
+   "lang": "zh-Hant-TW",
+   "start_url": "./",
+   "scope": "./",
+diff --git a/scripts/generate-brand-assets.mjs b/scripts/generate-brand-assets.mjs
+index 3d6760f..faf1559 100644
+--- a/scripts/generate-brand-assets.mjs
++++ b/scripts/generate-brand-assets.mjs
+@@ -274,9 +274,9 @@ async function renderOgCard(page) {
+           <img src="${logoUri}" alt="石門國小校徽" />
+           <span>桃園市龍潭區石門國民小學・鱻魚特色學園</span>
+         </div>
+-        <div class="kicker">🏮 石門夜市撈金魚 3D 數學競技場</div>
++        <div class="kicker">🏮 青年夜市撈金魚 3D 數學競技場</div>
+         <h1>數學×活魚大作戰</h1>
+-        <p class="subtitle">一邊逛石門夜市撈金魚，一邊練就閃電心算力！支援單人挑戰 AI 與雙人即時 PK。</p>
++        <p class="subtitle">一邊逛青年夜市撈金魚，一邊練就閃電心算力！支援單人挑戰 AI 與雙人即時 PK。</p>
+         <div class="pills">
+           <span class="pill">🎮 單人 AI / 雙人對戰</span>
+           <span class="pill pill--cyan">🧮 加減乘除・9×9・方程</span>
+diff --git a/scripts/stamp-version.mjs b/scripts/stamp-version.mjs
+index aa9e8b2..6f506bd 100644
+--- a/scripts/stamp-version.mjs
++++ b/scripts/stamp-version.mjs
+@@ -22,7 +22,7 @@ const appVersion = String(PKG.version || '1.0.0');
+ const gitHash = getGitShortHash();
+ // Deterministic per commit (no timestamp) to prevent false-positive SW updates on CI reruns
+ const buildVersion = `${appVersion}-${gitHash}`;
+-const notes = '直式手機魚池改為直長形，整池完整入鏡、數字牌更清楚；AI 對手角落心算、不再透露答案';
++const notes = '雙人對決每題限時 12 秒，六條魚中只有一條正確，超時會傷網';
+ 
+ const swPath = path.join(DIST_DIR, 'sw.js');
+ const htmlPath = path.join(DIST_DIR, 'index.html');
+diff --git a/src/App.tsx b/src/App.tsx
+index c925942..eeb8a6f 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,3 +1,4 @@
++import { isCourseUnit } from './engine/courseBank';
+ import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+ import type { CharacterId } from './data/characters';
+ import {
+@@ -48,7 +49,7 @@ export const App: React.FC = () => {
+   const [battleSeed, setBattleSeed] = useState(1);
+ 
+   const [mode, setMode] = useState<GameMode>(
+-    () => initialBootstrap.assigned?.mode ?? initialBootstrap.saved?.mode ?? 'ai',
++    () => initialBootstrap.assigned?.mode ?? initialBootstrap.saved?.mode ?? 'duel',
+   );
+   const [duelRule, setDuelRule] = useState<DuelQuestionRule>(
+     () => initialBootstrap.assigned?.duelRule ?? initialBootstrap.saved?.duelRule ?? 'independent',
+@@ -63,7 +64,14 @@ export const App: React.FC = () => {
+     () => initialBootstrap.saved?.p2CharId ?? 'night-grandpa',
+   );
+   const [mathConfig, setMathConfig] = useState<MathConfig>(
+-    () => initialBootstrap.assigned?.mathConfig ?? initialBootstrap.saved?.mathConfig ?? DEFAULT_PRESETS.mid,
++    () => {
++      const saved = initialBootstrap.saved?.mathConfig;
++      return initialBootstrap.assigned?.mathConfig ?? {
++        ...(saved ?? DEFAULT_PRESETS.mid),
++        gradePreset: 'custom',
++        courseUnit: isCourseUnit(saved?.courseUnit) ? saved.courseUnit : 'integers',
++      };
++    },
+   );
+   const [assignmentSummary, setAssignmentSummary] = useState<string | null>(() =>
+     initialBootstrap.assigned ? describeMathConfig(initialBootstrap.assigned) : null,
+@@ -108,6 +116,7 @@ export const App: React.FC = () => {
+       setMathConfig((prev) => ({
+         ...prev,
+         gradePreset: 'custom',
++        courseUnit: isCourseUnit(weakCat) ? weakCat : undefined,
+         operations: {
+           add: weakCat === 'add',
+           sub: weakCat === 'sub',
+@@ -169,7 +178,7 @@ export const App: React.FC = () => {
+         <Suspense
+           fallback={
+             <div className="stage-loading-screen">
+-              <div className="stage-loading-card">🏮 正在開啟石門夜市雙魚池 3D 競技場...</div>
++              <div className="stage-loading-card">🏮 正在開啟青年夜市雙魚池 3D 競技場...</div>
+             </div>
+           }
+         >
+@@ -188,7 +197,7 @@ export const App: React.FC = () => {
+         <Suspense
+           fallback={
+             <div className="stage-loading-screen">
+-              <div className="stage-loading-card">🏮 正在開啟石門夜市 3D 撈魚池...</div>
++              <div className="stage-loading-card">🏮 正在開啟青年夜市 3D 撈魚池...</div>
+             </div>
+           }
+         >
+diff --git a/src/components/BattleStage.tsx b/src/components/BattleStage.tsx
+index 8607798..59b79dd 100644
+--- a/src/components/BattleStage.tsx
++++ b/src/components/BattleStage.tsx
+@@ -312,7 +312,7 @@ export const BattleStage: React.FC<BattleStageProps> = ({
+                 <RotateCcw size={16} /> 重新開始這一局
+               </button>
+               <button type="button" className="ghost-btn ghost-btn--dark" onClick={onExitToLobby}>
+-                <Home size={16} /> 返回石門夜市大廳
++                <Home size={16} /> 返回青年夜市大廳
+               </button>
+             </div>
+           </div>
+diff --git a/src/components/CharacterGalleryModal.tsx b/src/components/CharacterGalleryModal.tsx
+index 099776b..73db25b 100644
+--- a/src/components/CharacterGalleryModal.tsx
++++ b/src/components/CharacterGalleryModal.tsx
+@@ -23,7 +23,7 @@ export const CharacterGalleryModal: React.FC<CharacterGalleryModalProps> = ({
+             <span className="badge badge--gold">
+               <Sparkles size={14} /> OpenAI ImageGen × Blender 5.3 產製管線
+             </span>
+-            <h2>石門夜市美術圖鑑（角色三視圖與道具）</h2>
++            <h2>青年夜市美術圖鑑（角色三視圖與道具）</h2>
+           </div>
+           <button type="button" className="icon-btn" onClick={onClose} aria-label="關閉視窗">
+             <X size={20} />
+@@ -43,7 +43,7 @@ export const CharacterGalleryModal: React.FC<CharacterGalleryModalProps> = ({
+             className={`tab-btn ${tab === 'items' ? 'is-active' : ''}`}
+             onClick={() => setTab('items')}
+           >
+-            🎁 石門夜市道具與活魚圖鑑
++            🎁 青年夜市道具與活魚圖鑑
+           </button>
+         </div>
+ 
+@@ -89,7 +89,7 @@ export const CharacterGalleryModal: React.FC<CharacterGalleryModalProps> = ({
+             <div className="sheet-frame">
+               <img
+                 src="./assets/items_showcase.jpg"
+-                alt="石門夜市四大遊戲道具：石門黃金活魚、修補紙網、冰凍時鐘、狂熱連擊"
++                alt="青年夜市四大遊戲道具：石門黃金活魚、修補紙網、冰凍時鐘、狂熱連擊"
+                 className="sheet-img"
+               />
+               <div className="items-legend">
+diff --git a/src/components/DualBattleStage.tsx b/src/components/DualBattleStage.tsx
+index 6cf518b..8a918b6 100644
+--- a/src/components/DualBattleStage.tsx
++++ b/src/components/DualBattleStage.tsx
+@@ -209,6 +209,28 @@ export const DualBattleStage: React.FC<DualBattleStageProps> = ({
+           countdownText: null,
+           isFever: false,
+         });
++        return;
++      }
++
++      const p1TimedOut = e1.tickQuestionClock(dt);
++      const p2TimedOut = e2.tickQuestionClock(dt);
++      if (duelRule === 'race') {
++        if (p1TimedOut) {
++          const nextQuestion = generateMathQuestion(mathConfig);
++          e1.applyQuestionTimeout();
++          e2.applyQuestionTimeout();
++          e1.setQuestion(nextQuestion);
++          e2.setQuestion(nextQuestion);
++        }
++      } else {
++        if (p1TimedOut) {
++          e1.applyQuestionTimeout();
++          e1.setQuestion(generateMathQuestion(mathConfig));
++        }
++        if (p2TimedOut) {
++          e2.applyQuestionTimeout();
++          e2.setQuestion(generateMathQuestion(mathConfig));
++        }
+       }
+     }, 100);
+ 
+@@ -269,56 +291,58 @@ export const DualBattleStage: React.FC<DualBattleStageProps> = ({
+       }`}
+       style={{ '--p-color': charDef.themeColor } as React.CSSProperties}
+     >
+-      {/* Dedicated 3D WebGL Pond for this player */}
+-      <div ref={hostRef} className="dual-pond-host" />
+-
+-      {/* Dedicated Player Top HUD + Lantern Equation */}
+       {state && (
+-        <div className="dual-pane-overlay">
+-          <div className="dual-pane-header">
+-            <div className="dual-player-chip">
+-              <CharacterAvatar sheetImage={charDef.sheetImage} name={charDef.name} className="dual-avatar" />
+-              <div className="dual-player-meta">
+-                <div className="hud-name-row">
+-                  <span className={`hud-tag ${player === 2 ? 'hud-tag--p2' : ''}`}>P{player}</span>
+-                  <strong className="hud-char-name">{charDef.name}</strong>
+-                  {state.stats.combo >= 2 && (
+-                    <span className="combo-pill">
+-                      <Flame size={12} /> {state.stats.combo}x
+-                    </span>
++        <div className="dual-pane-header">
++          <div className="dual-player-chip">
++            <CharacterAvatar sheetImage={charDef.sheetImage} name={charDef.name} className="dual-avatar" />
++            <div className="dual-player-meta">
++              <div className="hud-name-row">
++                <span className={`hud-tag ${player === 2 ? 'hud-tag--p2' : ''}`}>P{player}</span>
++                <strong className="hud-char-name">{charDef.name}</strong>
++                {state.stats.combo >= 2 && (
++                  <span className="combo-pill">
++                    <Flame size={12} /> {state.stats.combo}x
++                  </span>
++                )}
++              </div>
++              <div className="hud-score-row">
++                <span className="hud-score">{state.stats.score}</span>
++                <div className="net-hp-bar">
++                  {state.cooldownSec > 0 ? (
++                    <span className="cooldown-text">換網 {state.cooldownSec.toFixed(1)}s</span>
++                  ) : (
++                    renderHearts(state.stats.netHp, state.stats.maxNetHp)
+                   )}
+                 </div>
+-                <div className="hud-score-row">
+-                  <span className="hud-score">{state.stats.score}</span>
+-                  <div className="net-hp-bar">
+-                    {state.cooldownSec > 0 ? (
+-                      <span className="cooldown-text">換網 {state.cooldownSec.toFixed(1)}s</span>
+-                    ) : (
+-                      renderHearts(state.stats.netHp, state.stats.maxNetHp)
+-                    )}
+-                  </div>
+-                </div>
+               </div>
+             </div>
++          </div>
+ 
+-            <div className={`dual-lantern ${timeLeftSec <= 10 ? 'is-urgent' : ''}`}>
+-              <div className="dual-lantern-meta">
+-                <span className="q-cat-pill">{CATEGORY_LABELS[state.question.category]}</span>
+-                {state.freezeRemainingSec > 0 && (
+-                  <span className="freeze-pill">
+-                    <Snowflake size={12} /> {state.freezeRemainingSec.toFixed(1)}s
+-                  </span>
+-                )}
+-                {state.waveRushRemainingSec > 0 && (
+-                  <span className="wave-pill">
+-                    <Waves size={12} /> 加速 {state.waveRushRemainingSec.toFixed(1)}s
+-                  </span>
+-                )}
+-              </div>
+-              <div className="dual-question-text">{state.question.prompt}</div>
++          <div className={`dual-lantern ${timeLeftSec <= 10 ? 'is-urgent' : ''}`}>
++            <div className="dual-lantern-meta">
++              <span className="q-cat-pill">{CATEGORY_LABELS[state.question.category]}</span>
++              <span className={`timer-pill ${state.questionTimeLeftSec <= 3 ? 'question-time-urgent' : ''}`}>
++                本題 {state.questionTimeLeftSec} 秒
++              </span>
++              {state.freezeRemainingSec > 0 && (
++                <span className="freeze-pill">
++                  <Snowflake size={12} /> {state.freezeRemainingSec.toFixed(1)}s
++                </span>
++              )}
++              {state.waveRushRemainingSec > 0 && (
++                <span className="wave-pill">
++                  <Waves size={12} /> 加速 {state.waveRushRemainingSec.toFixed(1)}s
++                </span>
++              )}
+             </div>
++            <div className="dual-question-text">{state.question.prompt}</div>
+           </div>
++        </div>
++      )}
+ 
++      <div className="dual-pond-area">
++        <div ref={hostRef} className="dual-pond-host" />
++        {state && (
+           <div className="dual-feedback-stack">
+             {state.feedbacks.map((fb) => (
+               <div
+@@ -330,14 +354,14 @@ export const DualBattleStage: React.FC<DualBattleStageProps> = ({
+               </div>
+             ))}
+           </div>
++        )}
++      </div>
+ 
+-          <div className="dual-pane-foot">
+-            <span>
+-              {player === 1 ? '👆 點魚撈取｜⌨️ WASD + 空白鍵' : '👆 點魚撈取｜⌨️ 方向鍵 + Enter'}
+-            </span>
+-          </div>
+-        </div>
+-      )}
++      <div className="dual-pane-foot">
++        <span>
++          {player === 1 ? '👆 點魚撈取｜⌨️ WASD + 空白鍵' : '👆 點魚撈取｜⌨️ 方向鍵 + Enter'}
++        </span>
++      </div>
+     </section>
+   );
+ 
+@@ -347,7 +371,7 @@ export const DualBattleStage: React.FC<DualBattleStageProps> = ({
+       <div className="dual-grid">
+         {renderPane(1, p1State, p1Char, p1HostRef, false)}
+ 
+-        {/* Shimen Night Market Center Divider + Shared Timer & Controls */}
++        {/* Qingnian Night Market Center Divider + Shared Timer & Controls */}
+         <div className="dual-divider">
+           <div className={`dual-center-timer ${timeLeftSec <= 10 ? 'is-urgent is-fever' : ''}`}>
+             <span className="dual-rule-tag">
+@@ -405,7 +429,7 @@ export const DualBattleStage: React.FC<DualBattleStageProps> = ({
+         <div className="modal-backdrop">
+           <div className="modal-card modal-card--compact">
+             <h2>⏸ 雙池對戰暫停中</h2>
+-            <p className="modal-sub">左右兩座石門魚池與倒數時間皆已 100% 凍結！</p>
++            <p className="modal-sub">左右兩座魚池與倒數時間皆已 100% 凍結！</p>
+             <div className="pause-actions">
+               <button type="button" className="cta-start-btn" onClick={togglePause}>
+                 <Play size={18} /> 繼續對戰
+@@ -414,7 +438,7 @@ export const DualBattleStage: React.FC<DualBattleStageProps> = ({
+                 <RotateCcw size={16} /> 重新開始這一局
+               </button>
+               <button type="button" className="ghost-btn ghost-btn--dark" onClick={onExitToLobby}>
+-                <Home size={16} /> 返回石門夜市大廳
++                <Home size={16} /> 返回青年夜市大廳
+               </button>
+             </div>
+           </div>
+diff --git a/src/components/ErrorBoundary.tsx b/src/components/ErrorBoundary.tsx
+index 1db4f07..8f90fc7 100644
+--- a/src/components/ErrorBoundary.tsx
++++ b/src/components/ErrorBoundary.tsx
+@@ -40,7 +40,7 @@ export class ErrorBoundary extends React.Component<
+           <div className="fallback-screen">
+             <div className="fallback-card">
+               <h2>🚀 正在同步最新版本...</h2>
+-              <p>偵測到石門夜市遊戲剛更新完成，自動為您重新載入中。</p>
++              <p>偵測到青年夜市遊戲剛更新完成，自動為您重新載入中。</p>
+             </div>
+           </div>
+         );
+diff --git a/src/components/HowToPlayModal.tsx b/src/components/HowToPlayModal.tsx
+index b1780fb..0c09ed6 100644
+--- a/src/components/HowToPlayModal.tsx
++++ b/src/components/HowToPlayModal.tsx
+@@ -41,13 +41,14 @@ export const HowToPlayModal: React.FC<HowToPlayModalProps> = ({ onClose }) => {
+             <ul>
+               <li><strong>單人挑戰 AI</strong>：滑鼠點魚、觸控點魚，或鍵盤 <code>WASD</code>／方向鍵＋空白鍵。AI 對手會在角落🤔心算，想好才出手。</li>
+               <li><strong>雙人雙池對戰</strong>：大觸屏自動分成<strong>左池 P1／右池 P2 兩座獨立魚池</strong>，支援多點觸控同時點魚零撞手（鍵盤：P1 <code>WASD+空白鍵</code>、P2 <code>方向鍵+Enter</code>）。每達 4 連擊還會送對手 4 秒「🌊 夜市浪花加速」！</li>
++              <li>雙人模式每題限時 12 秒，六條答案魚中只有一條正確。撈錯或超時會傷網，魚網破了要等 2.5 秒換網。</li>
+               <li><strong>平板平放面對面</strong>：直拿平板／手機自動變上下雙池，點中央「🔄 面對面」即可翻轉上方 P2 畫面 180°。</li>
+             </ul>
+           </div>
+           <div className="howto-item">
+             <h3>👩‍🏫 4. 給老師的課堂應用小撇步</h3>
+             <p>
+-              可在大廳針對單元進度勾選「7、8 的乘法表」或「方框 □／代數 x 簡易方程」。
++              在大廳選擇「七上數學」或「七下數學」，再選課堂正在學的單元。
+               對戰結束後的「學習診斷卡」會指出學生最容易錯的題型，點一下就能針對弱點再戰一局！
+             </p>
+           </div>
+diff --git a/src/components/LeaderboardModal.tsx b/src/components/LeaderboardModal.tsx
+index 555bf31..61c37cb 100644
+--- a/src/components/LeaderboardModal.tsx
++++ b/src/components/LeaderboardModal.tsx
+@@ -36,12 +36,12 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ onClose }) =
+   const filtered = entries.filter((e) => (filter === 'all' ? true : e.mode === filter));
+ 
+   return (
+-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="石門夜市英雄榜">
++    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="青年夜市英雄榜">
+       <div className="modal-card modal-card--wide">
+         <div className="modal-header">
+           <div>
+             <span className="badge badge--gold">
+-              <Trophy size={14} /> 石門夜市撈魚數學英雄榜
++              <Trophy size={14} /> 青年夜市撈魚數學英雄榜
+             </span>
+             <h2>即時排行榜</h2>
+           </div>
+@@ -87,9 +87,9 @@ export const LeaderboardModal: React.FC<LeaderboardModalProps> = ({ onClose }) =
+         </div>
+ 
+         {loading ? (
+-          <div className="lb-empty">正在撈取石門夜市英雄榜資料...</div>
++          <div className="lb-empty">正在撈取青年夜市英雄榜資料...</div>
+         ) : filtered.length === 0 ? (
+-          <div className="lb-empty">目前還沒有上榜紀錄，快成為第一位石門夜市撈魚神算手吧！</div>
++          <div className="lb-empty">目前還沒有上榜紀錄，快成為第一位青年夜市撈魚神算手吧！</div>
+         ) : (
+           <div className="lb-table-wrap">
+             <table className="lb-table">
+diff --git a/src/components/Lobby.tsx b/src/components/Lobby.tsx
+index 3896700..4ec3f9b 100644
+--- a/src/components/Lobby.tsx
++++ b/src/components/Lobby.tsx
+@@ -14,12 +14,8 @@ import {
+   X,
+ } from 'lucide-react';
+ import { CHARACTERS, getCharacterById, type CharacterId } from '../data/characters';
+-import {
+-  DEFAULT_PRESETS,
+-  type GradePreset,
+-  type MathConfig,
+-  type MathOperationsConfig,
+-} from '../engine/mathGenerator';
++import { COURSE_UNITS, COURSE_UNIT_IDS, type CourseUnitId } from '../engine/courseBank';
++import type { MathConfig } from '../engine/mathGenerator';
+ import type { AiDifficulty, GameMode } from '../game/FishPondEngine';
+ import type { DuelQuestionRule } from '../engine/dualRules';
+ import type { CharacterPreview3D } from '../game/CharacterPreview3D';
+@@ -48,18 +44,7 @@ interface LobbyProps {
+   onDismissAssignment: () => void;
+ }
+ 
+-const OP_ITEMS: Array<{ key: keyof MathOperationsConfig; label: string; symbol: string }> = [
+-  { key: 'add', label: '加法', symbol: '＋' },
+-  { key: 'sub', label: '減法', symbol: '−' },
+-  { key: 'mul', label: '乘法', symbol: '×' },
+-  { key: 'div', label: '除法', symbol: '÷' },
+-  { key: 'timesTable', label: '乘法表', symbol: '9×9' },
+-  { key: 'equation', label: '簡易方程', symbol: 'x=?' },
+-];
+-
+-const MAX_NUMBERS = [10, 20, 50, 100, 500, 1000];
+ const DURATION_OPTIONS = [60, 90, 120];
+-const TABLES = [2, 3, 4, 5, 6, 7, 8, 9];
+ 
+ export const Lobby: React.FC<LobbyProps> = ({
+   mode,
+@@ -110,29 +95,10 @@ export const Lobby: React.FC<LobbyProps> = ({
+     previewEngineRef.current?.loadCharacter(p1Char.glbPath);
+   }, [p1Char.glbPath]);
+ 
+-  const applyPreset = (preset: Exclude<GradePreset, 'custom'>) => {
+-    soundEngine.playClick();
+-    onMathConfigChange({
+-      ...DEFAULT_PRESETS[preset],
+-      durationSec: mathConfig.durationSec,
+-    });
+-  };
+-
+-  const toggleOp = (key: keyof MathOperationsConfig) => {
+-    const nextOps = { ...mathConfig.operations, [key]: !mathConfig.operations[key] };
+-    // Ensure at least one operation remains checked
+-    if (!Object.values(nextOps).some(Boolean)) return;
++  const course = mathConfig.courseUnit ? COURSE_UNITS[mathConfig.courseUnit] : undefined;
++  const selectUnit = (courseUnit: CourseUnitId) => {
+     soundEngine.playClick();
+-    onMathConfigChange({ ...mathConfig, gradePreset: 'custom', operations: nextOps });
+-  };
+-
+-  const toggleTable = (n: number) => {
+-    const exists = mathConfig.timesTables.includes(n);
+-    const next = exists
+-      ? mathConfig.timesTables.filter((t) => t !== n)
+-      : [...mathConfig.timesTables, n].sort((a, b) => a - b);
+-    if (next.length === 0) return;
+-    onMathConfigChange({ ...mathConfig, gradePreset: 'custom', timesTables: next });
++    onMathConfigChange({ ...mathConfig, gradePreset: 'custom', courseUnit });
+   };
+ 
+   return (
+@@ -144,10 +110,6 @@ export const Lobby: React.FC<LobbyProps> = ({
+         {/* Hero Header */}
+         <header className="hero-banner">
+           <div className="hero-top-row">
+-            <div className="school-pill">
+-              <img src="./assets/smes-logo.png" alt="石門國小小徽章" width={26} height={26} />
+-              <span>桃園市龍潭區石門國民小學・鱻魚特色學園</span>
+-            </div>
+             <div className="hero-quick-actions">
+               <button type="button" className="ghost-btn" onClick={onOpenHowTo}>
+                 <BookOpen size={16} /> 玩法說明
+@@ -182,12 +144,12 @@ export const Lobby: React.FC<LobbyProps> = ({
+           )}
+ 
+           <h1 className="hero-title">
+-            <span className="hero-title__sub">🏮 石門夜市撈金魚 3D 數學競技場</span>
++            <span className="hero-title__sub">🏮 青年夜市撈金魚 3D 數學競技場</span>
+             數學 × 活魚大作戰
+           </h1>
+           <p className="hero-lead">
+             操控 3D 紙網搶撈正確答案活魚！支援單人挑戰 AI 與同機雙人即時 PK，
+-            一邊逛石門夜市、一邊練就閃電心算力。
++            一邊逛青年夜市、一邊練就閃電心算力。
+           </p>
+         </header>
+ 
+@@ -361,118 +323,55 @@ export const Lobby: React.FC<LobbyProps> = ({
+           <section className="glass-card">
+             <div className="section-head">
+               <h2>
+-                <Sliders size={20} /> 2. 自訂數學題庫與時間
++                <Sliders size={20} /> 2. 七年級數學題庫與時間
+               </h2>
+-              <span className="tech-tag">國小全齡彈性出題</span>
++              <span className="tech-tag">依單元練習</span>
+             </div>
+ 
+-            {/* One-click Grade Presets */}
+             <div className="preset-row">
+-              {(
+-                [
+-                  ['low', '🌱 低年級', '20內加減・2/5/10乘法'],
+-                  ['mid', '🌿 中年級', '100內加減乘除・9×9乘法表'],
+-                  ['high', '🌳 高年級', '200內進階・代數 x 方程'],
+-                ] as const
+-              ).map(([key, title, desc]) => (
++              {(['七上', '七下'] as const).map(semester => (
+                 <button
+-                  key={key}
++                  key={semester}
+                   type="button"
+-                  className={`preset-btn ${mathConfig.gradePreset === key ? 'is-active' : ''}`}
+-                  onClick={() => applyPreset(key)}
++                  className={`preset-btn ${course?.semester === semester ? 'is-active' : ''}`}
++                  aria-pressed={course?.semester === semester}
++                  onClick={() => {
++                    if (course?.semester !== semester) {
++                      const firstUnit = COURSE_UNIT_IDS.find(id => COURSE_UNITS[id].semester === semester);
++                      if (firstUnit) selectUnit(firstUnit);
++                    }
++                  }}
+                 >
+-                  <strong>{title}</strong>
+-                  <small>{desc}</small>
++                  <strong>{semester}數學</strong>
++                  <small>{semester === '七上' ? '整數・分數・一元一次式與方程式' : '聯立方程・坐標・比例・統計與幾何'}</small>
+                 </button>
+               ))}
+             </div>
+ 
+-            {/* Operation Toggles */}
+-            <div className="config-block">
+-              <label className="config-title">運算題型（可複選）</label>
+-              <div className="op-grid">
+-                {OP_ITEMS.map((item) => {
+-                  const active = mathConfig.operations[item.key];
+-                  return (
+-                    <button
+-                      key={item.key}
+-                      type="button"
+-                      className={`op-chip ${active ? 'is-active' : ''}`}
+-                      onClick={() => toggleOp(item.key)}
+-                    >
+-                      <span className="op-sym">{item.symbol}</span>
+-                      <span>{item.label}</span>
+-                    </button>
+-                  );
+-                })}
+-              </div>
+-            </div>
+-
+-            {/* Times Table Specific Selector */}
+-            {mathConfig.operations.timesTable && (
++            {course ? (
+               <div className="config-block">
+-                <label className="config-title">乘法表專練段數（可指定弱點段數）</label>
+-                <div className="table-nums">
+-                  {TABLES.map((n) => (
++                <div className="config-title" id="course-unit-label">{course.semester}課程單元</div>
++                <div className="course-unit-list" role="group" aria-labelledby="course-unit-label">
++                  {COURSE_UNIT_IDS.filter(id => COURSE_UNITS[id].semester === course.semester).map(id => (
+                     <button
+-                      key={n}
++                      key={id}
+                       type="button"
+-                      className={`num-pill ${mathConfig.timesTables.includes(n) ? 'is-active' : ''}`}
+-                      onClick={() => toggleTable(n)}
++                      className={`seg-btn ${mathConfig.courseUnit === id ? 'is-active' : ''}`}
++                      aria-pressed={mathConfig.courseUnit === id}
++                      onClick={() => selectUnit(id)}
+                     >
+-                      {n} 的乘法
++                      {COURSE_UNITS[id].label}
+                     </button>
+                   ))}
+                 </div>
++                <a className="course-source" href={course.source} target="_blank" rel="noreferrer">
++                  {mathConfig.courseUnit === 'geometry' ? '均一教育平台' : 'OpenStax'} 題型參考
++                </a>
+               </div>
++            ) : (
++              <p className="config-title">目前使用舊版作業題庫。選擇學期即可切換到七年級課程。</p>
+             )}
+ 
+-            {/* Equation Style */}
+-            {mathConfig.operations.equation && (
+-              <div className="config-block config-inline">
+-                <label className="config-title">簡易方程未知數樣式</label>
+-                <div className="seg-group">
+-                  <button
+-                    type="button"
+-                    className={`seg-btn ${mathConfig.equationStyle === 'box' ? 'is-active' : ''}`}
+-                    onClick={() =>
+-                      onMathConfigChange({ ...mathConfig, gradePreset: 'custom', equationStyle: 'box' })
+-                    }
+-                  >
+-                    中低年級：□ + 7 = 15
+-                  </button>
+-                  <button
+-                    type="button"
+-                    className={`seg-btn ${mathConfig.equationStyle === 'x' ? 'is-active' : ''}`}
+-                    onClick={() =>
+-                      onMathConfigChange({ ...mathConfig, gradePreset: 'custom', equationStyle: 'x' })
+-                    }
+-                  >
+-                    高年級：3x + 5 = 20
+-                  </button>
+-                </div>
+-              </div>
+-            )}
+-
+-            {/* Max Number */}
+-            <div className="config-block">
+-              <label className="config-title">算式數字上限：{mathConfig.maxNumber} 以內</label>
+-              <div className="seg-group">
+-                {MAX_NUMBERS.map((n) => (
+-                  <button
+-                    key={n}
+-                    type="button"
+-                    className={`seg-btn ${mathConfig.maxNumber === n ? 'is-active' : ''}`}
+-                    onClick={() =>
+-                      onMathConfigChange({ ...mathConfig, gradePreset: 'custom', maxNumber: n })
+-                    }
+-                  >
+-                    {n}
+-                  </button>
+-                ))}
+-              </div>
+-            </div>
+-
+             {/* Battle Duration */}
+             <div className="config-block">
+               <label className="config-title">
+@@ -509,7 +408,7 @@ export const Lobby: React.FC<LobbyProps> = ({
+             {/* Start CTA */}
+             <button type="button" className="cta-start-btn" onClick={onStartGame}>
+               <Play size={22} fill="currentColor" />
+-              <span>開始石門夜市撈魚大作戰！</span>
++              <span>開始青年夜市撈魚大作戰！</span>
+             </button>
+           </section>
+         </main>
+diff --git a/src/components/ResultModal.tsx b/src/components/ResultModal.tsx
+index e5c36b4..dae9a5c 100644
+--- a/src/components/ResultModal.tsx
++++ b/src/components/ResultModal.tsx
+@@ -65,12 +65,14 @@ export const ResultModal: React.FC<ResultModalProps> = ({
+     snapshot.p1.score > snapshot.p2.score
+       ? mode === 'ai'
+         ? '🏆 恭喜勝利！你打敗了 AI 對手！'
+-        : `🏆 P1 ${p1Char.name} 奪下石門撈魚王！`
++        : `💰 本局大富翁是 P1・${p1Char.name}！`
+       : snapshot.p1.score < snapshot.p2.score
+         ? mode === 'ai'
+           ? '🔥 差一點點！AI 險勝，再戰一場扳回一城！'
+-          : `🏆 P2 ${p2Char.name} 奪下石門撈魚王！`
+-        : '🤝 勢均力敵！石門夜市平手收場！';
++          : `💰 本局大富翁是 P2・${p2Char.name}！`
++        : mode === 'duel'
++          ? '🤝 平手！P1 和 P2 並列大富翁！'
++          : '🤝 勢均力敵！青年夜市平手收場！';
+ 
+   const bestScore = Math.max(snapshot.p1.score, mode === 'duel' ? snapshot.p2.score : snapshot.p1.score);
+   const bestIsP2 = mode === 'duel' && snapshot.p2.score > snapshot.p1.score;
+@@ -111,7 +113,7 @@ export const ResultModal: React.FC<ResultModalProps> = ({
+     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="對戰結算與學習診斷">
+       <div className="modal-card modal-card--wide">
+         <div className="result-hero">
+-          <span className="badge badge--gold">🏮 石門夜市撈魚對戰結算</span>
++          <span className="badge badge--gold">🏮 青年夜市撈魚對戰結算</span>
+           <h2>{winnerBanner}</h2>
+           {pbInfo && bestScore > 0 && (
+             <div className={`pb-badge ${pbInfo.isNewRecord ? 'is-new' : ''}`}>
+@@ -135,7 +137,7 @@ export const ResultModal: React.FC<ResultModalProps> = ({
+ 
+         {/* Scoreboard Comparison */}
+         <div className="versus-row">
+-          <div className={`versus-card ${snapshot.p1.score >= snapshot.p2.score ? 'is-winner' : ''}`}>
++          <div className={`versus-card ${snapshot.p1.score > snapshot.p2.score ? 'is-winner' : ''}`}>
+             <CharacterAvatar sheetImage={p1Char.sheetImage} name={p1Char.name} className="versus-avatar" />
+             <div>
+               <span className="player-tag player-tag--p1">P1・{p1Char.name}</span>
+@@ -272,7 +274,7 @@ export const ResultModal: React.FC<ResultModalProps> = ({
+             </div>
+           ) : (
+             <div className="weakness-callout weakness-callout--great">
+-              <strong>🌟 太強了！</strong> 本局表現非常穩健，沒有明顯弱點題型，試著調高數字上限挑戰看看！
++              <strong>🌟 太強了！</strong> 本局表現非常穩健，沒有明顯弱點題型，可以回大廳選另一個單元繼續挑戰！
+             </div>
+           )}
+         </div>
+@@ -281,7 +283,7 @@ export const ResultModal: React.FC<ResultModalProps> = ({
+         <form className="submit-score-box" onSubmit={handleSubmitScore}>
+           <div className="submit-head">
+             <strong>
+-              <Trophy size={16} /> 登記石門夜市英雄榜（{bestScore} 分）
++              <Trophy size={16} /> 登記青年夜市英雄榜（{bestScore} 分）
+             </strong>
+             <span className="privacy-pill">
+               <ShieldCheck size={14} /> 自動去識別化保護
+diff --git a/src/components/SiteFooter.tsx b/src/components/SiteFooter.tsx
+index 7ef1a0e..e68fb9d 100644
+--- a/src/components/SiteFooter.tsx
++++ b/src/components/SiteFooter.tsx
+@@ -47,8 +47,8 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
+               <BookOpen size={18} />
+             </span>
+             <div>
+-              <strong>國小全齡彈性題庫</strong>
+-              <small>支援加減乘除、指定乘法表與簡易方程，賽後即時學習診斷</small>
++              <strong>國中七上與七下單元題庫</strong>
++              <small>選擇學期與課程單元，完成對戰後查看學習診斷</small>
+             </div>
+           </li>
+           <li>
+@@ -73,7 +73,7 @@ export const SiteFooter: React.FC<SiteFooterProps> = ({
+           </button>
+           <button type="button" className="footer-pill" onClick={onOpenLeaderboard}>
+             <Trophy size={15} />
+-            石門夜市英雄榜
++            青年夜市英雄榜
+           </button>
+         </nav>
+       </div>
+diff --git a/src/data/characters.ts b/src/data/characters.ts
+index 0d4f38a..8adeba6 100644
+--- a/src/data/characters.ts
++++ b/src/data/characters.ts
+@@ -32,7 +32,7 @@ export const CHARACTERS: CharacterDef[] = [
+     scoopRadiusMultiplier: 1.0,
+     passiveTitle: '黃金活魚加倍術',
+     passiveDesc: '撈到「石門黃金活魚」額外 +20% 分數！',
+-    introQuote: '石門夜市最強活魚隊出發，一起用數學大豐收！',
++    introQuote: '青年夜市最強活魚隊出發，一起用數學大豐收！',
+   },
+   {
+     id: 'night-grandpa',
+diff --git a/src/engine/courseBank.test.ts b/src/engine/courseBank.test.ts
+new file mode 100644
+index 0000000..d523a4e
+--- /dev/null
++++ b/src/engine/courseBank.test.ts
+@@ -0,0 +1,43 @@
++import { afterEach, describe, expect, it, vi } from 'vitest';
++import { COURSE_UNIT_IDS, COURSE_UNITS } from './courseBank';
++import { DEFAULT_PRESETS, generateMathQuestion } from './mathGenerator';
++import { buildFishWave } from './fishWave';
++import { buildAssignmentShareUrl, parseAssignmentFromSearch } from '../utils/sharePreset';
++
++afterEach(() => vi.restoreAllMocks());
++
++describe('七年級題庫', () => {
++  it.each(COURSE_UNIT_IDS)('單元 %s 的題目能產生單人與雙人答案魚', courseUnit => {
++    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5);
++    const unit = COURSE_UNITS[courseUnit];
++    unit.exercises.forEach((_, index) => {
++      for (let n = 0; n < 9; n++) {
++        random.mockReturnValueOnce((index + 0.5) / unit.exercises.length);
++        random.mockReturnValueOnce((n + 0.5) / 9);
++        const question = generateMathQuestion({ ...DEFAULT_PRESETS.mid, courseUnit });
++        expect(question.category).toBe(courseUnit);
++        expect(question.prompt).toBeTruthy();
++        expect(question.hint).toBeTruthy();
++        expect(Number.isInteger(question.answer)).toBe(true);
++        expect(new Set(question.distractors).size).toBe(6);
++        expect(question.distractors).not.toContain(question.answer);
++        for (const count of [6, 7]) {
++          const wave = buildFishWave(question.answer, question.distractors, count);
++          expect(wave).toHaveLength(count);
++          expect(wave.some(fish => fish.isCorrect)).toBe(true);
++        }
++      }
++    });
++  });
++
++  it('老師分享的連結會保留指定單元', () => {
++    const url = new URL(buildAssignmentShareUrl('https://example.com/math-fish/', {
++      mode: 'duel',
++      duelRule: 'race',
++      mathConfig: { ...DEFAULT_PRESETS.mid, gradePreset: 'custom', courseUnit: 'systems' },
++    }));
++    expect(parseAssignmentFromSearch(url.search)?.mathConfig.courseUnit).toBe('systems');
++    url.searchParams.set('unit', 'unknown');
++    expect(parseAssignmentFromSearch(url.search)?.mathConfig.courseUnit).toBeUndefined();
++  });
++});
+diff --git a/src/engine/courseBank.ts b/src/engine/courseBank.ts
+new file mode 100644
+index 0000000..6f192c4
+--- /dev/null
++++ b/src/engine/courseBank.ts
+@@ -0,0 +1,117 @@
++type Exercise = (n: number) => [prompt: string, answer: number, hint: string];
++
++interface CourseUnit {
++  semester: '七上' | '七下';
++  label: string;
++  source: string;
++  exercises: Exercise[];
++}
++
++const prealgebra = 'https://openstax.org/books/prealgebra-2e/pages/';
++const algebra = 'https://openstax.org/books/elementary-algebra-2e/pages/';
++
++export const COURSE_UNITS = {
++  integers: {
++    semester: '七上', label: '整數的運算', source: prealgebra + '3-review-exercises',
++    exercises: [
++      n => [`−${n} − (${n + 3}) = ?`, -2 * n - 3, '減去正數，就是在數線上向左移。'],
++      n => [`數線上 −${n} 到 ${n + 2} 的距離是多少？`, 2 * n + 2, '兩點距離等於坐標差的絕對值。'],
++      n => [`(−${n}) × (−3) − 5 = ?`, 3 * n - 5, '先乘後減，負數乘負數得正數。'],
++      n => [`${n * 10000} 用科學記號表示為 a × 10 的 k 次方，k = ?`, n < 10 ? 4 : 5, '係數 a 必須大於或等於 1，且小於 10。'],
++      n => [`2 的 ${n} 次方 ÷ 2 的 ${n - 2} 次方 = ?`, 4, '相同底數相除，指數相減。'],
++    ],
++  },
++  fractions: {
++    semester: '七上', label: '分數的運算', source: prealgebra + '4-review-exercises',
++    exercises: [
++      n => [`−1/${n} + 1/${2 * n} = −1/b，b = ?`, 2 * n, '先通分成相同分母，再加分子。'],
++      n => [`(−1/${n}) ÷ (1/${2 * n}) = ?`, -2, '除以分數等於乘以它的倒數。'],
++      n => [`${4 * n} 和 ${6 * n} 的最大公因數是多少？`, 2 * n, '共同質因數取較小的次方，再相乘。'],
++      n => [`${3 * n} 和 ${4 * n} 的最小公倍數是多少？`, 12 * n, '各質因數取較大的次方，再相乘。'],
++      n => [`${n * n} 的最小質因數是多少？`, [2, 3, 5, 7, 11].find(p => n % p === 0)!, '由最小的質數開始試除。'],
++    ],
++  },
++  linearExpression: {
++    semester: '七上', label: '一元一次式', source: prealgebra + '2-review-exercises',
++    exercises: [
++      n => [`當 x = −${n} 時，3x + 2 的值是多少？`, 2 - 3 * n, '把 x 換成已知的數，先乘再加。'],
++      n => [`化簡 ${n}(2x + 1) − 3x，x 的係數是多少？`, 2 * n - 3, '先用分配律展開，再合併同類項。'],
++      n => [`化簡 ${n}x − (2x + ${n + 1})，常數項是多少？`, -n - 1, '括號前是減號，去括號時每一項都要變號。'],
++      n => [`把 ${n}x + 4x − 7 化簡成 ax − 7，a = ?`, n + 4, '合併同類項時，把 x 的係數相加。'],
++    ],
++  },
++  linearEquation: {
++    semester: '七上', label: '一元一次方程式', source: prealgebra + '8-review-exercises',
++    exercises: [
++      // OpenStax Prealgebra 2e, chapter 8 review exercise 307.
++      () => ['6(x + 6) = 24，x = ?', -2, '先將等號兩邊都除以 6。'],
++      n => [`3(x + ${n}) = ${6 * n + 3}，x = ?`, n + 1, '等式兩邊先同除以 3，再減去括號內的常數。'],
++      n => [`買 3 枝同價鉛筆和 1 個 10 元的橡皮擦，共付 ${3 * n + 10} 元。每枝鉛筆幾元？`, n, '設一枝鉛筆為 x 元，列式 3x + 10 = 總價。'],
++    ],
++  },
++  systems: {
++    semester: '七下', label: '二元一次聯立方程式', source: algebra + '5-review-exercises',
++    exercises: [
++      n => [`x + y = ${2 * n + 3}，x − y = 3，x = ?`, n + 3, '兩式相加，可消去 y。'],
++      n => [`y = 2x + 1，x + y = ${3 * n + 1}，y = ?`, 2 * n + 1, '把 2x + 1 代入另一式，求出 x 後再求 y。'],
++      n => [`雞和兔共有 ${n + 4} 隻、${2 * n + 16} 隻腳。雞有幾隻？`, n, '雞有 2 隻腳，兔有 4 隻腳。'],
++    ],
++  },
++  coordinates: {
++    semester: '七下', label: '直角坐標與二元一次方程式的圖形', source: prealgebra + '11-review-exercises',
++    exercises: [
++      n => [`點 (−${n}, ${n + 1}) 到 y 軸的距離是多少？`, n, '點到 y 軸的距離是橫坐標的絕對值。'],
++      n => [`直線 2x + y = ${2 * n + 3} 通過點 (${n}, y)，y = ?`, 3, '把已知的 x 坐標代入方程式。'],
++      n => [`直線 x + y = ${n + 3} 與 x 軸交於 (a, 0)，a = ?`, n + 3, 'x 軸上的點，縱坐標都是 0。'],
++    ],
++  },
++  proportions: {
++    semester: '七下', label: '比與比例式', source: prealgebra + '6-review-exercises',
++    exercises: [
++      n => [`3 : ${n} = 12 : x，x = ?`, 4 * n, '前項變成 4 倍，後項也要乘以 4。'],
++      n => [`同價筆記本 3 本共 ${3 * n} 元，買 5 本要幾元？`, 5 * n, '先求單價；總價與本數成正比。'],
++      n => [`同一段路，以每小時 4 公里走要 ${n} 小時。若速度加倍，改用分鐘表示，要走多久？`, 30 * n, '路程固定時，速度加倍，時間減半。再換成分鐘。'],
++    ],
++  },
++  inequalities: {
++    semester: '七下', label: '一元一次不等式', source: algebra + '2-review-exercises',
++    exercises: [
++      // OpenStax Elementary Algebra 2e, chapter 2 review exercise 619.
++      () => ['−12d ≤ 108，最小的整數解是多少？', -9, '同除以 −12 時，不等號反向。'],
++      n => [`2x + 3 ≤ ${2 * n + 3}，最大的整數解是多少？`, n, '兩邊先減 3，再同除以 2。'],
++      n => [`−3x < −${3 * n}，最小的整數解是多少？`, n + 1, '兩邊同除以負數，不等號要反向。'],
++      n => [`有 ${10 * n + 5} 元，每份餐點 10 元，最多能買幾份？`, n, '列出 10x ≤ 預算，再找最大的整數解。'],
++    ],
++  },
++  statistics: {
++    semester: '七下', label: '統計', source: prealgebra + '5-review-exercises',
++    exercises: [
++      n => [`${n}、${n + 3}、${n + 6} 的平均數是多少？`, n + 3, '資料總和除以筆數。'],
++      n => [`${n + 6}、${n + 1}、${n + 2}、${n + 4} 的中位數是多少？`, n + 3, '排序後取中間兩筆的平均。'],
++      n => [`${n}、${n + 1}、${n}、${n + 2}、${n} 的眾數是多少？`, n, '找出現次數最多的值。'],
++      n => [`0～9 分有 ${n} 人，10～19 分有 ${n + 3} 人，20～29 分有 4 人。共幾人？`, 2 * n + 7, '將次數分配表各組的次數相加。'],
++    ],
++  },
++  geometry: {
++    semester: '七下', label: '線對稱與三視圖', source: 'https://www.junyiacademy.org/topics/k-m7b-diff-tb-ch6',
++    exercises: [
++      n => [`沿一直線排成一列的 ${n} 個單層方塊，從正上方可看見幾個單位正方形？`, n, '俯視圖只記錄每個位置的占地。'],
++      n => [`${n} 個單位方塊疊成一柱，從正前方可看見幾個單位正方形？`, n, '前視圖會保留柱子的高度。'],
++      () => ['長與寬不同的長方形有幾條對稱軸？', 2, '對摺後能完全重合的摺線才是對稱軸。'],
++      () => ['兩條直線互相垂直，夾角是幾度？', 90, '垂直的兩條直線夾成直角。'],
++    ],
++  },
++} satisfies Record<string, CourseUnit>;
++
++export type CourseUnitId = keyof typeof COURSE_UNITS;
++export const COURSE_UNIT_IDS = Object.keys(COURSE_UNITS) as CourseUnitId[];
++
++export function isCourseUnit(value: unknown): value is CourseUnitId {
++  return typeof value === 'string' && Object.hasOwn(COURSE_UNITS, value);
++}
++
++export function makeCourseExercise(unit: CourseUnitId) {
++  const exercises = COURSE_UNITS[unit].exercises;
++  const exercise = exercises[Math.floor(Math.random() * exercises.length)];
++  return exercise(3 + Math.floor(Math.random() * 9));
++}
+diff --git a/src/engine/dualRules.ts b/src/engine/dualRules.ts
+index 4b90ccd..5063f70 100644
+--- a/src/engine/dualRules.ts
++++ b/src/engine/dualRules.ts
+@@ -1,5 +1,8 @@
+ export type DuelQuestionRule = 'independent' | 'race';
+ 
++export const DUEL_QUESTION_TIME_SEC = 12;
++export const DUEL_NET_REPAIR_SEC = 2.5;
++
+ export const WAVE_RUSH_COMBO_STEP = 4;
+ export const WAVE_RUSH_DURATION_SEC = 4.0;
+ 
+diff --git a/src/engine/fishWave.test.ts b/src/engine/fishWave.test.ts
+index 7b005d8..d9f95f7 100644
+--- a/src/engine/fishWave.test.ts
++++ b/src/engine/fishWave.test.ts
+@@ -63,3 +63,10 @@ describe('buildFishWave 不洩漏答案', () => {
+     });
+   }
+ });
++
++it('雙人挑戰的六條答案魚各有不同數字，只有一條正確', () => {
++  const wave = buildFishWave(ANSWER, DISTRACTORS, 6, seeded(42), true);
++  expect(wave).toHaveLength(6);
++  expect(new Set(wave.map(fish => fish.value)).size).toBe(6);
++  expect(wave.filter(fish => fish.isCorrect)).toHaveLength(1);
++});
+diff --git a/src/engine/fishWave.ts b/src/engine/fishWave.ts
+index 0bfef23..835b0de 100644
+--- a/src/engine/fishWave.ts
++++ b/src/engine/fishWave.ts
+@@ -26,8 +26,10 @@ export function buildFishWave(
+   distractors: number[],
+   fishCount: number,
+   rng: () => number = Math.random,
++  distinctValues = false,
+ ): FishWaveSlot[] {
+-  const groupCount = Math.ceil(fishCount / 2);
++  const copiesPerValue = distinctValues ? 1 : 2;
++  const groupCount = Math.ceil(fishCount / copiesPerValue);
+   const wrong = shuffle(
+     distractors.filter((d) => d !== answer),
+     rng,
+@@ -38,7 +40,7 @@ export function buildFishWave(
+   values.splice(Math.floor(rng() * groupCount), 0, answer);
+ 
+   const slots: FishWaveSlot[] = Array.from({ length: fishCount }, (_, i) => {
+-    const value = values[Math.floor(i / 2) % values.length];
++    const value = values[Math.floor(i / copiesPerValue) % values.length];
+     const kind = rng() < GOLDEN_CHANCE ? 'golden' : rng() < 0.5 ? 'ryukin' : 'ranchu';
+     return { value, isCorrect: value === answer, kind };
+   });
+diff --git a/src/engine/mathGenerator.ts b/src/engine/mathGenerator.ts
+index a4a4e6b..3bfb378 100644
+--- a/src/engine/mathGenerator.ts
++++ b/src/engine/mathGenerator.ts
+@@ -1,4 +1,6 @@
+-export type MathCategory = 'add' | 'sub' | 'mul' | 'div' | 'timesTable' | 'equation';
++import { COURSE_UNITS, makeCourseExercise, type CourseUnitId } from './courseBank';
++
++export type MathCategory = keyof MathOperationsConfig | CourseUnitId;
+ export type GradePreset = 'low' | 'mid' | 'high' | 'custom';
+ export type EquationStyle = 'box' | 'x';
+ 
+@@ -13,6 +15,7 @@ export interface MathOperationsConfig {
+ 
+ export interface MathConfig {
+   gradePreset: GradePreset;
++  courseUnit?: CourseUnitId;
+   operations: MathOperationsConfig;
+   maxNumber: number;
+   timesTables: number[];
+@@ -36,6 +39,16 @@ export const CATEGORY_LABELS: Record<MathCategory, string> = {
+   div: '除法運算',
+   timesTable: '九九乘法表',
+   equation: '簡易方程',
++  integers: COURSE_UNITS.integers.label,
++  fractions: COURSE_UNITS.fractions.label,
++  linearExpression: COURSE_UNITS.linearExpression.label,
++  linearEquation: COURSE_UNITS.linearEquation.label,
++  systems: COURSE_UNITS.systems.label,
++  coordinates: COURSE_UNITS.coordinates.label,
++  proportions: COURSE_UNITS.proportions.label,
++  inequalities: COURSE_UNITS.inequalities.label,
++  statistics: COURSE_UNITS.statistics.label,
++  geometry: COURSE_UNITS.geometry.label,
+ };
+ 
+ export const DEFAULT_PRESETS: Record<Exclude<GradePreset, 'custom'>, MathConfig> = {
+@@ -105,6 +118,16 @@ function buildDistractors(answer: number, count = 6, stepHint?: number): number[
+ let questionSeq = 0;
+ 
+ export function generateMathQuestion(config: MathConfig): MathQuestion {
++  questionSeq += 1;
++  const id = `q_${Date.now()}_${questionSeq}`;
++  if (config.courseUnit) {
++    const [prompt, answer, hint] = makeCourseExercise(config.courseUnit);
++    const distractors = answer < 0
++      ? [-3, -2, -1, 1, 2, 3].map(offset => answer + offset)
++      : buildDistractors(answer);
++    return { id, category: config.courseUnit, prompt, answer, distractors, hint };
++  }
++
+   const enabled: MathCategory[] = [];
+   if (config.operations.add) enabled.push('add');
+   if (config.operations.sub) enabled.push('sub');
+@@ -115,8 +138,6 @@ export function generateMathQuestion(config: MathConfig): MathQuestion {
+ 
+   const category: MathCategory = enabled.length > 0 ? pick(enabled) : 'add';
+   const maxN = Math.max(10, Math.min(1000, config.maxNumber || 20));
+-  questionSeq += 1;
+-  const id = `q_${Date.now()}_${questionSeq}`;
+ 
+   if (category === 'add') {
+     const a = randInt(1, Math.max(5, Math.floor(maxN * 0.7)));
+diff --git a/src/game/DualSinglePondEngine.ts b/src/game/DualSinglePondEngine.ts
+index 5f439e9..6d559c0 100644
+--- a/src/game/DualSinglePondEngine.ts
++++ b/src/game/DualSinglePondEngine.ts
+@@ -3,6 +3,8 @@ import { getCharacterById, type CharacterId } from '../data/characters';
+ import type { MathQuestion } from '../engine/mathGenerator';
+ import {
+   computeFishSpeedMultiplier,
++  DUEL_NET_REPAIR_SEC,
++  DUEL_QUESTION_TIME_SEC,
+   shouldTriggerWaveRush,
+   WAVE_RUSH_DURATION_SEC,
+ } from '../engine/dualRules';
+@@ -38,6 +40,7 @@ export interface PondFeedback {
+ export interface DualPondState {
+   player: 1 | 2;
+   question: MathQuestion;
++  questionTimeLeftSec: number;
+   stats: PlayerBattleStats;
+   cooldownSec: number;
+   freezeRemainingSec: number;
+@@ -113,6 +116,7 @@ export class DualSinglePondEngine {
+ 
+   private stats: PlayerBattleStats;
+   private currentQuestion: MathQuestion;
++  private questionTimeLeftSec = DUEL_QUESTION_TIME_SEC;
+   private questionSpawnTime = performance.now();
+   private freezeRemainingSec = 0;
+   private waveRushRemainingSec = 0;
+@@ -428,17 +432,42 @@ export class DualSinglePondEngine {
+ 
+   public setQuestion(q: MathQuestion): void {
+     this.currentQuestion = q;
++    this.questionTimeLeftSec = DUEL_QUESTION_TIME_SEC;
+     this.respawnAnswerWave();
+     this.emitState(true);
+   }
+ 
++  public tickQuestionClock(elapsedSec: number): boolean {
++    this.questionTimeLeftSec = Math.max(0, this.questionTimeLeftSec - elapsedSec);
++    return this.questionTimeLeftSec === 0;
++  }
++
++  public applyQuestionTimeout(): void {
++    if (this.cooldownSec > 0) return;
++    this.stats = { ...this.stats, netHp: Math.max(0, this.stats.netHp - 1), combo: 0 };
++    this.applyNetDamageFeedback('⏰ 超時！紙網耐久 −1');
++  }
++
++  private applyNetDamageFeedback(message: string): void {
++    if (this.stats.netHp === 0) {
++      soundEngine.playNetBreak();
++      this.cooldownSec = DUEL_NET_REPAIR_SEC;
++      this.invincibleSec = DUEL_NET_REPAIR_SEC + 0.6;
++      this.pushFeedback(`${message}｜💥 破網！換網中`, '#f87171');
++    } else {
++      soundEngine.playWrong();
++      this.invincibleSec = 0.6;
++      this.pushFeedback(message, '#fb7185');
++    }
++  }
++
+   private respawnAnswerWave(): void {
+     this.clearAnswerFish();
+     this.questionSpawnTime = performance.now();
+     const q = this.currentQuestion;
+ 
+-    // 6 條答案魚，組成方式不透露答案（見 engine/fishWave.ts）
+-    const slots = buildFishWave(q.answer, q.distractors, 6);
++    // 六個不同的數字，只有一條魚是正確答案。
++    const slots = buildFishWave(q.answer, q.distractors, 6, Math.random, true);
+ 
+     slots.forEach((slot, idx) => {
+       const angle = (idx / slots.length) * Math.PI * 2 + Math.random() * 0.4;
+@@ -702,16 +731,7 @@ export class DualSinglePondEngine {
+       this.shakeTimer = 0.22;
+       this.spawnSplash(nearest.pos, 0xf87171, 12);
+       spawnFloatingText3D(this.scene, this.floatingTexts, nearest.pos, '❌ -20', '#fb7185');
+-      if (this.stats.netHp <= 0) {
+-        soundEngine.playNetBreak();
+-        this.cooldownSec = 1.5;
+-        this.invincibleSec = 2.2;
+-        this.pushFeedback('💥 紙網破了！換新網中...', '#f87171');
+-      } else {
+-        soundEngine.playWrong();
+-        this.invincibleSec = 0.6;
+-        this.pushFeedback(`❌ 不是 ${nearest.value}（-20）`, '#fb7185');
+-      }
++      this.applyNetDamageFeedback(`❌ 不是 ${nearest.value}（-20）`);
+       this.emitState(true);
+     }
+   }
+@@ -814,6 +834,7 @@ export class DualSinglePondEngine {
+     this.opts.onStateChange({
+       player: this.opts.player,
+       question: this.currentQuestion,
++      questionTimeLeftSec: Math.ceil(this.questionTimeLeftSec),
+       stats: this.stats,
+       cooldownSec: Math.max(0, this.cooldownSec),
+       freezeRemainingSec: Math.max(0, this.freezeRemainingSec),
+diff --git a/src/game/pondEffects.ts b/src/game/pondEffects.ts
+index 0f5ceb5..fb4b7b0 100644
+--- a/src/game/pondEffects.ts
++++ b/src/game/pondEffects.ts
+@@ -25,7 +25,7 @@ export interface FloatingText3D {
+ }
+ 
+ /**
+- * 在魚池木框旁建立一個可愛的石門夜市撈金魚小魚碗，撈中的金魚會跳進來！
++ * 在魚池木框旁建立一個可愛的青年夜市撈金魚小魚碗，撈中的金魚會跳進來！
+  */
+ export function buildFishBowl(x: number, z: number, accentHex: number): THREE.Group {
+   const group = new THREE.Group();
+@@ -80,7 +80,7 @@ export function buildFishBowl(x: number, z: number, accentHex: number): THREE.Gr
+ }
+ 
+ /**
+- * 沿著魚池四邊木框安裝石門夜市霓虹跑馬燈泡。
++ * 沿著魚池四邊木框安裝青年夜市霓虹跑馬燈泡。
+  */
+ export function buildMarqueeBulbs(
+   scene: THREE.Scene,
+@@ -125,7 +125,7 @@ export function buildMarqueeBulbs(
+ const FESTIVE_PALETTE = [0xfef08a, 0x38bdf8, 0xf97316, 0x4ade80, 0xf472b6];
+ 
+ /**
+- * 平常散發溫暖微光；連擊達 5 以上或最後 10 秒 Fever Time 點亮石門夜市彩虹金色跑馬燈！
++ * 平常散發溫暖微光；連擊達 5 以上或最後 10 秒 Fever Time 點亮青年夜市彩虹金色跑馬燈！
+  */
+ export function updateMarqueeBulbs(
+   bulbs: MarqueeBulb[],
+diff --git a/src/styles.css b/src/styles.css
+index a276ed3..4538e6d 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -94,24 +94,11 @@ button {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+-  justify-content: space-between;
++  justify-content: flex-end;
+   gap: 12px;
+   margin-bottom: 14px;
+ }
+ 
+-.school-pill {
+-  display: inline-flex;
+-  align-items: center;
+-  gap: 8px;
+-  background: rgba(15, 23, 42, 0.78);
+-  border: 1px solid rgba(251, 191, 36, 0.45);
+-  padding: 6px 14px 6px 8px;
+-  border-radius: 999px;
+-  font-size: 0.92rem;
+-  font-weight: 700;
+-  color: #fef3c7;
+-  backdrop-filter: blur(8px);
+-}
+ 
+ .hero-quick-actions {
+   display: flex;
+@@ -1757,11 +1744,6 @@ button {
+     align-items: stretch;
+     gap: 10px;
+   }
+-  .school-pill {
+-    justify-content: center;
+-    font-size: 0.82rem;
+-    padding: 6px 12px;
+-  }
+   .hero-quick-actions {
+     display: grid;
+     grid-template-columns: repeat(3, minmax(0, 1fr));
+@@ -2204,6 +2186,8 @@ button {
+   min-width: 0;
+   min-height: 0;
+   overflow: hidden;
++  display: flex;
++  flex-direction: column;
+   transition: box-shadow 0.25s;
+ }
+ 
+@@ -2215,26 +2199,26 @@ button {
+   transform: rotate(180deg);
+ }
+ 
+-.dual-pond-host {
+-  position: absolute;
+-  inset: 0;
+-  touch-action: none;
++.dual-pond-area {
++  position: relative;
++  flex: 1;
++  min-height: 0;
++  overflow: hidden;
+ }
+ 
+-.dual-pane-overlay {
++.dual-pond-host {
+   position: absolute;
+   inset: 0;
+-  pointer-events: none;
+-  display: flex;
+-  flex-direction: column;
+-  justify-content: space-between;
+-  padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
++  touch-action: none;
+ }
+ 
+ .dual-pane-header {
++  flex: none;
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
++  padding: max(10px, env(safe-area-inset-top)) 12px 8px;
++  background: #0f172a;
+ }
+ 
+ .dual-player-chip {
+@@ -2281,6 +2265,11 @@ button {
+   margin-bottom: 4px;
+ }
+ 
++.question-time-urgent {
++  background: #fde047;
++  color: #451a03;
++}
++
+ .wave-pill {
+   display: inline-flex;
+   align-items: center;
+@@ -2294,6 +2283,8 @@ button {
+ }
+ 
+ .dual-question-text {
++  overflow-wrap: anywhere;
++  line-height: 1.25;
+   font-size: clamp(1.35rem, 2.3vw, 2.15rem);
+   font-weight: 900;
+   color: #ffffff;
+@@ -2306,11 +2297,16 @@ button {
+   flex-direction: column;
+   align-items: center;
+   gap: 5px;
+-  margin-top: auto;
+-  margin-bottom: 8px;
++  position: absolute;
++  inset-inline: 8px;
++  bottom: 8px;
++  pointer-events: none;
+ }
+ 
+ .dual-pane-foot {
++  flex: none;
++  padding: 4px 8px max(4px, env(safe-area-inset-bottom));
++  background: #0f172a;
+   display: flex;
+   justify-content: center;
+ }
+@@ -2324,7 +2320,7 @@ button {
+   color: #e2e8f0;
+ }
+ 
+-/* Shimen Night Market Center Divider */
++/* Qingnian Night Market Center Divider */
+ .dual-divider {
+   position: relative;
+   z-index: 10;
+@@ -2443,10 +2439,8 @@ button {
+     padding: 7px 10px;
+     white-space: nowrap;
+   }
+-  .dual-pane-overlay {
+-    padding: 6px 8px;
+-  }
+   .dual-pane-header {
++    padding: 6px 8px;
+     display: grid;
+     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+     gap: 6px;
+@@ -2820,3 +2814,20 @@ button {
+     align-items: stretch;
+   }
+ }
++
++.course-unit-list {
++  display: grid;
++  gap: 0.4rem;
++}
++
++.course-unit-list .seg-btn {
++  min-height: 44px;
++  text-align: left;
++  white-space: normal;
++}
++
++.course-source {
++  display: inline-block;
++  margin-top: 0.5rem;
++  color: inherit;
++}
+diff --git a/src/utils/sharePreset.ts b/src/utils/sharePreset.ts
+index 9d39900..e8d6f15 100644
+--- a/src/utils/sharePreset.ts
++++ b/src/utils/sharePreset.ts
+@@ -1,9 +1,10 @@
++import { COURSE_UNITS, isCourseUnit } from '../engine/courseBank';
+ import type { DuelQuestionRule } from '../engine/dualRules';
+ import {
+   CATEGORY_LABELS,
+   DEFAULT_PRESETS,
+   type GradePreset,
+-  type MathCategory,
++  type MathOperationsConfig,
+   type MathConfig,
+ } from '../engine/mathGenerator';
+ import type { GameMode } from '../game/FishPondEngine';
+@@ -14,7 +15,7 @@ export interface ParsedAssignment {
+   mathConfig: MathConfig;
+ }
+ 
+-const OP_KEYS: MathCategory[] = ['add', 'sub', 'mul', 'div', 'timesTable', 'equation'];
++const OP_KEYS: Array<keyof MathOperationsConfig> = ['add', 'sub', 'mul', 'div', 'timesTable', 'equation'];
+ 
+ export function buildAssignmentShareUrl(
+   baseHref: string,
+@@ -39,6 +40,11 @@ export function buildAssignmentShareUrl(
+     url.searchParams.delete('rule');
+   }
+   url.searchParams.set('preset', params.mathConfig.gradePreset);
++  if (params.mathConfig.courseUnit) {
++    url.searchParams.set('unit', params.mathConfig.courseUnit);
++  } else {
++    url.searchParams.delete('unit');
++  }
+   url.searchParams.set('ops', enabledOps.length > 0 ? enabledOps.join(',') : 'add');
+   url.searchParams.set('max', String(params.mathConfig.maxNumber));
+   url.searchParams.set('tables', params.mathConfig.timesTables.join(',') || '2,5,10');
+@@ -51,6 +57,7 @@ export function parseAssignmentFromSearch(search: string): ParsedAssignment | nu
+   const sp = new URLSearchParams(search);
+   if (sp.get('assign') !== '1') return null;
+ 
++  const courseUnit = sp.get('unit');
+   const rawPreset = sp.get('preset');
+   const gradePreset: GradePreset =
+     rawPreset === 'low' || rawPreset === 'mid' || rawPreset === 'high' || rawPreset === 'custom'
+@@ -109,6 +116,7 @@ export function parseAssignmentFromSearch(search: string): ParsedAssignment | nu
+     duelRule,
+     mathConfig: {
+       gradePreset,
++      ...(isCourseUnit(courseUnit) ? { courseUnit } : {}),
+       operations: parsedOps,
+       maxNumber,
+       timesTables,
+@@ -130,5 +138,9 @@ export function describeMathConfig(params: {
+         ? '雙人雙池・同題搶答'
+         : '雙人雙池・各自衝分'
+       : '單人挑戰 AI';
++  if (params.mathConfig.courseUnit) {
++    const { semester, label } = COURSE_UNITS[params.mathConfig.courseUnit];
++    return `${modeLabel}｜${semester}數學・${label}（${params.mathConfig.durationSec} 秒）`;
++  }
+   return `${modeLabel}｜${ops.join('、') || '加法'}（${params.mathConfig.maxNumber} 以內・${params.mathConfig.durationSec} 秒）`;
+ }

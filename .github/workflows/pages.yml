@@ -19,6 +19,22 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build 青年夜市數學撈魚
+        shell: bash
+        run: |
+          GAME_SRC="$RUNNER_TEMP/math-fish"
+          git init "$GAME_SRC"
+          git -C "$GAME_SRC" fetch --depth 1 https://github.com/cagoooo/math-fish.git d4da4b2d916981bb3f13b81180afe11c30fb94e2
+          git -C "$GAME_SRC" checkout --detach FETCH_HEAD
+          git -C "$GAME_SRC" apply "$GITHUB_WORKSPACE/game-center/math-fish-grade7.patch"
+          cd "$GAME_SRC"
+          npm ci
+          npm run build
+          cp -R dist "$GITHUB_WORKSPACE/math-fish-grade7"
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload website
