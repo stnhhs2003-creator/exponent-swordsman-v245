@@ -36,13 +36,23 @@ function questionPair(correct = 0) {
 
 function question(level,x,a,b,c,y) {
   const signed = n => '('+n+')';
-  let t;
+  let t, correctValue = x;
   switch (unit.value) {
+    case 'expr': {
+      const operation = x < 0 ? '−' : '+';
+      const term = Math.abs(x) === 1 ? 'x' : Math.abs(x)+'x';
+      t = ['x = '+x+'，求 x + '+b,
+        '合併：'+a+'x '+operation+' '+term+' = ?x',
+        '化簡 '+a+'(x + '+c+') '+operation+' '+term+'，求 x 的係數'][level];
+      correctValue = level === 0 ? x+b : a+x;
+      break;
+    }
     case 'int':
       t = [x+a+' − '+a+' = ?', b+' + '+signed(x-b)+' = ?', c+' × '+signed(-a)+' + '+(x+c*a)+' = ?'][level];
       break;
     case 'ratio':
       t = [a+' : '+a*x+' = 1 : ?', a+' : '+a*x+' = '+b+' : ?', a*b+' : '+a*c*x+' = '+b+' : ?'][level];
+      correctValue = [x,b*x,c*x][level];
       break;
     case 'sys':
       t = ['x + y = '+(x+y)+'，y = '+y+'，求 x', 'x + y = '+(x+y)+'，x − y = '+(x-y)+'，求 x',
@@ -52,7 +62,6 @@ function question(level,x,a,b,c,y) {
       t = ['x + '+b+' = '+(x+b)+'，求 x',a+'x − '+b+' = '+(a*x-b)+'，求 x',
         '('+(a+c)+'x + '+b+') − '+c+'x = '+(a*x+b)+'，求 x'][level];
   }
-  const correctValue = unit.value === 'ratio' ? [x,b*x,c*x][level] : x;
   return {id:++questionId,t,level,x:correctValue,o:shuffle([correctValue,correctValue+1,correctValue-1,correctValue+3])};
 }
 const rescueWait = 20000;

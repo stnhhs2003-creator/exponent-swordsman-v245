@@ -215,11 +215,11 @@ section+section .duel-field { --strike-direction:-1 }
 :is([data-phase="catch"],[data-phase="battle"]) #shared { grid-column:2 }
 :is([data-phase="catch"],[data-phase="battle"]) #phase-time { text-align:right; font-size:.78em }
 [data-action="throw"]:enabled { background:var(--gold) }
-.answers button { min-height:clamp(30px,4cqw,70px) }
+.answers button { min-height:clamp(32px,4cqw,128px); font-size:clamp(15px,2cqw,64px); line-height:1.15; padding:.22em .18em }
 
 .match-status:has(#shared.paired) {
   grid-template-columns:minmax(0,1fr) 4.5em minmax(0,1fr);
-  font-size:clamp(10px,1.6cqw,23px);
+  font-size:clamp(10px,1.62cqw,51px);
 }
 #shared.paired { display:contents }
 .duel-question { grid-row:1; grid-column:1; line-height:1.15; color:#b9eaff }
@@ -295,7 +295,7 @@ main[data-level="challenge"] #match::before {
   box-shadow:0 0 2em #af72ff88,inset 0 0 1.5em #af72ff88;
 }
 main[data-level="challenge"]:not([data-phase="battle"]):not([data-phase="end"]) #match::before { content:none }
-[data-phase="battle"] .match-status:not(:has(#shared.paired)) { font-size:clamp(11px,1.9cqw,27px) }
+[data-phase="battle"] .match-status:not(:has(#shared.paired)) { font-size:clamp(12px,2.05cqw,64px) }
 .duel-field { --facing:-1; --strike-direction:1; }
 section+section .duel-field { --facing:1; --strike-direction:-1 }
 .duel-field .creature-art { width:82%; max-width:100%; transform:scaleX(var(--facing)); }
