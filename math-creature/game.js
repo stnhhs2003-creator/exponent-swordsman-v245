@@ -4,7 +4,7 @@ const specialMoves = {火:'烈焰爆破',水:'碧海龍捲',木:'森林之怒',�
 const attackColors = {火:'#ff843b',水:'#40d5ff',木:'#8ef660',雷:'#d7a5ff',冰:'#a0f3ff',光:'#ffe185'};
 const moveNames = ['','普攻','連擊','幻獸技','強化幻獸技'];
 // Columns are targets rated 3, 4 and 5 stars. A zero denotes an ineligible ball.
-const rates=[[64,0,0],[78,42,0],[89,60,30],[96,78,53],[100,94,78]];
+const rates=[[60,0,0],[74,38,0],[84,55,25],[92,73,48],[100,91,73]];
 const minimumBallForStar = rates[0].map((_, star) => rates.findIndex(tier => tier[star] > 0));
 const maxAimBonus = 12;
 const balls=['普通球','藍晶球','黃金球','幻紫球','星辰球'], strong={火:['木','冰'],水:['火','土'],木:['水','土'],冰:['木','雷'],雷:['水'],土:['雷','火'],光:['暗'],暗:['光']};
@@ -22,7 +22,7 @@ const arenaStart = 135000;
 const levels = {
   beginner:{name:'翡翠森林',minimum:0,target:0,penalty:0,arena:'arena.webp?v=emerald-scenes'},
   advanced:{name:'幽竹秘境',minimum:1,target:3,penalty:8,arena:'temple.webp'},
-  challenge:{name:'星櫻幻境',minimum:2,target:5,penalty:15,arena:'starfield.webp'}
+  challenge:{name:'星櫻幻境',minimum:2,target:5,penalty:15,minimumFiveStarBall:3,arena:'starfield.webp'}
 };
 let level = levels.beginner;
 const preloadedArenaImages = new Set();
@@ -251,8 +251,15 @@ function answerSpeedBonus(averageMs) {
   if (averageMs <= 8000) return 6;
   return averageMs <= 15000 ? 3 : 0;
 }
+function minimumCaptureBall(stars) {
+  return stars === 5 && level.minimumFiveStarBall !== undefined
+    ? level.minimumFiveStarBall
+    : minimumBallForStar[stars-3];
+}
+
 function captureRate(p, aimBonus=0) {
   const stars = target(p)[2];
+  if (p.ball < minimumCaptureBall(stars)) return 0;
   const base = rates[p.ball]?.[stars-3] ?? 0;
   if (!base) return 0;
   if (base === 100) return 100;
@@ -330,7 +337,7 @@ function captureField(p, i) {
   const low = captureRate(p);
   const high = captureRate(p,maxAimBonus);
   const chance = low === high ? low+'%' : low+'–'+high+'%';
-  const minimumBall = balls[minimumBallForStar[target(p)[2]-3]];
+  const minimumBall = balls[minimumCaptureBall(target(p)[2])];
   let hint = '';
   if (hasBall) {
     hint = ready
@@ -354,7 +361,7 @@ function playerPanel(p,i,ended) {
   let content;
   if (phase === 'catch') {
     const canClaim = now()-begin < 117800 && p.count >= 3 && p.ball < 0 && !p.busy && p.caught.length < 6;
-    const requirement = stars > 3 ? ' <small>｜'+balls[minimumBallForStar[stars-3]]+'起</small>' : '';
+    const requirement = stars > 3 ? ' <small>｜'+balls[minimumCaptureBall(stars)]+'起</small>' : '';
     content = captureField(p,i)+'<div class="target-info">'+name+' <span>'+ '★'.repeat(stars)+'</span>'+requirement+'</div>'+
       answers+
       '<div class="capture-controls"><button data-action="next" '+(p.busy?'disabled':'')+'>換目標</button>'+
