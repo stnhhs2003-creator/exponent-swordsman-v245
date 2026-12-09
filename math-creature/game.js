@@ -16,6 +16,9 @@ const shared = document.querySelector('#shared');
 const clock = document.querySelector('#clock');
 const unit = document.querySelector('#unit');
 const levelSelect = document.querySelector('#level');
+const arenaPreview = new URLSearchParams(location.search).get('mode') === 'arena';
+const strikeDuration = 980;
+const arenaStart = 135000;
 const levels = {
   beginner:{name:'翡翠森林',minimum:0,target:0,penalty:0},
   advanced:{name:'幽竹秘境',minimum:1,target:3,penalty:8},
@@ -68,7 +71,19 @@ const rescueWait = 20000;
 const captureAnswerWindow = 6000;
 let captureCorrect=0,captureQuestionStart=0,captureAdvanceAt=0;
 let roundId=0,teams=[],phase='idle',deadline=0,begin=0,roundQuestions,battleCorrect=0,locked=false,timer;const now=()=>performance.now();
-function start(){level=levels[levelSelect.value];ui.dataset.level=levelSelect.value;delete ui.dataset.winner;document.querySelector('#replay').hidden=true;clock.textContent='5:00';roundId++;clearInterval(timer);locked=false;captureCorrect=0;captureAdvanceAt=0;battleCorrect=0;setup.hidden=true;begin=now();deadline=begin+300000;phase='catch';roundQuestions=questionPair();captureQuestionStart=begin;teams=[0,1].map(()=>({caught:[],selected:[],answeredQuestion:0,count:0,answerTime:0,speedBonus:0,streak:0,total:0,window:now(),ball:-1,rescueUsed:false,target:level.target,combo:0,active:0,msg:'答對 3 題可以領球',lock:0}));render();timer=setInterval(tick,100)}
+function start(){level=levels[levelSelect.value];ui.dataset.level=levelSelect.value;delete ui.dataset.winner;document.querySelector('#replay').hidden=true;clock.textContent=arenaPreview?'2:45':'5:00';roundId++;clearInterval(timer);locked=false;captureCorrect=0;captureAdvanceAt=0;battleCorrect=0;setup.hidden=true;begin=now();deadline=begin+300000;phase='catch';roundQuestions=questionPair();captureQuestionStart=begin;teams=[0,1].map(()=>({caught:[],selected:[],answeredQuestion:0,count:0,answerTime:0,speedBonus:0,streak:0,total:0,window:now(),ball:-1,rescueUsed:false,target:level.target,combo:0,active:0,msg:'答對 3 題可以領球',lock:0}));
+  if (arenaPreview) {
+    begin -= arenaStart;
+    deadline -= arenaStart;
+    teams[0].selected = [0,2,3].map(makeFighter);
+    teams[1].selected = [1,4,5].map(makeFighter);
+    teams.forEach(p => {p.msg='同一題，先答對先出招';});
+    startBattle();
+  } else {
+    render();
+  }
+  timer=setInterval(tick,100);
+}
 function tick(){let elapsed=now()-begin;
 if (phase === 'catch' && elapsed < 120000) {
   if (captureAdvanceAt && now() >= captureAdvanceAt) {
@@ -92,8 +107,13 @@ if (phase === 'catch' && elapsed < 120000) {
 const limit = {catch:120000,team:135000,battle:285000,end:300000}[phase];
 const left = Math.max(0, Math.ceil((deadline-now())/1000));
 clock.textContent = Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
-document.querySelector('#phase-time').textContent = Math.max(0,Math.ceil((limit-elapsed)/1000))+' 秒';if(phase==='catch'&&elapsed>=120000){teams.forEach(p=>{if(p.settleCapture)p.settleCapture();});phase='team';teams.forEach(p=>p.selected=p.caught.slice().sort((a,b)=>b.star-a.star).slice(0,3));render()}if(phase==='team'&&elapsed>=135000){startBattle()}if(phase==='battle'&&elapsed>=285000)finish();if(phase==='battle')teams.forEach((p,i)=>{if(p.lock&&now()>=p.lock){p.lock=0;render()}});if(elapsed>=300000){clearInterval(timer);document.querySelector('#replay').hidden=false}}
+document.querySelector('#phase-time').textContent = Math.max(0,Math.ceil((limit-elapsed)/1000))+' 秒';if(phase==='catch'&&elapsed>=120000){teams.forEach(p=>{if(p.settleCapture)p.settleCapture();});phase='team';teams.forEach(p=>p.selected=p.caught.slice().sort((a,b)=>b.star-a.star).slice(0,3));render()}if(phase==='team'&&elapsed>=arenaStart){startBattle()}if(phase==='battle'&&elapsed>=285000)finish();if(phase==='battle')teams.forEach((p,i)=>{if(p.lock&&now()>=p.lock){p.lock=0;render()}});if(elapsed>=300000){clearInterval(timer);document.querySelector('#replay').hidden=false}}
 function target(p){return beasts[p.target%6]}
+function makeFighter(index) {
+  const [name,element,star] = beasts[index];
+  const hp = [100,120,150][star-3];
+  return {name,element,star,art:roster[index],hp,max:hp,atk:[60,80,100][star-3],def:[50,65,80][star-3]};
+}
 function canAnswerCapture(player, index) {
   return player.ball < 0 && !player.busy && player.answeredQuestion !== roundQuestions[index].id;
 }
@@ -155,8 +175,9 @@ function startBattle() {
     player.msg = '借用 '+name+' 出戰';
   });
   render();
+  playBattleIntro();
 }
-function answer(i,n,id){if(phase!=='catch'&&phase!=='battle')return;const q=roundQuestions[i];if(id!==q.id)return;if(phase==='catch'&&now()-begin>=120000||phase==='battle'&&now()-begin>=285000)return;let p=teams[i];if(phase==='catch'){answerCapture(i,n)}else if(phase==='battle'&&!locked&&now()>=p.lock){if(n!==q.x){p.combo=0;p.lock=now()+2000;p.msg='答錯，暫停2秒';render();return}locked=true;p.total++;battleCorrect++;p.combo=Math.min(5,p.combo+1);let enemy=teams[1-i];enemy.combo=0;let a=p.selected[p.active],d=enemy.selected[enemy.active];if(!a||!d){locked=false;return}let m=strong[a.element].includes(d.element)?1.5:strong[d.element].includes(a.element)?.75:1;let dmg=Math.round(a.atk*100/(100+d.def)*m*[0,1,1.2,1.5,1.8,2.2][p.combo]*.45);d.hp=Math.max(0,d.hp-dmg);p.strike='attack';enemy.strike='hit';enemy.damage=dmg;p.attackName=moveNames[p.combo]||specialMoves[a.element];p.msg=p.attackName+'｜傷害 '+dmg;enemy.hitTarget=d;if(!d.hp)enemy.active++;render();if(check())return;const round=roundId;setTimeout(()=>{if(round===roundId&&phase==='battle'&&now()-begin<285000&&!check()){teams.forEach(team=>team.strike='');setBattleQuestion();locked=false;render()}},650)}}
+function answer(i,n,id){if(phase!=='catch'&&phase!=='battle')return;const q=roundQuestions[i];if(id!==q.id)return;if(phase==='catch'&&now()-begin>=120000||phase==='battle'&&now()-begin>=285000)return;let p=teams[i];if(phase==='catch'){answerCapture(i,n)}else if(phase==='battle'&&!locked&&now()>=p.lock){if(n!==q.x){p.combo=0;p.lock=now()+2000;p.msg='答錯，暫停2秒';render();return}locked=true;p.total++;battleCorrect++;p.combo=Math.min(5,p.combo+1);let enemy=teams[1-i];enemy.combo=0;let a=p.selected[p.active],d=enemy.selected[enemy.active];if(!a||!d){locked=false;return}let m=strong[a.element].includes(d.element)?1.5:strong[d.element].includes(a.element)?.75:1;let dmg=Math.round(a.atk*100/(100+d.def)*m*[0,1,1.2,1.5,1.8,2.2][p.combo]*.45);d.hp=Math.max(0,d.hp-dmg);p.strike='attack';enemy.strike='hit';enemy.damage=dmg;p.attackName=moveNames[p.combo]||specialMoves[a.element];p.msg=p.attackName+'｜傷害 '+dmg;enemy.hitTarget=d;if(!d.hp)enemy.active++;playStrike(p.combo);render();if(check())return;const round=roundId;setTimeout(()=>{if(round===roundId&&phase==='battle'&&now()-begin<285000&&!check()){teams.forEach(team=>team.strike='');setBattleQuestion();locked=false;render()}},strikeDuration)}}
 function orbTier(streak,elapsed){return elapsed>30000?0:streak>=6?4:streak>=5?3:streak>=4?2:streak>=3?1:0;}
 function claim(i){let p=teams[i];if(phase!=='catch'||now()-begin>=117800||p.count<3||p.ball>=0||p.caught.length>=6)return;p.failure=null;p.aimStart=now();p.ball=orbTier(p.streak,now()-p.window);p.speedBonus=answerSpeedBonus(p.answerTime/p.count);p.count=0;p.answerTime=0;p.streak=0;p.window=now();p.msg='取得'+balls[p.ball];render()}
 function answerSpeedBonus(averageMs) {
@@ -193,7 +214,7 @@ function rescue(i) {
   render();
 }
 function aimQuality(p){let v=Math.abs(((now()-p.aimStart)%1800)/900-1);return v<.16?maxAimBonus:v<.4?6:0}
-function throwBall(i,release){let p=teams[i];if(!canThrow(p))return;let [name,element,star]=target(p),r=captureRate(p,aimQuality(p));const round=roundId;p.busy=true;p.release=release;p.catchResult=rand(100)<r?'caught':'escaped';p.throwStart=now();const throwStarted=p.throwStart;p.msg='投球・命中・吸收中…';render();setTimeout(()=>{if(round!==roundId||p.throwStart!==throwStarted||!p.busy||phase!=='catch')return;p.msg='捕獲球晃動中…';render()},650);const settle=()=>{if(round!==roundId||p.settleCapture!==settle)return;p.settleCapture=null;p.busy=false;if(phase!=='catch')return;p.ball=-1;if(p.catchResult==='caught'){let hp=[100,120,150][star-3];p.caught.push({name,element,star,art:roster[p.target%roster.length],hp,max:hp,atk:[60,80,100][star-3],def:[50,65,80][star-3]});p.msg='捕獲成功！'+name}else {
+function throwBall(i,release){let p=teams[i];if(!canThrow(p))return;let [name]=target(p),r=captureRate(p,aimQuality(p));const round=roundId;p.busy=true;p.release=release;p.catchResult=rand(100)<r?'caught':'escaped';p.throwStart=now();const throwStarted=p.throwStart;p.msg='投球・命中・吸收中…';render();setTimeout(()=>{if(round!==roundId||p.throwStart!==throwStarted||!p.busy||phase!=='catch')return;p.msg='捕獲球晃動中…';render()},650);const settle=()=>{if(round!==roundId||p.settleCapture!==settle)return;p.settleCapture=null;p.busy=false;if(phase!=='catch')return;p.ball=-1;if(p.catchResult==='caught'){p.caught.push(makeFighter(p.target%beasts.length));p.msg='捕獲成功！'+name}else {
   p.msg=name+'掙脫逃跑！';
   const failure = {name,rate:r};
   p.failure = failure;
@@ -213,7 +234,7 @@ function next(i) {
   if (p.ball >= 0) p.aimStart = now();
   render();
 }
-function toggle(i,j){if(phase!=='team'||now()-begin>=135000)return;let p=teams[i],b=p.caught[j];if(p.selected.includes(b))p.selected=p.selected.filter(x=>x!==b);else if(p.selected.length<3)p.selected.push(b);render()}
+function toggle(i,j){if(phase!=='team'||now()-begin>=arenaStart)return;let p=teams[i],b=p.caught[j];if(p.selected.includes(b))p.selected=p.selected.filter(x=>x!==b);else if(p.selected.length<3)p.selected.push(b);render()}
 function check(){if(teams.some(p=>p.active>=p.selected.length)){locked=true;shared.textContent='戰鬥結束，等待頒獎倒數';return true}return false}
 function finish(){phase='end';locked=true;let score=p=>[p.selected.filter(b=>b.hp>0).length,p.selected.reduce((s,b)=>s+b.hp/b.max,0)];let a=score(teams[0]),b=score(teams[1]),d=a[0]-b[0]||a[1]-b[1]||teams[0].total-teams[1].total;ui.dataset.winner=d===0?'draw':d>0?'blue':'red';shared.textContent=d===0?'擂台平手！':(d>0?'藍隊':'紅隊')+' 勝利！';render()}
 
@@ -308,6 +329,16 @@ function render() {
     }
   }
   ui.dataset.phase = phase;
+  const attacker = phase === 'battle' ? teams.findIndex(p => p.strike === 'attack') : -1;
+  if (attacker >= 0) {
+    const fighter = teams[attacker].selected[teams[attacker].active];
+    arena.dataset.attack = attacker === 0 ? 'blue' : 'red';
+    arena.dataset.power = teams[attacker].combo >= 3 ? 'special' : 'normal';
+    arena.style.setProperty('--impact-color',attackColors[fighter.element]);
+  } else {
+    delete arena.dataset.attack;
+    delete arena.dataset.power;
+  }
   document.querySelector('#match').hidden = false;
   document.querySelector('#stage').textContent = {catch:level.name+'｜捕獲',team:'編隊',battle:'競技場對戰',end:'頒獎'}[phase];
   const showQuestions = phase === 'catch';
@@ -415,9 +446,9 @@ for (const type of ['pointercancel','lostpointercapture']) {
 const musicButton=document.querySelector('#music');
 let audio,musicGain,musicTimer,musicBeat=0,musicOn=true;
 const forestTheme=[60,64,67,69,67,64,62,67,60,64,67,72,69,67,64,62];
-const battleTheme=[45,45,52,57,48,48,55,60,43,43,50,55,47,47,54,59];
-function playNote(midi,length,volume,type) {
-  const tone=audio.createOscillator(), gain=audio.createGain(), t=audio.currentTime;
+const battleTheme=[57,57,60,64,67,64,60,55,53,57,60,65,64,60,56,52];
+function playNote(midi,length,volume,type,delay=0) {
+  const tone=audio.createOscillator(), gain=audio.createGain(), t=audio.currentTime+delay;
   tone.type=type;
   tone.frequency.value=440*2**((midi-69)/12);
   gain.gain.setValueAtTime(.0001,t);
@@ -432,11 +463,29 @@ function musicPulse() {
   if (mode==='idle'||!musicOn||document.hidden||audio.state!=='running') return;
   const combat=mode==='battle', theme=combat?battleTheme:forestTheme;
   const note=theme[musicBeat%theme.length];
-  playNote(note,.29,.055,combat?'triangle':'sine');
-  if (musicBeat%4===0) playNote(note-12,.55,.037,'sine');
-  if (combat && musicBeat%2===0) playNote(note+12,.12,.025,'triangle');
+  playNote(note,.29,combat?.14:.12,'triangle');
+  if (musicBeat%4===0) playNote(note-12,.56,combat?.14:.075,'sine');
+  if (combat && musicBeat%2===0) {
+    playNote(note+12,.14,.075,'triangle');
+    playNote(33,.12,.14,'sine');
+  }
   musicBeat++;
 }
+function playBattleIntro() {
+  musicBeat = 0;
+  if (!musicOn || audio?.state !== 'running') return;
+  playNote(57,.22,.14,'triangle');
+  playNote(64,.24,.14,'triangle',.14);
+  playNote(69,.42,.17,'triangle',.28);
+}
+
+function playStrike(combo) {
+  if (!musicOn || audio?.state !== 'running') return;
+  playNote(combo >= 3 ? 79 : 69,.2,.16,'triangle');
+  playNote(31,.25,.2,'sine',.15);
+  if (combo >= 3) playNote(86,.32,.13,'triangle',.23);
+}
+
 function enableMusic() {
   if (!musicOn) return;
   const AudioEngine=window.AudioContext||window.webkitAudioContext;
@@ -447,7 +496,12 @@ function enableMusic() {
     musicGain.gain.value=.8;
     musicGain.connect(audio.destination);
   }
-  audio.resume().catch(()=>{});
+  if (audio.state !== 'running') {
+    audio.resume().then(() => {
+      musicPulse();
+      if (arenaPreview && phase === 'battle' && battleCorrect === 0) playBattleIntro();
+    }).catch(()=>{});
+  }
   if (!musicTimer) musicTimer=setInterval(musicPulse,320);
 }
 musicButton.addEventListener('click',() => {
@@ -457,11 +511,20 @@ musicButton.addEventListener('click',() => {
   if (musicGain) musicGain.gain.setTargetAtTime(musicOn?.8:0,audio.currentTime,.02);
   if (musicOn) enableMusic();
 });
-document.querySelector('#start').addEventListener('click',() => {start();enableMusic();});
+const startButton = document.querySelector('#start');
+if (arenaPreview) {
+  startButton.textContent = '開始擂台試打';
+  document.querySelector('#stage').textContent = '擂台試打';
+  clock.textContent = '2:45';
+}
+startButton.addEventListener('click',() => {start();enableMusic();});
+arena.addEventListener('pointerdown',() => {
+  if (musicOn && audio?.state !== 'running') enableMusic();
+});
 document.querySelector('#replay').addEventListener('click',() => {
   ui.dataset.phase = 'idle';
   document.querySelector('#match').hidden = true;
   setup.hidden = false;
-  document.querySelector('#stage').textContent = levels[levelSelect.value].name;
-  clock.textContent = '5:00';
+  document.querySelector('#stage').textContent = arenaPreview?'擂台試打':levels[levelSelect.value].name;
+  clock.textContent = arenaPreview?'2:45':'5:00';
 });
