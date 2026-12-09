@@ -1,0 +1,218 @@
+:root { color-scheme:dark; font-family:system-ui,"Microsoft JhengHei",sans-serif; --gold:#ffe29a }
+* { box-sizing:border-box }
+body { margin:0; min-height:100dvh; display:grid; place-items:center; background:#080d1b; color:#fff }
+[hidden] { display:none!important }
+main {
+  position:relative; isolation:isolate; width:min(100vw, calc(100dvh * 16 / 9)); aspect-ratio:16 / 9;
+  display:grid; grid-template-rows:8% 1fr; overflow:hidden; container-type:inline-size;
+  background:#132d37 url("assets/scenes/forest.webp") center center / cover no-repeat;
+  font-size:clamp(10px, 1.55cqw, 23px);
+}
+main[data-phase="battle"], main[data-phase="end"] { background-image:url("assets/scenes/arena.webp") }
+main[data-phase="idle"] { background-image:url("assets/title/cover.webp") }
+header,.match-status,.player-title { display:flex; align-items:center; justify-content:space-between; gap:1em }
+header { z-index:1; padding:0 2.4%; background:#0b1429ed; border-bottom:1px solid #ffe29a80 }
+header strong { color:var(--gold) }
+header time { font-size:1.3em; min-width:3.4em; text-align:right; font-variant-numeric:tabular-nums; font-weight:800 }
+#setup { display:grid; align-items:end; justify-items:center; padding:2.5%; background:linear-gradient(transparent 65%,#070c21de) }
+.start-controls { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:.55em; border-radius:12px; background:#0b1429ed; padding:.65em }
+button,select {
+  font:inherit; font-weight:750; border-radius:.45em; border:1px solid #ffffff50; color:#111d38;
+  background:#e6edf9; padding:.35em .65em; touch-action:manipulation; cursor:pointer;
+}
+button:hover:not(:disabled) { background:#fff1bc }
+button:focus-visible,select:focus-visible { outline:2px solid var(--gold); outline-offset:2px }
+button:disabled { opacity:.45; cursor:default }
+#start,#replay { background:var(--gold) }
+#match { min-height:0; display:grid; grid-template-rows:8% 1fr; position:relative; background:linear-gradient(#0410244f,#050b1c22 60%,#070e20eb) }
+.match-status { padding:0 2.5%; background:#091525d9; color:var(--gold); font-size:.91em; font-weight:750 }
+#phase-time { flex:none }
+#arena { min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:1%; padding:.55em 1.2% }
+section {
+  --team:#7cd7ff; --team-bg:#0e3359;
+  min-width:0; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto auto auto auto auto;
+  gap:.26em; padding:.55em; background:linear-gradient(#0a14293b,#0a142939 55%,#101b36f7 78%);
+  border:1px solid var(--team); border-radius:.6em; text-align:center;
+}
+section+section { --team:#ffabb8; --team-bg:#5a213a }
+.player-title { color:var(--team); padding:.13em .6em; background:#091327da; border-radius:.35em }
+.field { min-height:0; position:relative; display:grid; grid-template-rows:minmax(0,1fr); place-items:center; overflow:hidden; isolation:isolate }
+.capture-target { position:absolute!important; inset:0; display:grid; place-items:center }
+.creature-art { display:block; max-width:76%; width:auto; height:100%; min-height:0; object-fit:contain; margin:auto }
+.creature-art.portrait { height:88%; border-radius:12%; box-shadow:0 0 1.2em #0008 }
+.creature-art.sprite { filter:drop-shadow(0 .45em .25em #091422) }
+.trainer { position:absolute; z-index:1; left:1%; bottom:0; height:63%; max-width:22%; object-fit:contain }
+.target-info,.question { font-weight:800; color:#fff; background:#0a142bda; border-radius:.28em; padding:.12em }
+.target-info span { color:var(--gold) }
+meter { width:25%; accent-color:#71e6bc }
+.answers,.capture-controls { display:grid; gap:.28em; grid-template-columns:repeat(4,minmax(0,1fr)) }
+.answers button { background:var(--team); min-height:2.2em }
+.capture-controls { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.capture-controls button { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.feedback { min-height:1.5em; padding:.15em; font-size:.8em; font-weight:750; color:#fce5ae; background:#111d34ec }
+.team-grid { min-height:0; display:grid; grid-template-columns:repeat(3,1fr); grid-auto-rows:1fr; gap:.32em }
+.team-grid button { min-height:0; display:grid; grid-template-rows:minmax(0,1fr) auto; line-height:1.1; font-size:.83em; padding:.2em }
+.team-grid .creature-art { width:100%; max-width:100%; height:100% }
+.team-grid button[aria-pressed="true"] { background:var(--team); border:2px solid white }
+[data-phase="battle"] section { grid-template-rows:auto minmax(0,1fr) auto auto auto }
+.empty-team,.score { display:grid; place-content:center; font-weight:800; color:var(--gold); text-shadow:0 2px 5px #000 }
+.score { font-size:1.55em; line-height:1.5 }
+#replay { position:absolute; bottom:11%; left:50%; transform:translateX(-50%); z-index:4 }
+.aim-ring { position:absolute; width:22%; aspect-ratio:1; border:.18em solid #ffe078; box-shadow:0 0 .5em #000,inset 0 0 .45em #ffd455; border-radius:50%; animation:aim 1.8s linear infinite; pointer-events:none }
+@keyframes aim { 0%,100% { transform:scale(1.75) } 50% { transform:scale(.42); border-color:white } }
+.capture-orb { --glow:#73e7dd; position:absolute; z-index:2; width:22%; aspect-ratio:1; animation:orb-flight 2.2s linear both }
+.tier-1 { --glow:#36aaff } .tier-2 { --glow:#ffcf42 } .tier-3 { --glow:#d48aff } .tier-4 { --glow:#fff3ad }
+.orb-art { position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+@keyframes orb-flight {
+  0% { transform:translate(var(--launch-x,-170%),var(--launch-y,90%)) rotate(0) scale(.6) }
+  20% { transform:translate(0,-34%) rotate(360deg) }
+  33% { transform:scale(1.18) }
+  43%,96%,100% { transform:rotate(0) }
+  48%,64%,80% { transform:rotate(-18deg) }
+  56%,72%,88% { transform:rotate(18deg) }
+}
+@media (prefers-reduced-motion:reduce) {
+  .capture-orb,.capture-energy,.capture-target.absorbing,.orb-art { animation:none!important }
+}
+/* The same elapsed time drives the target, shell and effect during rerenders. */
+.capture-target { position: relative; }
+.capture-target.absorbing {
+  animation: absorb-target 2.2s linear both;
+  animation-delay: var(--throw-delay);
+}
+.capture-orb.has-art {
+  filter: drop-shadow(0 0 10px var(--glow));
+}
+.capture-orb.has-art .orb-art {
+  clip-path: inset(0 0 50%);
+  animation: orb-open-upper 2.2s linear both;
+  animation-delay: inherit;
+}
+.capture-orb.has-art .orb-art.lower {
+  clip-path: inset(50% 0 0);
+  animation-name: orb-open-lower;
+}
+.capture-orb.has-art .front { opacity: 1; }
+.capture-orb.has-art .side { opacity: 0; animation-name: orb-side, orb-open-upper; }
+.capture-orb.has-art .back { opacity: 0; animation-name: orb-back, orb-open-upper; }
+.capture-orb.has-art .side.lower { animation-name: orb-side, orb-open-lower; }
+.capture-orb.has-art .back.lower { animation-name: orb-back, orb-open-lower; }
+.capture-energy {
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  background: radial-gradient(circle, white, var(--glow) 30%, transparent 70%);
+  pointer-events: none;
+  animation: capture-energy 2.2s linear both;
+  animation-delay: inherit;
+}
+.capture-orb.escaped .capture-energy { animation-name: escape-energy; }
+
+@keyframes orb-open-upper {
+  0%, 22%, 43%, 100% { transform: translateY(0); }
+  33% { transform: translateY(-18%); }
+}
+@keyframes orb-open-lower {
+  0%, 22%, 43%, 100% { transform: translateY(0); }
+  33% { transform: translateY(10%); }
+}
+@keyframes orb-side {
+  0%, 7%, 15%, 23%, 100% { opacity: 0; }
+  10%, 19% { opacity: 1; }
+}
+@keyframes orb-back {
+  0%, 10%, 19%, 100% { opacity: 0; }
+  14% { opacity: 1; }
+}
+@keyframes absorb-target {
+  0%, 22% { opacity: 1; transform: scale(1); }
+  40%, 100% { opacity: 0; transform: scale(.05); }
+}
+@keyframes capture-energy {
+  0%, 20%, 45%, 85% { opacity: 0; transform: scale(.4); }
+  31%, 94% { opacity: 1; transform: scale(2); }
+  100% { opacity: 0; transform: scale(2.7); }
+}
+@keyframes escape-energy {
+  0%, 20%, 45%, 85% { opacity: 0; transform: scale(.4); }
+  31% { opacity: 1; transform: scale(2); }
+  95% { opacity: 1; transform: scale(3); filter: brightness(2); }
+  100% { opacity: 0; transform: scale(3.5); }
+}
+
+
+.capture-orb.has-art .front { animation-name: orb-front, orb-open-upper; }
+.capture-orb.has-art .front.lower { animation-name: orb-front, orb-open-lower; }
+.capture-target.absorbing.escaped { animation-name: escape-target; }
+
+@keyframes orb-front {
+  0%, 6%, 27%, 100% { opacity: 1; }
+  10%, 19% { opacity: 0; }
+}
+@keyframes escape-target {
+  0%, 22% { opacity: 1; transform: scale(1); }
+  40%, 83% { opacity: 0; transform: scale(.05); }
+  94% { opacity: 1; transform: translate(42%, -55%) scale(.95); }
+  100% { opacity: 0; transform: translate(190%, -130%) scale(.75); }
+}
+.field.aiming { touch-action:none; cursor:grab; user-select:none }
+.field.aiming:active { cursor:grabbing }
+.field img { -webkit-user-drag:none }
+section+section .trainer { left:auto; right:1% }
+.swipe-hint {
+  position:absolute; z-index:3; bottom:.4em; left:50%; transform:translateX(-50%);
+  padding:.24em .62em; border-radius:1em; white-space:nowrap;
+  color:#182742; background:var(--gold); font-size:.85em; font-weight:800; pointer-events:none;
+}
+.capture-failed {
+  position:absolute; z-index:4; inset:0; display:grid; place-content:center; gap:.28em;
+  background:radial-gradient(ellipse,#291726ef,#1a132886 64%,transparent);
+  color:#ffdbc2; text-align:center; font-weight:750; pointer-events:none;
+}
+.capture-failed strong { font-size:1.6em; color:#ffbe9e }
+.capture-failed span { font-size:.85em }
+
+#music { font-size:.7em; padding:.22em .6em; flex:none; color:#ffe7af; background:#29334d }
+.gesture-trail { position:absolute; inset:0; width:100%; height:100%; z-index:5; pointer-events:none }
+.gesture-trail polyline { fill:none; stroke:#ffed9c; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 6px #ffc032) }
+.gesture-trail.fading { animation:fade-trail .5s ease-out both }
+@keyframes fade-trail { to { opacity:0 } }
+.drag-ball {
+  position:absolute; z-index:6; left:50%; bottom:20%; width:clamp(40px,19%,116px);
+  height:clamp(36px,31%,116px); object-fit:contain; transform:translateX(-50%);
+  pointer-events:none; filter:drop-shadow(0 0 5px #ffdd75) drop-shadow(0 0 12px #ff9e2e);
+}
+.field.aiming:not(.dragging)::after {
+  content:""; position:absolute; z-index:5; left:50%; bottom:20%; width:27%; height:15%;
+  transform:translateX(-50%); border:2px solid #ffe0a3; border-radius:50%;
+  background:#4e3088ae; box-shadow:0 0 .65em #be80ff; pointer-events:none;
+}
+.dragging .drag-ball { bottom:auto; transform:translate(-50%,-50%) }
+.swipe-hint { display:grid; gap:.08em; text-align:center; line-height:1.15; z-index:7 }
+.swipe-hint small { font-size:.77em }
+.dragging .swipe-hint { opacity:.4 }
+[data-phase="battle"] #match { background:linear-gradient(#080e227d,#14223814 47%,#080e24 86%) }
+[data-phase="battle"] #arena { padding:.4em 2%; gap:2% }
+[data-phase="battle"] section { gap:.25em; padding:0 .45em; background:none; border:0 }
+[data-phase="battle"] .feedback { align-content:center }
+.duel-field::before { content:""; position:absolute; inset:70% 18% 4%; border-radius:50%; background:radial-gradient(ellipse,var(--team),transparent 68%); opacity:.48; z-index:-1 }
+.duel-health { display:grid; grid-template-columns:1fr 1.5fr auto; align-items:center; gap:.55em; padding:0 .55em; background:#080e24df }
+.duel-health meter { width:100%; accent-color:var(--team) }
+.duel-field.attack .creature-art { animation:duel-attack .42s ease-out both }
+.duel-field.hit .creature-art { animation:duel-hit .38s ease-out both }
+section+section .duel-field { --strike-direction:-1 }
+@keyframes duel-attack { 35% { transform:translateX(calc(25% * var(--strike-direction,1))) scale(1.14); filter:brightness(1.8) drop-shadow(0 0 10px var(--team)) } }
+@keyframes duel-hit { 30% { transform:translateX(calc(-10% * var(--strike-direction,1))); filter:brightness(2.4) } }
+@media(prefers-reduced-motion:reduce) { .duel-field .creature-art { animation:none!important } }
+
+[data-phase="catch"] .capture-controls { grid-template-columns:repeat(4,minmax(0,1fr)) }
+[data-phase="catch"] section { grid-template-rows:auto minmax(0,1fr) auto auto auto auto }
+[data-phase="catch"] .match-status,
+[data-phase="battle"] .match-status {
+  display:grid; grid-template-columns:5em minmax(0,1fr) 5em;
+  gap:.35em; font-size:1.1em; text-align:center;
+}
+:is([data-phase="catch"],[data-phase="battle"]) #shared { grid-column:2 }
+:is([data-phase="catch"],[data-phase="battle"]) #phase-time { text-align:right; font-size:.78em }
+[data-action="throw"]:enabled { background:var(--gold) }
+.answers button { min-height:clamp(30px,4cqw,70px) }
