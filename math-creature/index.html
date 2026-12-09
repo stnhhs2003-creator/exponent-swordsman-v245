@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>數學精靈・幻獸捕獲大冒險</title>
-<link rel="stylesheet" href="visual.css?v=arcade-arena">
-<script src="game.js?v=arcade-arena" defer></script>
+<link rel="stylesheet" href="visual.css?v=three-arenas">
+<script src="game.js?v=three-arenas" defer></script>
 </head>
 <body>
 <main data-phase="idle">
@@ -18,6 +18,12 @@
         <option value="int">七上｜整數運算</option>
         <option value="ratio">七下｜比例式</option>
         <option value="sys">七下｜二元一次聯立方程式</option>
+      </select>
+      <label for="level">關卡</label>
+      <select id="level">
+        <option value="beginner">初階｜翡翠森林</option>
+        <option value="advanced">進階｜幽竹秘境</option>
+        <option value="challenge">挑戰｜星櫻幻境</option>
       </select>
       <button id="start">開始雙人對決</button>
     </div>
