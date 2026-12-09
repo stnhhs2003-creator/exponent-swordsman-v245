@@ -365,3 +365,6 @@ section+section .combo-5 .duel-slash { left:auto; right:13% }
   .duel-slash { display:none }
   .duel-skill,[data-phase="end"] #shared { animation:none }
 }
+
+.swipe-hint { max-width:96%; white-space:normal; }
+.swipe-hint small { overflow-wrap:anywhere; }

@@ -3,7 +3,11 @@ const beasts=[['烈焰靈狐','火',3],['碧水幼龍','水',3],['翠葉靈鹿',
 const specialMoves = {火:'烈焰爆破',水:'碧海龍捲',木:'森林之怒',雷:'天雷轟鳴',冰:'極寒風暴',光:'星辰墜落'};
 const attackColors = {火:'#ff843b',水:'#40d5ff',木:'#8ef660',雷:'#d7a5ff',冰:'#a0f3ff',光:'#ffe185'};
 const moveNames = ['','普攻','連擊','幻獸技','強化幻獸技'];
-const rates=[[60,30,10],[80,50,20],[90,70,40],[100,90,65],[100,100,100]], balls=['普通球','藍晶球','黃金球','幻紫球','星辰球'], strong={火:['木','冰'],水:['火','土'],木:['水','土'],冰:['木','雷'],雷:['水'],土:['雷','火'],光:['暗'],暗:['光']};
+// Columns are targets rated 3, 4 and 5 stars. A zero denotes an ineligible ball.
+const rates=[[64,0,0],[78,42,0],[89,60,30],[96,78,53],[100,94,78]];
+const minimumBallForStar = rates[0].map((_, star) => rates.findIndex(tier => tier[star] > 0));
+const maxAimBonus = 12;
+const balls=['普通球','藍晶球','黃金球','幻紫球','星辰球'], strong={火:['木','冰'],水:['火','土'],木:['水','土'],冰:['木','雷'],雷:['水'],土:['雷','火'],光:['暗'],暗:['光']};
 const roster = ['fire-fox','water-dragon','leaf-deer','thunder-lion','ice-wolf','star-dragon'];
 const ui = document.querySelector('main');
 const setup = document.querySelector('#setup');
@@ -55,7 +59,7 @@ const rescueWait = 20000;
 const captureAnswerWindow = 6000;
 let captureCorrect=0,captureQuestionStart=0,captureAdvanceAt=0;
 let roundId=0,teams=[],phase='idle',deadline=0,begin=0,roundQuestions,battleCorrect=0,locked=false,timer;const now=()=>performance.now();
-function start(){level=levels[levelSelect.value];ui.dataset.level=levelSelect.value;delete ui.dataset.winner;document.querySelector('#replay').hidden=true;clock.textContent='5:00';roundId++;clearInterval(timer);locked=false;captureCorrect=0;captureAdvanceAt=0;battleCorrect=0;setup.hidden=true;begin=now();deadline=begin+300000;phase='catch';roundQuestions=questionPair();captureQuestionStart=begin;teams=[0,1].map(()=>({caught:[],selected:[],answeredQuestion:0,count:0,answerTime:0,speedBonus:0,streak:0,total:0,window:now(),ball:-1,rescueUsed:false,target:level.target,combo:0,active:0,msg:'答對題目取得捕獲球',lock:0}));render();timer=setInterval(tick,100)}
+function start(){level=levels[levelSelect.value];ui.dataset.level=levelSelect.value;delete ui.dataset.winner;document.querySelector('#replay').hidden=true;clock.textContent='5:00';roundId++;clearInterval(timer);locked=false;captureCorrect=0;captureAdvanceAt=0;battleCorrect=0;setup.hidden=true;begin=now();deadline=begin+300000;phase='catch';roundQuestions=questionPair();captureQuestionStart=begin;teams=[0,1].map(()=>({caught:[],selected:[],answeredQuestion:0,count:0,answerTime:0,speedBonus:0,streak:0,total:0,window:now(),ball:-1,rescueUsed:false,target:level.target,combo:0,active:0,msg:'答對 3 題可以領球',lock:0}));render();timer=setInterval(tick,100)}
 function tick(){let elapsed=now()-begin;
 if (phase === 'catch' && elapsed < 120000) {
   if (captureAdvanceAt && now() >= captureAdvanceAt) {
@@ -63,7 +67,8 @@ if (phase === 'catch' && elapsed < 120000) {
     render();
   }
   if (elapsed >= 117800) {
-    arena.querySelectorAll('[data-action="throw"]').forEach(button => { button.disabled = true; });
+    const liveThrowButtons = arena.querySelectorAll('[data-action="throw"]:enabled');
+    if (liveThrowButtons.length) render();
   }
   arena.querySelectorAll('[data-action="claim"]').forEach(button => {
     const p = teams[Number(button.closest('section').dataset.player)];
@@ -149,9 +154,17 @@ function answerSpeedBonus(averageMs) {
   if (averageMs <= 8000) return 6;
   return averageMs <= 15000 ? 3 : 0;
 }
-function captureRate(p, aim=1) {
-  if (p.ball === 4) return 100;
-  return Math.max(5,Math.min(100,Math.round(rates[p.ball][target(p)[2]-3]*aim+p.speedBonus-level.penalty)));
+function captureRate(p, aimBonus=0) {
+  const stars = target(p)[2];
+  const base = rates[p.ball]?.[stars-3] ?? 0;
+  if (!base) return 0;
+  if (base === 100) return 100;
+  return Math.max(5,Math.min(98,base+p.speedBonus+aimBonus-level.penalty));
+}
+
+function canThrow(p) {
+  return phase === 'catch' && now()-begin < 117800 && !p.busy &&
+    p.caught.length < 6 && captureRate(p) > 0;
 }
 function canUseRescue(p) {
   const elapsed = now()-begin;
@@ -169,8 +182,8 @@ function rescue(i) {
   p.msg = '已領備用普通球，答題進度保留';
   render();
 }
-function aimQuality(p){let v=Math.abs(((now()-p.aimStart)%1800)/900-1);return v<.16?1.5:v<.4?1.25:1}
-function throwBall(i,release){let p=teams[i];if(phase!=='catch'||now()-begin>=117800||p.ball<0||p.busy||p.caught.length>=6)return;let [name,element,star]=target(p),r=captureRate(p,aimQuality(p));const round=roundId;p.busy=true;p.release=release;p.catchResult=rand(100)<r?'caught':'escaped';p.throwStart=now();const throwStarted=p.throwStart;p.msg='投球・命中・吸收中…';render();setTimeout(()=>{if(round!==roundId||p.throwStart!==throwStarted||!p.busy||phase!=='catch')return;p.msg='捕獲球晃動中…';render()},650);const settle=()=>{if(round!==roundId||p.settleCapture!==settle)return;p.settleCapture=null;p.busy=false;if(phase!=='catch')return;p.ball=-1;if(p.catchResult==='caught'){let hp=[100,120,150][star-3];p.caught.push({name,element,star,art:roster[p.target%roster.length],hp,max:hp,atk:[60,80,100][star-3],def:[50,65,80][star-3]});p.msg='捕獲成功！'+name}else {
+function aimQuality(p){let v=Math.abs(((now()-p.aimStart)%1800)/900-1);return v<.16?maxAimBonus:v<.4?6:0}
+function throwBall(i,release){let p=teams[i];if(!canThrow(p))return;let [name,element,star]=target(p),r=captureRate(p,aimQuality(p));const round=roundId;p.busy=true;p.release=release;p.catchResult=rand(100)<r?'caught':'escaped';p.throwStart=now();const throwStarted=p.throwStart;p.msg='投球・命中・吸收中…';render();setTimeout(()=>{if(round!==roundId||p.throwStart!==throwStarted||!p.busy||phase!=='catch')return;p.msg='捕獲球晃動中…';render()},650);const settle=()=>{if(round!==roundId||p.settleCapture!==settle)return;p.settleCapture=null;p.busy=false;if(phase!=='catch')return;p.ball=-1;if(p.catchResult==='caught'){let hp=[100,120,150][star-3];p.caught.push({name,element,star,art:roster[p.target%roster.length],hp,max:hp,atk:[60,80,100][star-3],def:[50,65,80][star-3]});p.msg='捕獲成功！'+name}else {
   p.msg=name+'掙脫逃跑！';
   const failure = {name,rate:r};
   p.failure = failure;
@@ -181,7 +194,15 @@ function throwBall(i,release){let p=teams[i];if(phase!=='catch'||now()-begin>=11
     }
   },1500);
 }p.target++;render()};p.settleCapture=settle;setTimeout(settle,2200)}
-function next(i){if(phase==='catch'&&now()-begin<120000&&!teams[i].busy&&teams[i].ball<0){teams[i].failure=null;teams[i].target++;render()}}
+function next(i) {
+  const p = teams[i];
+  if (phase !== 'catch' || now()-begin >= 120000 || p.busy ||
+      [...swipes.values()].some(swipe => swipe.player === i)) return;
+  p.failure = null;
+  p.target++;
+  if (p.ball >= 0) p.aimStart = now();
+  render();
+}
 function toggle(i,j){if(phase!=='team'||now()-begin>=135000)return;let p=teams[i],b=p.caught[j];if(p.selected.includes(b))p.selected=p.selected.filter(x=>x!==b);else if(p.selected.length<3)p.selected.push(b);render()}
 function check(){if(teams.some(p=>p.active>=p.selected.length)){locked=true;shared.textContent='戰鬥結束，等待頒獎倒數';return true}return false}
 function finish(){phase='end';locked=true;let score=p=>[p.selected.filter(b=>b.hp>0).length,p.selected.reduce((s,b)=>s+b.hp/b.max,0)];let a=score(teams[0]),b=score(teams[1]),d=a[0]-b[0]||a[1]-b[1]||teams[0].total-teams[1].total;ui.dataset.winner=d===0?'draw':d>0?'blue':'red';shared.textContent=d===0?'擂台平手！':(d>0?'藍隊':'紅隊')+' 勝利！';render()}
@@ -204,14 +225,26 @@ function captureField(p, i) {
   const elapsed = p.busy ? Math.max(0,now()-p.throwStart) : 0;
   const flight = p.release ? '--launch-x:'+p.release.x+'px;--launch-y:'+p.release.y+'px;' : '';
   const trail = p.release && p.busy ? '<svg class="gesture-trail fading" viewBox="0 0 '+p.release.width+' '+p.release.height+'"><polyline points="'+p.release.path+'"/></svg>' : '';
+  const ready = canThrow(p);
   const effect = p.busy
     ? '<span class="capture-orb has-art tier-'+p.ball+' '+p.catchResult+'" style="'+flight+'animation-delay:-'+elapsed+'ms">'+orbArt(p.ball)+'<span class="capture-energy"></span></span>'
-    : p.ball >= 0 ? '<span class="aim-ring" style="animation-delay:-'+((now()-p.aimStart)%1800)+'ms"></span>' : '';
+    : ready ? '<span class="aim-ring" style="animation-delay:-'+((now()-p.aimStart)%1800)+'ms"></span>' : '';
   const player = '<img class="trainer" src="assets/characters/'+(i === 0 ? 'xingyu.webp" alt="星宇' : 'miyan.webp" alt="米妍')+'">';
-  const ready = p.ball >= 0 && !p.busy;
-  const hint = ready ? '<div class="swipe-hint"><strong>球已就緒　↑ 往上滑投球</strong><small>'+balls[p.ball]+'｜基礎捕獲率 '+captureRate(p)+'%'+(p.speedBonus?'（快答 +'+p.speedBonus+' 點）':'')+'</small></div>' : '';
+  const hasBall = p.ball >= 0 && !p.busy;
+  const low = captureRate(p);
+  const high = captureRate(p,maxAimBonus);
+  const chance = low === high ? low+'%' : low+'–'+high+'%';
+  const minimumBall = balls[minimumBallForStar[target(p)[2]-3]];
+  let hint = '';
+  if (hasBall) {
+    hint = ready
+      ? '<div class="swipe-hint"><strong>↑ 往上滑或按投球</strong><small>'+balls[p.ball]+'｜成功率 '+chance+'</small></div>'
+      : low === 0
+        ? '<div class="swipe-hint"><strong>需要'+minimumBall+'以上</strong><small>可換目標，手上的球會保留</small></div>'
+        : '<div class="swipe-hint"><strong>投球時間已到</strong></div>';
+  }
   const failure = p.failure ? '<div class="capture-failed" role="status"><strong>捕獲失敗</strong><span>'+p.failure.name+'逃走了｜本次成功率 '+p.failure.rate+'%</span></div>' : '';
-  const rig = ready ? '<svg class="gesture-trail" aria-hidden="true"><polyline/></svg><img class="drag-ball" src="'+orbAssets[p.ball][0]+'" alt="'+balls[p.ball]+'">' : '';
+  const rig = hasBall ? '<svg class="gesture-trail" aria-hidden="true"><polyline/></svg><img class="drag-ball" src="'+orbAssets[p.ball][0]+'" alt="'+balls[p.ball]+'">' : '';
   return '<div class="field'+(ready ? ' aiming' : '')+'">'+player+hint+failure+rig+trail+'<div class="capture-target'+(p.busy ? ' absorbing '+p.catchResult : '')+'" style="--throw-delay:-'+elapsed+'ms">'+creatureArt(key)+'</div>'+effect+'</div>';
 }
 
@@ -225,12 +258,13 @@ function playerPanel(p,i,ended) {
   let content;
   if (phase === 'catch') {
     const canClaim = now()-begin < 117800 && p.count >= 3 && p.ball < 0 && !p.busy && p.caught.length < 6;
-    content = captureField(p,i)+'<div class="target-info">'+name+' <span>'+ '★'.repeat(stars)+'</span></div>'+
+    const requirement = stars > 3 ? ' <small>｜'+balls[minimumBallForStar[stars-3]]+'起</small>' : '';
+    content = captureField(p,i)+'<div class="target-info">'+name+' <span>'+ '★'.repeat(stars)+'</span>'+requirement+'</div>'+
       answers+
-      '<div class="capture-controls"><button data-action="next" '+(p.ball>=0?'disabled':'')+'>換目標</button>'+
+      '<div class="capture-controls"><button data-action="next" '+(p.busy?'disabled':'')+'>換目標</button>'+
       '<button data-action="claim" '+(canClaim?'':'disabled')+'>領球 '+p.count+'/3</button>'+
        '<button data-action="rescue" '+(canUseRescue(p)?'':'disabled')+'>'+(p.rescueUsed?'備用球已用':'備用普通球')+'</button>'+
-      '<button data-action="throw" '+(p.ball>=0&&!p.busy&&now()-begin<117800?'':'disabled')+'>投球</button></div>';
+      '<button data-action="throw" '+(canThrow(p)?'':'disabled')+'>投球</button></div>';
   } else if (phase === 'team') {
     content = '<div class="team-grid">'+p.caught.map((beast,j) =>
       '<button data-action="toggle" data-value="'+j+'" aria-pressed="'+p.selected.includes(beast)+'">'+creatureArt(beast.art)+beast.name+' ★'+beast.star+'</button>').join('')+
