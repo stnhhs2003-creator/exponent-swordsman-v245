@@ -207,3 +207,9 @@ section+section .duel-field { --strike-direction:-1 }
 @keyframes duel-attack { 35% { transform:translateX(calc(25% * var(--strike-direction,1))) scale(1.14); filter:brightness(1.8) drop-shadow(0 0 10px var(--team)) } }
 @keyframes duel-hit { 30% { transform:translateX(calc(-10% * var(--strike-direction,1))); filter:brightness(2.4) } }
 @media(prefers-reduced-motion:reduce) { .duel-field .creature-art { animation:none!important } }
+
+[data-phase="catch"] .capture-controls { grid-template-columns:repeat(4,minmax(0,1fr)) }
+[data-phase="catch"] section { grid-template-rows:auto minmax(0,1fr) auto auto auto auto }
+[data-phase="catch"] .match-status { font-size:1.1em }
+[data-action="throw"]:enabled { background:var(--gold) }
+.answers button { min-height:clamp(30px,4cqw,70px) }
