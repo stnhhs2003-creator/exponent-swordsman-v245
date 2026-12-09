@@ -182,7 +182,7 @@ function startBattle() {
 function answer(i,n,id){if(phase!=='catch'&&phase!=='battle')return;const q=roundQuestions[i];if(id!==q.id)return;if(phase==='catch'&&now()-begin>=120000||phase==='battle'&&now()-begin>=285000)return;let p=teams[i];if(phase==='catch'){answerCapture(i,n)}else if(phase==='battle'&&!locked&&now()>=p.lock){if(n!==q.x){p.combo=0;p.lock=now()+2000;p.msg='答錯，暫停2秒';render();return}locked=true;p.total++;battleCorrect++;p.combo=Math.min(5,p.combo+1);let enemy=teams[1-i];enemy.combo=0;let a=p.selected[p.active],d=enemy.selected[enemy.active];if(!a||!d){locked=false;return}let m=strong[a.element].includes(d.element)?1.5:strong[d.element].includes(a.element)?.75:1;let dmg=Math.round(a.atk*100/(100+d.def)*m*[0,1,1.2,1.5,1.8,2.2][p.combo]*.45);d.hp=Math.max(0,d.hp-dmg);p.strike='attack';enemy.strike='hit';enemy.damage=dmg;p.attackName=moveNames[p.combo]||specialMoves[a.element];p.msg=p.attackName+'｜傷害 '+dmg;enemy.hitTarget=d;if(!d.hp)enemy.active++;playStrike(p.combo);render();if(check())return;const round=roundId;setTimeout(()=>{if(round===roundId&&phase==='battle'&&now()-begin<285000&&!check()){teams.forEach(team=>team.strike='');setBattleQuestion();locked=false;render()}},strikeDuration)}}
 function orbTier(streak,elapsed){return elapsed>30000?0:streak>=6?4:streak>=5?3:streak>=4?2:streak>=3?1:0;}
 function claimLabel(p,time){return '領球 '+p.count+'/3'+(p.count>=3?' · '+balls[orbTier(p.streak,time-p.window)]: '');}
-function claim(i){let p=teams[i];if(phase!=='catch'||now()-begin>=117800||p.count<3||p.ball>=0||p.caught.length>=6)return;p.failure=null;p.aimStart=now();p.ball=orbTier(p.streak,now()-p.window);p.speedBonus=answerSpeedBonus(p.answerTime/p.count);p.count=0;p.answerTime=0;p.streak=0;p.window=now();p.msg='取得'+balls[p.ball];render()}
+function claim(i){let p=teams[i];if(phase!=='catch'||now()-begin>=117800||p.count<3||p.ball>=0||p.busy||p.caught.length>=6)return;p.failure=null;p.aimStart=now();p.ball=orbTier(p.streak,now()-p.window);p.speedBonus=answerSpeedBonus(p.answerTime/p.count);p.count=0;p.answerTime=0;p.streak=0;p.window=now();p.msg='取得'+balls[p.ball];render()}
 function answerSpeedBonus(averageMs) {
   if (averageMs <= 4000) return 12;
   if (averageMs <= 8000) return 6;
@@ -239,7 +239,7 @@ function next(i) {
 }
 function toggle(i,j){if(phase!=='team'||now()-begin>=arenaStart)return;let p=teams[i],b=p.caught[j];if(p.selected.includes(b))p.selected=p.selected.filter(x=>x!==b);else if(p.selected.length<3)p.selected.push(b);render()}
 function check(){if(teams.some(p=>p.active>=p.selected.length)){locked=true;shared.textContent='戰鬥結束，等待頒獎倒數';return true}return false}
-function finish(){phase='end';locked=true;let score=p=>[p.selected.filter(b=>b.hp>0).length,p.selected.reduce((s,b)=>s+b.hp/b.max,0)];let a=score(teams[0]),b=score(teams[1]),d=a[0]-b[0]||a[1]-b[1]||teams[0].total-teams[1].total;ui.dataset.winner=d===0?'draw':d>0?'blue':'red';shared.textContent=d===0?'擂台平手！':(d>0?'藍隊':'紅隊')+' 勝利！';render()}
+function finish(){phase='end';locked=true;let score=p=>[p.selected.filter(b=>b.hp>0).length,p.selected.reduce((s,b)=>s+b.hp/b.max,0)];let a=score(teams[0]),b=score(teams[1]),d=a[0]-b[0]||a[1]-b[1]||teams[0].total-teams[1].total;ui.dataset.winner=d===0?'draw':d>0?'blue':'red';shared.textContent=d===0?'擂台平手！':(d>0?'藍隊':'紅隊')+' 勝利！';render();playAward(d===0)}
 
 const orbAssets = Array.from({length:5}, (_,tier) =>
   ['front','side','back'].map(view => 'assets/orbs/orb-'+tier+'-'+view+'.webp'));
@@ -463,7 +463,7 @@ function playNote(midi,length,volume,type,delay=0) {
 }
 function musicPulse() {
   const mode=ui.dataset.phase;
-  if (mode==='idle'||!musicOn||document.hidden||audio.state!=='running') return;
+  if (mode==='idle'||mode==='end'||!musicOn||document.hidden||audio.state!=='running') return;
   const combat=mode==='battle', theme=combat?battleTheme:forestTheme;
   const note=theme[musicBeat%theme.length];
   playNote(note,.29,combat?.14:.12,'triangle');
@@ -480,6 +480,12 @@ function playBattleIntro() {
   playNote(57,.22,.14,'triangle');
   playNote(64,.24,.14,'triangle',.14);
   playNote(69,.42,.17,'triangle',.28);
+}
+
+function playAward(draw) {
+  if (!musicOn || audio?.state !== 'running') return;
+  const notes = draw ? [60,64,67,64,60] : [60,64,67,72,76,79,84];
+  notes.forEach((note,i) => playNote(note,i===notes.length-1?.85:.24,.14,'triangle',i*.18));
 }
 
 function playStrike(combo) {
