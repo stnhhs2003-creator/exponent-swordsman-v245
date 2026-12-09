@@ -177,8 +177,19 @@ section+section .trainer { left:auto; right:1% }
 .gesture-trail polyline { fill:none; stroke:#ffed9c; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 6px #ffc032) }
 .gesture-trail.fading { animation:fade-trail .5s ease-out both }
 @keyframes fade-trail { to { opacity:0 } }
-.drag-ball { display:none; position:absolute; z-index:6; width:15%; min-width:26px; transform:translate(-50%,-50%); pointer-events:none; filter:drop-shadow(0 0 9px #ffc532) }
-.dragging .drag-ball { display:block }
+.drag-ball {
+  position:absolute; z-index:6; left:50%; bottom:20%; width:clamp(40px,19%,116px);
+  height:clamp(36px,31%,116px); object-fit:contain; transform:translateX(-50%);
+  pointer-events:none; filter:drop-shadow(0 0 5px #ffdd75) drop-shadow(0 0 12px #ff9e2e);
+}
+.field.aiming:not(.dragging)::after {
+  content:""; position:absolute; z-index:5; left:50%; bottom:20%; width:27%; height:15%;
+  transform:translateX(-50%); border:2px solid #ffe0a3; border-radius:50%;
+  background:#4e3088ae; box-shadow:0 0 .65em #be80ff; pointer-events:none;
+}
+.dragging .drag-ball { bottom:auto; transform:translate(-50%,-50%) }
+.swipe-hint { display:grid; gap:.08em; text-align:center; line-height:1.15; z-index:7 }
+.swipe-hint small { font-size:.77em }
 .dragging .swipe-hint { opacity:.4 }
 [data-phase="battle"] #match { grid-template-rows:1fr; background:linear-gradient(#080e227d,#14223814 47%,#080e24 86%) }
 [data-phase="battle"] #arena { padding:.4em 2%; gap:2% }
