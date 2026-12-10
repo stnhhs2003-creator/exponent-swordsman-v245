@@ -73,6 +73,10 @@ h2{font-size:clamp(24px,6cqw,72px);margin:0;color:#ffce72}
   box-shadow:0 .18em .55em #051628b0;
 }
 .target.marked{outline:4px solid var(--mark);outline-offset:-4px}
+.impact-ring{border:4px solid var(--mark);border-radius:50%;box-shadow:0 0 .45em var(--mark);z-index:3}
+.field.range .cut-label,.field.holes .cut-label{z-index:4}
+.field.holes .mole.marked .mole-face{filter:brightness(1.25)}
+@media(min-width:900px) and (orientation:landscape){.feedback{font-size:clamp(17px,1.5cqw,28px);padding:.12em .25em}}
 .field.holes{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
   gap:clamp(4px,1cqw,18px);padding:clamp(5px,1.2cqw,23px);
@@ -586,11 +590,36 @@ function showResults() {
   $('start').focus();
 }
 
-function score(team, delta, message) {
-  team.score = Math.max(0, team.score + delta);
-  team.total.textContent = team.score + ' 分';
-  team.feedback.textContent = message;
-  if (sfxOn) tone(delta > 0 ? 784 : 155,.15,.07);
+function scoreImpact(team, button, correct, wrongMessage) {
+  const oldScore=team.score;
+  team.score=Math.max(0,oldScore+(correct?10:-3));
+  const difference=team.score-oldScore;
+  const text=difference>0?' +'+difference:difference<0?' −'+Math.abs(difference):'（目前 0 分）';
+  team.total.textContent=team.score+' 分';
+  team.feedback.textContent=(correct?'命中！':wrongMessage)+text;
+  if(sfxOn) {
+    tone(correct?784:155,.15,.07);
+    if(correct) tone(1047,.14,.035,'sine',effectsBus,.07);
+  }
+  const color=correct?'#b9ff99':'#ff9988';
+  button.classList.add('marked');
+  button.style.setProperty('--mark',color);
+  const area=team.field.getBoundingClientRect(), rect=button.getBoundingClientRect();
+  const x=rect.left+rect.width/2-area.left;
+  const y=Math.max(0,rect.top-area.top);
+  if(!reducedMotion.matches) {
+    const size=Math.min(rect.width,rect.height);
+    const ring=effect(team.field,'impact-ring',x,rect.top+rect.height/2-area.top,[
+      {transform:'translate(-50%,-50%) scale(.62)',opacity:.9},
+      {transform:'translate(-50%,-50%) scale(1.2)',opacity:0}
+    ],340,{width:size+'px',height:size+'px'});
+    ring.style.setProperty('--mark',color);
+  }
+  const label=effect(team.field,'cut-label'+(correct?'':' wrong'),x,y,[
+    {transform:'translate(-50%,0)',opacity:1},
+    {transform:'translate(-50%,-22px)',opacity:0}
+  ],540);
+  label.textContent=difference===0?'0':text.trim();
 }
 
 function bindTap(button, action) {
@@ -605,13 +634,31 @@ function bindTap(button, action) {
   };
 }
 
+const targetWaveTime = 6100;
+function targetTrack(index, fast) {
+  const centerX=index%2 ? 75 : 25, centerY=index<2 ? 27 : 73;
+  const points=[{at:0,x:centerX,y:centerY}];
+  let at=0, direction=pick(2)?1:-1;
+  while(at<targetWaveTime) {
+    const horizontal=integer(7,13)*direction;
+    const vertical=integer(3,9)*(pick(2)?1:-1);
+    at+=fast?integer(490,650):integer(690,1100);
+    points.push({at,x:centerX+horizontal,y:centerY+vertical});
+    direction*=-1;
+  }
+  return {centerX,centerY,points};
+}
+
 function showTargets(team, now) {
-  const token=gameToken, q=getQuestion(team.nextQuestion++);
+  const token=gameToken, wave=team.nextQuestion++, q=getQuestion(wave);
+  const fast=wave%3===2;
+  q.tracks ||= q.choices.map((_,index)=>targetTrack(index,fast));
   let hit=false;
   team.field.className='field range';
   team.problem.textContent=q.text;
+  team.feedback.textContent=fast?'加速波：看準再點！':stages[1].hint;
   team.waveAt=now;
-  team.nextAt=now+6100;
+  team.nextAt=now+targetWaveTime;
   team.targets=q.choices.map((choice,index)=>{
     const button=document.createElement('button');
     button.className='target';
@@ -619,34 +666,52 @@ function showTargets(team, now) {
     bindTap(button,()=>{
       if (!frame || token!==gameToken || hit || performance.now()>=deadline) return;
       hit=true;
-      score(team,choice.correct?10:-3,choice.correct?'命中！ +10':'點錯 −3');
-      button.classList.add('marked');
-      button.style.setProperty('--mark',choice.correct?'#b9ff99':'#ff8a78');
+      scoreImpact(team,button,choice.correct,'點錯！');
       team.nextAt=performance.now()+650;
     });
-    return {button,index};
+    return {button,track:q.tracks[index]};
   });
   team.field.replaceChildren(...team.targets.map(target=>target.button));
   moveTargets(team,now);
 }
 
 function moveTargets(team, now) {
-  const t=(now-team.waveAt)/1000;
-  for (const {button,index} of team.targets) {
-    const phase=index*1.31;
-    const amplitude=reducedMotion.matches?3:10;
-    const x=(index%2 ? 75 : 25)+Math.sin(t*1.4+phase)*amplitude;
-    const y=(index<2 ? 27 : 73)+Math.cos(t*1.25+phase)*amplitude*.72;
+  const elapsed=Math.max(0,now-team.waveAt);
+  const scale=reducedMotion.matches?.28:1;
+  for (const {button,track} of team.targets) {
+    if(button.classList.contains('marked')) continue;
+    const {centerX,centerY,points}=track;
+    const right=points.findIndex(point=>point.at>elapsed);
+    const end=right<0 ? points.length-1 : right;
+    const from=points[end-1], to=points[end];
+    const fraction=Math.min(1,(elapsed-from.at)/(to.at-from.at));
+    const ease=fraction*fraction*(3-2*fraction);
+    const x=centerX+(from.x+(to.x-from.x)*ease-centerX)*scale;
+    const y=centerY+(from.y+(to.y-from.y)*ease-centerY)*scale;
     button.style.setProperty('--x',x+'%');
     button.style.setProperty('--y',y+'%');
   }
 }
+function molePattern(count, fast) {
+  const holes=Array.from({length:count},(_,index)=>index);
+  for(let i=holes.length-1;i>0;i--){
+    const swap=pick(i+1);
+    [holes[i],holes[swap]]=[holes[swap],holes[i]];
+  }
+  return holes.map(order=>{
+    const riseAt=430+order*230+integer(0,135);
+    return {riseAt,hideAt:riseAt+(fast?integer(1950,2600):integer(2600,3400))};
+  });
+}
 
 function showMoles(team, now) {
-  const token=gameToken, q=getQuestion(team.nextQuestion++);
+  const token=gameToken, wave=team.nextQuestion++, q=getQuestion(wave);
+  const fast=wave%3===2;
+  q.pattern ||= molePattern(q.choices.length,fast);
   let hit=false;
   team.field.className='field holes';
   team.problem.textContent=q.text;
+  team.feedback.textContent=fast?'短出沒：趁地鼠探頭！':stages[2].hint;
   team.waveAt=now;
   team.nextAt=now+5550;
   team.moles=q.choices.map((choice,index)=>{
@@ -663,14 +728,12 @@ function showMoles(team, now) {
     label.textContent=choice.label;
     button.append(face,label);
     slot.append(button);
-    const riseAt=580+index*220, hideAt=4240+index*220;
+    const {riseAt,hideAt}=q.pattern[index];
     bindTap(button,()=>{
       const elapsed=performance.now()-team.waveAt;
       if (!frame || token!==gameToken || hit || elapsed<riseAt || elapsed>=hideAt || performance.now()>=deadline) return;
       hit=true;
-      score(team,choice.correct?10:-3,choice.correct?'打中！ +10':'打錯 −3');
-      button.classList.add('marked');
-      button.style.setProperty('--mark',choice.correct?'#beff8d':'#ff8d75');
+      scoreImpact(team,button,choice.correct,'打錯！');
       team.nextAt=performance.now()+600;
     });
     return {slot,button,riseAt,hideAt};
