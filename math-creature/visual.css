@@ -1,9 +1,12 @@
 :root { color-scheme:dark; font-family:system-ui,"Microsoft JhengHei",sans-serif; --gold:#ffe29a }
 * { box-sizing:border-box }
-body { margin:0; min-height:100dvh; display:grid; place-items:center; background:#080d1b; color:#fff }
+body {
+  --safe-top:max(6px, env(safe-area-inset-top)); --safe-right:max(8px, env(safe-area-inset-right));
+  --safe-bottom:max(6px, env(safe-area-inset-bottom)); --safe-left:max(8px, env(safe-area-inset-left));
+  margin:0; min-height:100dvh; padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); display:grid; place-items:center; background:#080d1b; color:#fff }
 [hidden] { display:none!important }
 main {
-  position:relative; isolation:isolate; width:min(100vw, calc(100dvh * 16 / 9)); aspect-ratio:16 / 9;
+  position:relative; isolation:isolate; width:min(100%, calc((100dvh - var(--safe-top) - var(--safe-bottom)) * 16 / 9)); aspect-ratio:16 / 9;
   display:grid; grid-template-rows:8% 1fr; overflow:hidden; container-type:inline-size;
   background:#132d37 url("assets/scenes/forest.webp?v=emerald-scenes") center center / cover no-repeat;
   font-size:clamp(10px, 1.55cqw, 23px);
@@ -298,7 +301,7 @@ main[data-level="challenge"]:not([data-phase="battle"]):not([data-phase="end"]) 
 [data-phase="battle"] .match-status:not(:has(#shared.paired)) { font-size:clamp(12px,2.05cqw,64px) }
 .duel-field { --facing:-1; --strike-direction:1; }
 section+section .duel-field { --facing:1; --strike-direction:-1 }
-.duel-field .creature-art { width:82%; max-width:100%; transform:scaleX(var(--facing)); }
+.duel-field .creature-art { width:74%; height:88%; max-width:100%; transform:scaleX(var(--facing)); }
 @keyframes duel-attack {
   42% { transform:translateX(calc(23% * var(--strike-direction))) scaleX(var(--facing)) scale(1.11); filter:brightness(1.32) drop-shadow(0 0 .7em var(--skill-color)); }
 }
@@ -422,7 +425,7 @@ section+section .combo-5 .duel-slash { left:auto; right:13% }
 @keyframes duel-lunge {
   0%,100% { transform:scaleX(var(--facing)); }
   23% { transform:translateX(calc(-8% * var(--strike-direction))) translateY(4%) scaleX(var(--facing)) scale(.92); }
-  48% { transform:translateX(calc(23% * var(--strike-direction))) translateY(-6%) scaleX(var(--facing)) scale(1.13);
+  48% { transform:translateX(calc(13% * var(--strike-direction))) translateY(-3%) scaleX(var(--facing)) scale(1.13);
     filter:brightness(1.24) drop-shadow(0 0 .65em var(--skill-color)); }
   67% { transform:translateX(calc(12% * var(--strike-direction))) scaleX(var(--facing)) scale(1.05); }
 }
@@ -525,4 +528,13 @@ section+section .combo-5 .duel-slash { left:auto; right:13% }
 @media(prefers-reduced-motion:reduce) {
   .duel-knockout { animation:none }
   .duel-exit-light { display:none }
+}
+
+@media (max-width:540px) and (orientation:portrait) {
+  .answers button { min-height:25px; font-size:13px; }
+  [data-phase="battle"] .answers { padding:.12em .18em .2em; }
+  .duel-creature-label { font-size:9px; }
+  .match-status:has(#shared.paired) { grid-template-columns:minmax(0,1fr) 3.3em minmax(0,1fr); }
+  [data-phase="catch"] .capture-controls button { padding:.22em .18em; }
+  .swipe-hint { font-size:.72em; }
 }
