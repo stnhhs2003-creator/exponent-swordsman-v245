@@ -59,18 +59,59 @@ h2{font-size:clamp(24px,6cqw,72px);margin:0;color:#ffce72}
 #results[hidden],#options[hidden],#back[hidden]{display:none}
 #back{color:#ffdb8c;align-self:center;padding:.4em}
 #phaseLabel{color:#ffdb8c}
-.field.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(4px,.75cqw,15px);padding:clamp(5px,1.25cqw,24px);align-items:stretch}
-.field.holes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:clamp(5px,1cqw,20px);padding:clamp(5px,1.25cqw,24px)}
-.tile,.mole{font-size:clamp(12px,2.2cqw,40px);padding:.15em;min-width:0;min-height:0;touch-action:manipulation}
-.tile{background:linear-gradient(140deg,#416a62,#253a40);border:2px solid #83ac98;overflow-wrap:anywhere}
-.tile.open{background:#fff0bb;color:#17221b;border-color:#ffdb8c}
-.tile.matched{background:#366845;color:#ebffd5;border-color:#96cf80}
-.mole{color:#fff4d1;background:radial-gradient(ellipse at 50% 80%,#543421 15%,#8b5735 37%,#35543b 39%,#253728 75%);border:2px solid #8dc485;font-weight:900}
-.mole.pop{animation:mole-pop .24s ease-out}
-@keyframes mole-pop{from{transform:translateY(8%) scale(.93);opacity:.55}to{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){.mole.pop{animation:none}}
-@media(orientation:portrait){.tile,.mole{font-size:clamp(12px,3.45cqw,24px)}}
-
+.field.range{
+  background:linear-gradient(180deg,#172b44,#203b53);
+  background-image:repeating-linear-gradient(0deg,#c6e7ff0b 0 1px,transparent 1px 32px),linear-gradient(170deg,#152943,#23465a);
+}
+.target{
+  position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);
+  width:clamp(45px,18%,175px);aspect-ratio:1;display:grid;place-items:center;
+  border:2px solid #b9edff;border-radius:50%;padding:0;
+  background:radial-gradient(circle,#325997 0 38%,#244779 39% 49%,#6ca7ce 50% 57%,#254672 58% 74%,#4382ad 75% 100%);
+  color:#fff9da;text-shadow:0 2px 3px #001a32;
+  font-size:clamp(16px,2.65cqw,50px);font-weight:1000;
+  box-shadow:0 .18em .55em #051628b0;
+}
+.target.marked{outline:4px solid var(--mark);outline-offset:-4px}
+.field.holes{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));
+  gap:clamp(4px,1cqw,18px);padding:clamp(5px,1.2cqw,23px);
+  background:radial-gradient(ellipse at 24% 12%,#eff6a227,transparent 52%),repeating-linear-gradient(117deg,#f0f4af05 0 2px,transparent 2px 15px),linear-gradient(160deg,#33694b,#1e493c 63%,#163b31);
+}
+.team:nth-child(2) .field.holes{background:radial-gradient(ellipse at 75% 18%,#ffe29526,transparent 55%),repeating-linear-gradient(117deg,#f0f4af05 0 2px,transparent 2px 15px),linear-gradient(160deg,#6b7840,#3e5533 65%,#31452d)}
+.burrow{position:relative;display:grid;place-items:center;min-width:0;min-height:0;isolation:isolate;overflow:hidden}
+.burrow::before{
+  content:'';position:absolute;left:10%;right:10%;height:23%;bottom:12%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 48%,#251b20 0 46%,#563a28 47% 59%,#926142 62% 69%,#594735 72%);
+  box-shadow:0 .35em .7em #14251f99;
+}
+.mole{
+  position:absolute;left:50%;bottom:22%;transform:translate(-50%,85%) scale(.92);
+  display:grid;place-items:center;width:min(72%,21vh);height:68%;padding:0;
+  min-width:0;min-height:0;border:0;background:none;opacity:0;
+  color:#241913;font-size:clamp(14px,2.4cqw,44px);font-weight:1000;
+  transition:transform .26s cubic-bezier(.2,.72,.27,1.21), opacity .16s;touch-action:manipulation;
+}
+.mole.up{transform:translate(-50%,0) scale(1);opacity:1}
+.mole:disabled{pointer-events:none}
+.mole-face{
+  position:absolute;bottom:7%;left:8%;right:8%;height:87%;
+  border:2px solid #432919;border-radius:48% 49% 41% 42%;
+  background:radial-gradient(ellipse at 31% 39%,#342225 0 5%,transparent 6%),radial-gradient(ellipse at 69% 39%,#342225 0 5%,transparent 6%),radial-gradient(ellipse at 27% 23%,#e1a771,transparent 54%),linear-gradient(155deg,#bd8255,#845237 75%);
+  box-shadow:inset 0 -.12em .15em #4e2f22,0 .14em .22em #1b251f9e;
+}
+.mole-face::after{
+  content:'';position:absolute;top:45%;width:43%;height:31%;left:29%;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 29%,#70363a 0 23%,transparent 25%),#f1c796;
+}
+.mole-number{
+  display:grid;place-items:center;position:absolute;bottom:0;min-width:72%;min-height:30%;
+  padding:.06em .34em;border:2px solid #724d30;border-radius:.24em;background:#ffebae;
+  color:#3e2318;box-shadow:0 .12em #3d2b20;white-space:nowrap;
+}
+.mole.marked .mole-number{outline:4px solid var(--mark)}
+@media(prefers-reduced-motion:reduce){.mole{transition:none}}
+@media(orientation:portrait){.mole,.target{font-size:clamp(14px,4.2cqw,27px)}}
 #confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
 #confetti i{position:absolute;top:-12px;width:8px;height:14px;background:var(--color);animation:confetti 2.4s var(--delay) ease-in both}
 @keyframes confetti{to{top:105%;transform:translateX(var(--drift)) rotate(620deg)}}
@@ -102,8 +143,7 @@ body.lobby .lobby-lineup{display:grid}
 .lineup-art::before,.lineup-art::after{content:'';position:absolute}
 .art-fruit::before{width:1.55em;height:1.45em;border-radius:50% 48% 44% 46%;background:radial-gradient(ellipse at 28% 23%,#ffba89,transparent 39%),linear-gradient(140deg,#ed7755,#a82755);box-shadow:0 .12em .5em #0b1327b0;transform:rotate(-22deg)}
 .art-fruit::after{width:2em;height:.12em;background:#fff7c6;transform:rotate(-27deg);box-shadow:0 0 .32em #ffbc74}
-.art-cards::before,.art-cards::after{width:.82em;height:1.15em;border:2px solid #a9ddff;border-radius:.13em;background:#2c5885;transform:translateX(-.22em) rotate(-21deg)}
-.art-cards::after{content:'?';display:grid;place-items:center;background:#c4e8ff;color:#1a3c62;transform:translateX(.28em) rotate(15deg)}
+.art-target::before{width:1.48em;height:1.48em;border-radius:50%;background:radial-gradient(circle,#f1fbff 0 18%,#3879b0 19% 35%,#c4e8ff 36% 54%,#376b9e 55% 70%,transparent 71%);box-shadow:0 .15em .4em #0c1326a8}
 .art-mole::before{width:1.82em;height:.43em;border-radius:50%;background:#11182a;bottom:.27em}
 .art-mole::after{content:'•ᴗ•';display:grid;place-items:center;width:1.45em;height:1.28em;border-radius:50% 49% 34% 39%;background:#d88f57;color:#3b2426;top:.25em;font-weight:1000;letter-spacing:.01em}
 #menu select:focus-visible,#menu a:focus-visible{outline:3px solid #ffcb61;outline-offset:3px}
@@ -126,7 +166,7 @@ body.lobby .lobby-lineup{display:grid}
 </head>
 <body class="lobby">
 <main>
-<header><h1>數學對決・三關擂台</h1><strong id="phaseLabel">三關對決</strong><strong id="time">60 秒</strong><div>
+<header><h1>數學對決・三關擂台</h1><strong id="phaseLabel">三關對決</strong><strong id="time">90 秒</strong><div>
 <button id="music" aria-pressed="true">配樂：開</button>
 <button id="sfx" aria-pressed="true">音效：開</button>
 <button id="settings">設定</button>
@@ -144,7 +184,7 @@ body.lobby .lobby-lineup{display:grid}
 </div>
 <ol class="lobby-lineup" aria-label="三關順序">
 <li style="--ink:#ffae8a"><span class="lineup-number" aria-hidden="true">01</span><span>切水果</span><span class="lineup-art art-fruit" aria-hidden="true"></span></li>
-<li style="--ink:#a9ddff"><span class="lineup-number" aria-hidden="true">02</span><span>翻牌</span><span class="lineup-art art-cards" aria-hidden="true"></span></li>
+<li style="--ink:#a9ddff"><span class="lineup-number" aria-hidden="true">02</span><span>移動靶</span><span class="lineup-art art-target" aria-hidden="true"></span></li>
 <li style="--ink:#ffcd88"><span class="lineup-number" aria-hidden="true">03</span><span>打地鼠</span><span class="lineup-art art-mole" aria-hidden="true"></span></li>
 </ol></div></section>
 </main>
@@ -156,18 +196,20 @@ const juice = ['#ff886a','#ffd16e','#dfa6ff','#ff647b','#e8ff98','#ffa0ba'];
 const fruitCount = 6;
 const pick = n => Math.floor(Math.random() * n);
 const stages = [
-  {name:'切水果',seconds:60,hint:'滑刀切過正確答案。切對 +10，切錯 −3。'},
-  {name:'翻牌',seconds:45,hint:'翻一張題目和一張答案配對，每對 +10。'},
+  {name:'切水果',seconds:90,hint:'滑刀切過正確答案。切對 +10，切錯 −3。'},
+  {name:'移動靶',seconds:75,hint:'點擊移動中的正確答案。點對 +10，點錯 −3。'},
   {name:'打地鼠',seconds:45,hint:'拍中正確答案。打對 +10，打錯 −3。'}
 ];
-let stageIndex = -1, gameToken = 0, deck = [], finished = false;
-const flightTime = 3300;
+let stageIndex = -1, gameToken = 0, finished = false;
+const readTime = 950;
+const fruitAirTime = 5300;
+const fruitStagger = 160;
+const flightTime = readTime + fruitAirTime + 2*fruitStagger;
 const pointers = new Map();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let teams = [], questions = [], deadline = 0, frame = 0;
-let audio, musicTimer, musicOn = true, sfxOn = true;
+let audio, musicBus, effectsBus, musicTimer, musicOn = true, sfxOn = true;
 const integer = (a, b) => a + pick(b - a + 1);
-const signed = n => n < 0 ? '− ' + Math.abs(n) : '+ ' + n;
 function gcd(a, b) {
   while (b) [a, b] = [b, a % b];
   return a;
@@ -175,51 +217,54 @@ function gcd(a, b) {
 const curriculum = {
   1: [
     ['整數加減', () => {
-      const a = integer(-9,9), b = integer(1,13), subtract = pick(2);
+      const a = integer(-5,7), b = integer(1,7), subtract = pick(2);
       return [a + (subtract ? ' − ' : ' + ') + b + ' = ?', subtract ? a-b : a+b];
     }],
     ['因數與倍數', () => {
-      const common = integer(2,9), pair = [[2,3],[3,4],[2,5],[3,5]][pick(4)];
-      const a = common*pair[0], b = common*pair[1], lcm = pick(2);
-      return [(lcm ? '最小公倍數' : '最大公因數') + ' (' + a + ', ' + b + ')', lcm ? a*b/gcd(a,b) : gcd(a,b)];
+      const a = integer(2,7), b = a*integer(2,3), lcm = pick(2);
+      return [(lcm ? '最小公倍數' : '最大公因數') + ' (' + a + ', ' + b + ')', lcm ? b : a];
     }],
     ['分數運算', () => {
-      const d = integer(4,12), a = integer(1,d-1), b = integer(1,d-1);
+      const d = integer(3,8), a = integer(1,d-1), b = integer(1,d-a);
       return [a + '/' + d + ' + ' + b + '/' + d + ' = ?', a+b, d];
     }],
     ['指數律', () => {
-      const base = integer(2,5), a = integer(1,3), b = integer(1,3);
+      const base = integer(2,3), a = integer(1,3), b = integer(1,2);
       return [base + '^' + a + ' × ' + base + '^' + b + ' = ' + base + '^?', a+b];
     }],
+    ['一元一次式', () => {
+      const a = integer(2,5), b = integer(1,4), subtract = a>b && pick(2);
+      return [a + 'x ' + (subtract ? '− ' : '+ ') + b + 'x = □x', subtract ? a-b : a+b];
+    }],
     ['一元一次方程式', () => {
-      const x = integer(-8,8), a = integer(2,6), b = integer(-9,9);
-      return [a + 'x ' + signed(b) + ' = ' + (a*x+b) + '，x = ?', x];
+      const x = integer(1,9), b = integer(1,6), subtract = b<x && pick(2);
+      return ['x ' + (subtract ? '− ' : '+ ') + b + ' = ' + (subtract ? x-b : x+b) + '，x = ?', x];
     }]
   ],
   2: [
     ['二元一次聯立方程式', () => {
-      const x = integer(-6,9), y = integer(-6,9);
-      return ['x + y = ' + (x+y) + '，x − y = ' + (x-y) + '，x = ?', x];
+      const x = integer(1,8), y = integer(1,5);
+      return ['x + y = ' + (x+y) + '，y = ' + y + '，x = ?', x];
     }],
     ['直角坐標', () => {
-      const x = integer(-8,8), y = integer(-8,8), horizontal = pick(2);
+      const x = integer(-5,5), y = integer(-5,5), horizontal = pick(2);
       return ['點 (' + x + ', ' + y + ') 的' + (horizontal ? '橫坐標' : '縱坐標') + '是？', horizontal ? x : y];
     }],
     ['比例與比值', () => {
-      const a = integer(2,8), b = integer(2,8), factor = integer(2,6);
-      return [a + ' : ' + b + ' = ? : ' + (b*factor), a*factor];
+      const a = integer(2,6), b = integer(2,6);
+      return [a + ' : ' + b + ' = ? : ' + b*2, a*2];
     }],
     ['一元一次不等式', () => {
-      const a = integer(2,6), b = integer(-9,9), min = integer(-5,9);
-      return [a + 'x ' + signed(b) + ' ≥ ' + (a*min+b) + '，最小整數 x？', min];
+      const min = integer(1,8), b = integer(1,4);
+      return ['x + ' + b + ' ≥ ' + (min+b) + '，最小整數 x？', min];
     }],
     ['統計資料', () => {
-      const m = integer(5,15), d = integer(1,4), e = integer(1,4);
-      return [[m-d,m+e,m+d-e].join('、') + ' 的平均數？', m];
+      const m = integer(3,10), d = integer(1,2);
+      return [[m-d,m,m+d].join('、') + ' 的平均數？', m];
     }],
     ['幾何與角度', () => {
-      const a = integer(30,80), b = integer(30,80);
-      return ['三角形兩角 ' + a + '°、' + b + '°，第三角？', 180-a-b];
+      const a = integer(2,7)*10;
+      return ['直角三角形一個銳角是 ' + a + '°，另一個銳角？', 90-a];
     }]
   ]
 };
@@ -254,7 +299,7 @@ function launch(team, now) {
   team.missed = team.solved = false;
   team.problem.textContent = problem.text;
   team.fruits?.forEach(fruit => fruit.el.remove());
-  team.launchAt = now;
+  team.launchAt = now + readTime;
   team.nextAt = now + flightTime;
   team.fruits = problem.choices.map((choice, i) => {
     const el = document.createElement('div');
@@ -270,8 +315,8 @@ function launch(team, now) {
 
 function positionFruits(team, now) {
   for (const fruit of team.fruits) {
-    const stagger = (fruit.lane % 3) * 150;
-    const t = (now - team.launchAt - stagger) / 2800;
+    const stagger = (fruit.lane % 3) * fruitStagger;
+    const t = (now - team.launchAt - stagger) / fruitAirTime;
     const x = (fruit.lane + .5) * 100 / fruitCount + (t - .5) * fruit.drift;
     const y = (1.13 - (3.42 + fruit.lane % 3 * .2) * Math.max(0,t) * (1 - t)) * 100;
     fruit.el.style.setProperty('--tilt', reducedMotion.matches ? '0deg' : (t-.5)*fruit.drift*6 + 'deg');
@@ -397,7 +442,7 @@ function addTeam(index) {
   el.querySelector('strong').textContent = index === 0 ? '綠隊' : '橘隊';
   $('boards').append(el);
   const team = {field:el.querySelector('.field'),problem:el.querySelector('.problem'),
-    total:el.querySelector('b'),feedback:el.querySelector('.feedback'),score:0,streak:0,nextQuestion:0,fieldGeneration:0};
+    total:el.querySelector('b'),feedback:el.querySelector('.feedback'),score:0,streak:0,nextQuestion:0};
   team.field.addEventListener('pointerdown', event => {
     if (!frame || stageIndex !== 0 || event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -416,36 +461,92 @@ function addTeam(index) {
   return team;
 }
 
-function tone(frequency, duration, volume) {
-  if (!audio || audio.state !== 'running') return;
-  const osc = audio.createOscillator(), gain = audio.createGain(), now = audio.currentTime;
-  osc.frequency.value = frequency;
-  gain.gain.setValueAtTime(volume, now);
-  gain.gain.exponentialRampToValueAtTime(.001, now + duration);
-  osc.connect(gain).connect(audio.destination);
-  osc.start(now);
-  osc.stop(now + duration);
+function tone(frequency, duration, volume, type='sine', bus=effectsBus, delay=0) {
+  if (!audio || audio.state !== 'running' || !bus) return;
+  const oscillator=audio.createOscillator(), envelope=audio.createGain(), at=audio.currentTime+delay;
+  oscillator.type=type;
+  oscillator.frequency.value=frequency;
+  envelope.gain.setValueAtTime(.001,at);
+  envelope.gain.exponentialRampToValueAtTime(volume,at+.016);
+  envelope.gain.exponentialRampToValueAtTime(.001,at+duration);
+  oscillator.connect(envelope).connect(bus);
+  oscillator.start(at);
+  oscillator.stop(at+duration+.02);
 }
 
 function unlockAudio() {
-  const Audio = window.AudioContext || window.webkitAudioContext;
+  const Audio=window.AudioContext || window.webkitAudioContext;
   if (!Audio) return;
-  audio ||= new Audio();
-  audio.resume().catch(() => {});
+  if (!audio) {
+    audio=new Audio();
+    musicBus=audio.createGain();
+    effectsBus=audio.createGain();
+    musicBus.gain.value=0;
+    effectsBus.gain.value=Number(sfxOn);
+    musicBus.connect(audio.destination);
+    effectsBus.connect(audio.destination);
+  }
+  audio.resume().catch(()=>{});
 }
 
-function playMusic() {
+const arrangements = [
+  {step:196,type:'triangle',lead:[72,76,79,0,81,79,76,0,74,77,81,0,79,77,74,0],bass:[48,50,45,43]},
+  {step:242,type:'sine',lead:[69,0,72,76,79,0,76,72,67,0,71,74,77,0,74,71],bass:[45,48,43,47]},
+  {step:174,type:'triangle',lead:[67,0,70,67,74,70,0,65,65,69,72,0,74,72,69,0],bass:[43,46,41,45]}
+];
+const hz = note => 440 * 2**((note-69)/12);
+function stopMusic() {
   clearInterval(musicTimer);
-  if (!musicOn || !frame) return;
-  let step = 0;
-  const melody = [[262,330,392,440,392,330,294,330],[294,370,440,494,440,370,330,370],[330,392,494,523,494,392,349,392]][stageIndex];
-  musicTimer = setInterval(() => tone(melody[step++ % melody.length], .2, .023), 280);
+  if(musicBus) musicBus.gain.setTargetAtTime(0,audio.currentTime,.018);
+}
+function playMusic() {
+  stopMusic();
+  if (!musicOn || !frame || !musicBus) return;
+  const song=arrangements[stageIndex];
+  let step=0;
+  musicBus.gain.setTargetAtTime(1,audio.currentTime,.025);
+  const playStep=()=>{
+    const note=song.lead[step%song.lead.length];
+    if(note) tone(hz(note),stageIndex===1?.32:.16,.023,song.type,musicBus);
+    if(step%4===0) tone(hz(song.bass[Math.floor(step/4)%song.bass.length]),.34,.037,'triangle',musicBus);
+    if(stageIndex!==1 && step%4===2) tone(stageIndex===2?76:108,.10,.023,'sine',musicBus);
+    step++;
+  };
+  playStep();
+  musicTimer=setInterval(playStep,song.step);
+}
+
+function cheer() {
+  if (!sfxOn || !audio || audio.state!=='running') return;
+  for (const [i,note] of [72,76,79,84].entries()) tone(hz(note),.34,.055,'triangle',effectsBus,i*.115);
+  const now=audio.currentTime, duration=1.55;
+  const buffer=audio.createBuffer(1,Math.floor(audio.sampleRate*duration),audio.sampleRate);
+  const samples=buffer.getChannelData(0);
+  for(let i=0;i<samples.length;i++){
+    const t=i/audio.sampleRate;
+    const voices=.62+.18*Math.sin(t*47)+.15*Math.sin(t*77)+.05*Math.sin(t*113);
+    samples[i]=(Math.random()*2-1)*voices;
+  }
+  const crowd=audio.createBufferSource(), filter=audio.createBiquadFilter(), envelope=audio.createGain();
+  crowd.buffer=buffer;
+  filter.type='bandpass';
+  filter.frequency.setValueAtTime(850,now);
+  filter.frequency.linearRampToValueAtTime(1460,now+.36);
+  filter.frequency.linearRampToValueAtTime(960,now+duration);
+  filter.Q.value=.72;
+  envelope.gain.setValueAtTime(.001,now);
+  envelope.gain.linearRampToValueAtTime(.25,now+.24);
+  envelope.gain.setValueAtTime(.19,now+.63);
+  envelope.gain.exponentialRampToValueAtTime(.001,now+duration);
+  crowd.connect(filter).connect(envelope).connect(effectsBus);
+  crowd.start(now);
+  for (const [pitch,delay] of [[1550,.22],[1920,.49]]) tone(pitch,.26,.021,'sine',effectsBus,delay);
 }
 
 function stop() {
   cancelAnimationFrame(frame);
   frame = 0;
-  clearInterval(musicTimer);
+  stopMusic();
   pointers.clear();
   gameToken++;
 }
@@ -465,7 +566,7 @@ function showResults() {
   $('options').hidden = false;
   $('back').hidden = false;
   finished = true;
-  if (sfxOn) [523,659,784].forEach((note,i)=>setTimeout(()=>{if(finished && sfxOn)tone(note,.28,.06)},i*110));
+  if (!tied) cheer();
   if (orange && !tied && !reducedMotion.matches) {
     const colors = green.score > orange.score ? ['#ceff87','#70d59a','#ffe19b'] : ['#ffa05c','#ffdb7b','#ff776a'];
     for (let i=0;i<28;i++) {
@@ -500,91 +601,88 @@ function bindTap(button, action) {
   };
 }
 
-function matchDeck() {
-  const chosen = [];
-  const answers = new Set();
-  let attempts = 0;
-  while (chosen.length < 4 && attempts++ < 150) {
-    const q = makeQuestion();
-    if (answers.has(q.answer)) continue;
-    answers.add(q.answer);
-    chosen.push(q);
-  }
-  const cards = chosen.flatMap((q,i)=>[{id:i,label:q.text},{id:i,label:q.answer}]);
-  for (let i=cards.length-1;i>0;i--) {
-    const j=pick(i+1);
-    [cards[i],cards[j]]=[cards[j],cards[i]];
-  }
-  return cards;
+function showTargets(team, now) {
+  const token=gameToken, q=getQuestion(team.nextQuestion++);
+  let hit=false;
+  team.field.className='field range';
+  team.problem.textContent=q.text;
+  team.waveAt=now;
+  team.nextAt=now+6100;
+  team.targets=q.choices.map((choice,index)=>{
+    const button=document.createElement('button');
+    button.className='target';
+    button.textContent=choice.label;
+    bindTap(button,()=>{
+      if (!frame || token!==gameToken || hit || performance.now()>=deadline) return;
+      hit=true;
+      score(team,choice.correct?10:-3,choice.correct?'命中！ +10':'點錯 −3');
+      button.classList.add('marked');
+      button.style.setProperty('--mark',choice.correct?'#b9ff99':'#ff8a78');
+      team.nextAt=performance.now()+650;
+    });
+    return {button,index};
+  });
+  team.field.replaceChildren(...team.targets.map(target=>target.button));
+  moveTargets(team,now);
 }
 
-function showMemory(team) {
-  const token=gameToken;
-  const selected=[];
-  let matched=0, locked=false;
-  team.field.className='field tiles';
-  team.problem.textContent='把題目和答案配成一對';
-  team.feedback.textContent='翻兩張牌';
-  team.field.replaceChildren(...deck.map((card, index)=>{
-    const button=document.createElement('button');
-    button.className='tile';
-    const back='牌 '+(index+1);
-    button.textContent=back;
-    bindTap(button,()=>{
-      if (!frame || token!==gameToken || performance.now()>=deadline || locked || button.disabled || selected.some(p=>p.button===button)) return;
-      button.classList.add('open');
-      button.textContent=card.label;
-      selected.push({button,back,id:card.id});
-      if (selected.length<2) return;
-      if (selected[0].id===selected[1].id) {
-        for (const pair of selected) {
-          pair.button.disabled=true;
-          pair.button.classList.add('matched');
-        }
-        selected.length=0;
-        score(team,10,'配對成功！ +10');
-        if (++matched===deck.length/2) {
-          team.done=true;
-          team.feedback.textContent='配對完成';
-        }
-        if (teams.every(t=>t.done)) endStage();
-        return;
-      }
-      locked=true;
-      team.feedback.textContent='再試一對';
-      setTimeout(()=>{
-        if (token!==gameToken) return;
-        for(const pair of selected){
-          pair.button.textContent=pair.back;
-          pair.button.classList.remove('open');
-        }
-        selected.length=0;
-        locked=false;
-      },650);
-    });
-    return button;
-  }));
+function moveTargets(team, now) {
+  const t=(now-team.waveAt)/1000;
+  for (const {button,index} of team.targets) {
+    const phase=index*1.31;
+    const amplitude=reducedMotion.matches?3:10;
+    const x=(index%2 ? 75 : 25)+Math.sin(t*1.4+phase)*amplitude;
+    const y=(index<2 ? 27 : 73)+Math.cos(t*1.25+phase)*amplitude*.72;
+    button.style.setProperty('--x',x+'%');
+    button.style.setProperty('--y',y+'%');
+  }
 }
 
 function showMoles(team, now) {
-  const token=gameToken, questionId=++team.fieldGeneration, q=getQuestion(team.nextQuestion++);
+  const token=gameToken, q=getQuestion(team.nextQuestion++);
   let hit=false;
   team.field.className='field holes';
   team.problem.textContent=q.text;
-  team.nextAt=now+4400;
-  team.field.replaceChildren(...q.choices.map(choice=>{
+  team.waveAt=now;
+  team.nextAt=now+5550;
+  team.moles=q.choices.map((choice,index)=>{
+    const slot=document.createElement('div');
+    slot.className='burrow';
     const button=document.createElement('button');
-    button.className='mole pop';
-    button.textContent=choice.label;
+    button.className='mole';
+    button.disabled=true;
+    const face=document.createElement('span');
+    face.className='mole-face';
+    face.setAttribute('aria-hidden','true');
+    const label=document.createElement('span');
+    label.className='mole-number';
+    label.textContent=choice.label;
+    button.append(face,label);
+    slot.append(button);
+    const riseAt=580+index*220, hideAt=4240+index*220;
     bindTap(button,()=>{
-      if (!frame || token!==gameToken || questionId!==team.fieldGeneration || hit || performance.now()>=deadline) return;
+      const elapsed=performance.now()-team.waveAt;
+      if (!frame || token!==gameToken || hit || elapsed<riseAt || elapsed>=hideAt || performance.now()>=deadline) return;
       hit=true;
       score(team,choice.correct?10:-3,choice.correct?'打中！ +10':'打錯 −3');
-      button.style.outline=choice.correct?'4px solid #beff8d':'4px solid #ff8d75';
-      team.nextAt=performance.now()+450;
+      button.classList.add('marked');
+      button.style.setProperty('--mark',choice.correct?'#beff8d':'#ff8d75');
+      team.nextAt=performance.now()+600;
     });
-    return button;
-  }));
+    return {slot,button,riseAt,hideAt};
+  });
+  team.field.replaceChildren(...team.moles.map(mole=>mole.slot));
+}
+
+function moveMoles(team, now) {
+  const elapsed=now-team.waveAt;
+  for (const {button,riseAt,hideAt} of team.moles) {
+    const up=elapsed>=riseAt && elapsed<hideAt;
+    if (button.disabled===up) {
+      button.disabled=!up;
+      button.classList.toggle('up',up);
+    }
+  }
 }
 
 function endStage() {
@@ -614,7 +712,14 @@ function tick(now) {
       if (now>=team.nextAt) launch(team,now);
       else positionFruits(team,now);
     }
-    if (stageIndex===2 && now>=team.nextAt) showMoles(team,now);
+    if (stageIndex===1) {
+      if (now>=team.nextAt) showTargets(team,now);
+      else moveTargets(team,now);
+    }
+    if (stageIndex===2) {
+      if (now>=team.nextAt) showMoles(team,now);
+      else moveMoles(team,now);
+    }
   }
   frame=requestAnimationFrame(tick);
 }
@@ -636,14 +741,13 @@ function start() {
   $('phaseLabel').textContent='第 '+(stageIndex+1)+'／3 關 · '+current.name;
   $('confetti').replaceChildren();
   $('menu').hidden=true;
-  if (stageIndex===1) deck=matchDeck();
   for(const team of teams){
     team.nextQuestion=0;
     team.done=false;
     delete team.feedback.dataset.miss;
     team.feedback.textContent=current.hint;
     if(stageIndex===0) launch(team,now);
-    if(stageIndex===1) showMemory(team);
+    if(stageIndex===1) showTargets(team,now);
     if(stageIndex===2) showMoles(team,now);
   }
   frame=requestAnimationFrame(tick);
@@ -683,6 +787,7 @@ $('sfx').onclick = () => {
   $('sfx').setAttribute('aria-pressed', String(sfxOn));
   $('sfx').textContent = '音效：' + (sfxOn ? '開' : '關');
   if (sfxOn) unlockAudio();
+  if (effectsBus) effectsBus.gain.setTargetAtTime(Number(sfxOn),audio.currentTime,.01);
 };
 window.addEventListener('pagehide', stop);
 </script>
