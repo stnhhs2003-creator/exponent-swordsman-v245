@@ -490,3 +490,39 @@ section+section .combo-5 .duel-slash { left:auto; right:13% }
 [data-phase="battle"] #arena[data-power="ultimate"] .duel-impact::after {
   inset:18%; border-color:var(--impact-color); border-width:.14em;
 }
+
+.duel-field.knocked-out .creature-art {
+  animation:duel-knockout .61s .18s ease-in both;
+  transform-origin:center 79%;
+}
+@keyframes duel-knockout {
+  0% { transform:scaleX(var(--facing)); opacity:1 }
+  35% { transform:translateY(8%) rotate(calc(-19deg * var(--strike-direction))) scaleX(var(--facing)); opacity:1 }
+  68% { transform:translateY(24%) rotate(calc(-69deg * var(--strike-direction))) scaleX(var(--facing)) scale(.82); opacity:.73 }
+  100% { transform:translateY(29%) rotate(calc(-82deg * var(--strike-direction))) scaleX(var(--facing)) scale(.55); opacity:0 }
+}
+.duel-knockout,.duel-exit-light { position:absolute; pointer-events:none; }
+.duel-knockout {
+  z-index:4; bottom:13%; color:#fff3bf; background:#18142bec;
+  border:1px solid #ffd584; border-radius:.4em; padding:.18em .55em;
+  font-size:1.23em; animation:skill-name .66s .14s ease-out both;
+}
+.duel-exit-light {
+  z-index:3; bottom:9%; width:65%; height:37%;
+  background:radial-gradient(circle at 15% 74%,#fff7bd 0 2%,transparent 4%),
+    radial-gradient(circle at 70% 53%,#fff1a4 0 2%,transparent 4%),
+    radial-gradient(circle at 48% 78%,#fff8dc 0 3%,transparent 6%),
+    radial-gradient(circle at 35% 35%,#ffd597 0 2%,transparent 4%),
+    radial-gradient(circle at 84% 59%,#ffd597 0 2%,transparent 4%),
+    radial-gradient(ellipse at 50% 86%,#ffcf8188,transparent 63%);
+  animation:knockout-light .43s .36s ease-out both;
+}
+@keyframes knockout-light {
+  0% { opacity:0; transform:scale(.62) }
+  38% { opacity:1 }
+  100% { opacity:0; transform:translateY(-42%) scale(1.25) }
+}
+@media(prefers-reduced-motion:reduce) {
+  .duel-knockout { animation:none }
+  .duel-exit-light { display:none }
+}

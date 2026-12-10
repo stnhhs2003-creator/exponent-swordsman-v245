@@ -391,8 +391,10 @@ function playerPanel(p,i,ended) {
       '★'.repeat(fighter.star)+'</span><span>'+fighter.element+'屬性</span></div>' : '';
     const health = fighter ? '<div class="target-info duel-health"><strong>'+fighter.name+
       '</strong><meter aria-label="血量" min="0" max="'+fighter.max+'" value="'+fighter.hp+'"></meter><span>'+fighter.hp+'/'+fighter.max+'</span></div>' : '';
-    content = fighter ? health+'<div class="field duel-field '+(p.strike||'')+' combo-'+p.combo+'" style="--skill-color:'+attackColors[fighter.element]+'">'+
-      label+creatureArt(fighter.art+'-side')+skill+impact+'</div>'+answers
+    const knockedOut = p.strike === 'hit' && fighter?.hp === 0;
+    const exit = knockedOut ? '<strong class="duel-knockout" role="status">擊倒</strong><span class="duel-exit-light" aria-hidden="true"></span>' : '';
+    content = fighter ? health+'<div class="field duel-field '+(p.strike||'')+(knockedOut?' knocked-out':'')+' combo-'+p.combo+'" style="--skill-color:'+attackColors[fighter.element]+'">'+
+      label+creatureArt(fighter.art+'-side')+skill+impact+exit+'</div>'+answers
       : '<div class="empty-team">無出戰精靈</div>';
   } else {
     content = '<div class="score">捕獲 '+p.caught.length+' 隻<br>答對 '+p.total+' 題</div>';
