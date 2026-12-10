@@ -202,9 +202,10 @@ const stages = [
 ];
 let stageIndex = -1, gameToken = 0, finished = false;
 const readTime = 950;
-const fruitAirTime = 5300;
+const initialFruitAirTime = 5300;
+const fastestFruitAirTime = 2500;
+const fruitAccelerationWaves = 12;
 const fruitStagger = 160;
-const flightTime = readTime + fruitAirTime + 2*fruitStagger;
 const pointers = new Map();
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 let teams = [], questions = [], deadline = 0, frame = 0;
@@ -292,7 +293,10 @@ function getQuestion(index, choiceCount) {
 }
 
 function launch(team, now) {
-  const problem = getQuestion(team.nextQuestion++,fruitCount);
+  const wave = team.nextQuestion++;
+  const acceleration = Math.min(1,Math.max(0,wave-1)/fruitAccelerationWaves);
+  team.airTime = initialFruitAirTime - (initialFruitAirTime-fastestFruitAirTime)*acceleration;
+  const problem = getQuestion(wave,fruitCount);
   delete team.feedback.dataset.miss;
   team.feedback.textContent = team.missed && !team.solved ? '上一題正解：' + team.answer : stages[0].hint;
   team.answer = problem.answer;
@@ -300,7 +304,7 @@ function launch(team, now) {
   team.problem.textContent = problem.text;
   team.fruits?.forEach(fruit => fruit.el.remove());
   team.launchAt = now + readTime;
-  team.nextAt = now + flightTime;
+  team.nextAt = team.launchAt + team.airTime + 2*fruitStagger;
   team.fruits = problem.choices.map((choice, i) => {
     const el = document.createElement('div');
     el.className = 'fruit';
@@ -316,7 +320,7 @@ function launch(team, now) {
 function positionFruits(team, now) {
   for (const fruit of team.fruits) {
     const stagger = (fruit.lane % 3) * fruitStagger;
-    const t = (now - team.launchAt - stagger) / fruitAirTime;
+    const t = (now - team.launchAt - stagger) / team.airTime;
     const x = (fruit.lane + .5) * 100 / fruitCount + (t - .5) * fruit.drift;
     const y = (1.13 - (3.42 + fruit.lane % 3 * .2) * Math.max(0,t) * (1 - t)) * 100;
     fruit.el.style.setProperty('--tilt', reducedMotion.matches ? '0deg' : (t-.5)*fruit.drift*6 + 'deg');
