@@ -77,9 +77,54 @@ h2{font-size:clamp(24px,6cqw,72px);margin:0;color:#ffce72}
 @media(prefers-reduced-motion:reduce){#confetti{display:none}.drop{display:none}}
 
 @media(orientation:portrait){main{width:100cqw;height:100cqh}#boards{flex-direction:column}.fruit{width:min(14.5%,10vh);font-size:clamp(16px,5cqw,30px)}}
+
+body.lobby #phaseLabel,body.lobby #time,body.lobby #settings{display:none}
+body.lobby header{background:#151d30;border-bottom:1px solid #303c56}
+body.lobby header h1{font-size:clamp(15px,1.45cqw,25px);color:#eaf0ff}
+body.lobby header button{background:#212e47;border-color:#56627e;color:#f1f4ff}
+body.lobby #menu{padding:clamp(10px,3.4cqw,56px);background:linear-gradient(112deg,#14213a 0 57%,#222f4b 57%);align-items:safe center}
+body.lobby #menu .panel{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:clamp(15px,4cqw,70px);width:min(100%,1380px);border:0;background:none;text-align:left;padding:clamp(8px,2cqw,36px);box-shadow:none}
+body.lobby #menu .panel::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 26px,#d6e6ff0b 26px 27px),repeating-linear-gradient(90deg,transparent 0 26px,#d6e6ff0b 26px 27px);mask-image:linear-gradient(105deg,transparent 22%,#000)}
+body.lobby #title{font-family:"Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;font-size:clamp(33px,5.25cqw,100px);line-height:1.08;letter-spacing:-.025em;font-weight:1000;max-width:8em;color:#fff1d0;text-wrap:balance}
+body.lobby #instructions{font-size:clamp(14px,1.42cqw,25px);line-height:1.55;color:#d5def0;margin:clamp(8px,1.1cqw,20px) 0}
+body.lobby #options{display:grid;grid-template-columns:minmax(70px,.52fr) minmax(0,1fr);gap:clamp(6px,1.2cqw,22px);margin:clamp(14px,2.3cqw,42px) 0 clamp(10px,1.6cqw,28px)}
+body.lobby #options label{display:grid;gap:.4em;color:#e5ebfb;font-size:clamp(13px,1.25cqw,20px);min-width:0}
+body.lobby #options select{min-width:0;width:100%;min-height:44px;background:#212e47;border-color:#70809c;color:#fff}
+body.lobby .lobby-actions{justify-content:flex-start;gap:clamp(8px,1.2cqw,20px)}
+body.lobby #start{background:#ffcd74;border:1px solid #ffda92;box-shadow:0 4px 0 #a76228;padding:.62em 1.1em;font-size:clamp(16px,1.55cqw,28px);min-height:44px}
+body.lobby #back{color:#d2ddf4;font-size:clamp(13px,1.1cqw,20px);text-underline-offset:.25em}
+.lobby-lineup{list-style:none;display:none;margin:0;padding:0;align-self:center}
+body.lobby .lobby-lineup{display:grid}
+.lobby-lineup li{position:relative;min-height:clamp(70px,7cqw,132px);display:grid;grid-template-columns:2em 1fr minmax(56px,25%);align-items:center;gap:.5em;padding:.35em .6em;border-bottom:1px solid #b1c4e14a;color:#fff3d8;font-size:clamp(18px,2.1cqw,37px);font-weight:900}
+.lobby-lineup li:first-child{border-top:1px solid #b1c4e14a}
+.lineup-number{font:900 .77em/1 system-ui;color:var(--ink);font-variant-numeric:tabular-nums}
+.lineup-art{position:relative;display:grid;place-items:center;height:2.1em;width:2.6em;justify-self:center;line-height:1}
+.lineup-art::before,.lineup-art::after{content:'';position:absolute}
+.art-fruit::before{width:1.55em;height:1.45em;border-radius:50% 48% 44% 46%;background:radial-gradient(ellipse at 28% 23%,#ffba89,transparent 39%),linear-gradient(140deg,#ed7755,#a82755);box-shadow:0 .12em .5em #0b1327b0;transform:rotate(-22deg)}
+.art-fruit::after{width:2em;height:.12em;background:#fff7c6;transform:rotate(-27deg);box-shadow:0 0 .32em #ffbc74}
+.art-cards::before,.art-cards::after{width:.82em;height:1.15em;border:2px solid #a9ddff;border-radius:.13em;background:#2c5885;transform:translateX(-.22em) rotate(-21deg)}
+.art-cards::after{content:'?';display:grid;place-items:center;background:#c4e8ff;color:#1a3c62;transform:translateX(.28em) rotate(15deg)}
+.art-mole::before{width:1.82em;height:.43em;border-radius:50%;background:#11182a;bottom:.27em}
+.art-mole::after{content:'•ᴗ•';display:grid;place-items:center;width:1.45em;height:1.28em;border-radius:50% 49% 34% 39%;background:#d88f57;color:#3b2426;top:.25em;font-weight:1000;letter-spacing:.01em}
+#menu select:focus-visible,#menu a:focus-visible{outline:3px solid #ffcb61;outline-offset:3px}
+@media(max-width:620px), (orientation:portrait){
+  body.lobby #menu{background:linear-gradient(146deg,#14213a 0 56%,#222f4b 56%)}
+  body.lobby #menu .panel{grid-template-columns:1fr;gap:12px;max-width:460px}
+  body.lobby #title{max-width:none;text-wrap:initial}
+  .lobby-lineup li{min-height:52px}
+  body.lobby #options{margin:12px 0 9px}
+}
+@media(orientation:landscape) and (max-height:440px){
+  body.lobby #menu{padding:8px}
+  body.lobby #menu .panel{padding:4px 12px;gap:18px;grid-template-columns:minmax(0,1.13fr) minmax(0,1fr)}
+  body.lobby #title{font-size:clamp(22px,4.2cqw,55px);max-width:none;text-wrap:initial}
+  body.lobby #instructions{margin:5px 0}
+  body.lobby #options{margin:8px 0 4px}
+  .lobby-lineup li{min-height:49px}
+}
 </style>
 </head>
-<body>
+<body class="lobby">
 <main>
 <header><h1>數學對決・三關擂台</h1><strong id="phaseLabel">三關對決</strong><strong id="time">60 秒</strong><div>
 <button id="music" aria-pressed="true">配樂：開</button>
@@ -88,15 +133,20 @@ h2{font-size:clamp(24px,6cqw,72px);margin:0;color:#ffce72}
 </div></header>
 <div id="boards"></div>
 <section id="menu"><div class="panel">
-<div id="confetti" aria-hidden="true"></div><h2 id="title">數學對決・三關擂台</h2><p id="results" hidden></p>
-<p id="instructions">切水果 → 翻牌 → 打地鼠。左右雙人觸控，三關累計分數。</p>
+<div id="confetti" aria-hidden="true"></div><div class="panel-copy"><h2 id="title">數學對決・三關擂台</h2><p id="results" hidden></p>
+<p id="instructions">同屏雙人觸控。完成三關，總分高的一隊獲勝。</p>
 <div id="options" class="actions">
 <label>學期 <select id="semester"><option value="1">七上</option><option value="2">七下</option></select></label>
 <label>單元 <select id="unit"></select></label>
 
 </div>
-<div class="actions"><button id="start">開始三關對戰</button><a href="../game-center/" id="back">返回遊戲中心</a></div>
-</div></section>
+<div class="actions lobby-actions"><button id="start">開始三關對戰</button><a href="../game-center/" id="back">返回遊戲中心</a></div>
+</div>
+<ol class="lobby-lineup" aria-label="三關順序">
+<li style="--ink:#ffae8a"><span class="lineup-number" aria-hidden="true">01</span><span>切水果</span><span class="lineup-art art-fruit" aria-hidden="true"></span></li>
+<li style="--ink:#a9ddff"><span class="lineup-number" aria-hidden="true">02</span><span>翻牌</span><span class="lineup-art art-cards" aria-hidden="true"></span></li>
+<li style="--ink:#ffcd88"><span class="lineup-number" aria-hidden="true">03</span><span>打地鼠</span><span class="lineup-art art-mole" aria-hidden="true"></span></li>
+</ol></div></section>
 </main>
 <script>
 'use strict';
@@ -570,6 +620,7 @@ function tick(now) {
 }
 
 function start() {
+  document.body.classList.remove('lobby');
   unlockAudio();
   if (finished) stageIndex=-1;
   if (stageIndex===-1) {
@@ -607,12 +658,13 @@ $('settings').onclick=()=>{
   stop();
   stageIndex=-1;
   finished=false;
+  document.body.classList.add('lobby');
   $('phaseLabel').textContent='三關對決';
   $('menu').classList.remove('victory');
   $('confetti').replaceChildren();
   $('title').textContent='數學對決・三關擂台';
   $('results').hidden=true;
-  $('instructions').textContent='切水果 → 翻牌 → 打地鼠。左右雙人觸控，三關累計分數。';
+  $('instructions').textContent='同屏雙人觸控。完成三關，總分高的一隊獲勝。';
   $('instructions').hidden=false;
   $('options').hidden=false;
   $('back').hidden=false;
