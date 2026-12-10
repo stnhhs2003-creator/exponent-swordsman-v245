@@ -228,9 +228,10 @@ function answer(i,n,id) {
   player.msg = player.attackName+'｜傷害 '+damage+affinity;
   enemy.strike = 'hit';
   enemy.damage = damage;
+  enemy.impactTier = player.combo;
   enemy.hitTarget = defender;
   if (!defender.hp) enemy.active++;
-  playStrike(player.combo);
+  playStrike(player.combo,attacker.element);
   render();
   const round = roundId;
   setTimeout(() => {
@@ -377,8 +378,10 @@ function playerPanel(p,i,ended) {
     const skill = p.strike === 'attack'
       ? '<span class="duel-slash" aria-hidden="true"></span>'+(p.combo >= 2 ? '<strong class="duel-skill">'+p.attackName+'</strong>' : '')
       : '';
+    const sparks = p.strike === 'hit' ? Array.from({length:p.impactTier >= 5 ? 16 : p.impactTier >= 3 ? 10 : 6},(_,i) =>
+      '<i style="--spark-index:'+i+'"></i>').join('') : '';
     const impact = p.strike === 'hit'
-      ? '<span class="duel-impact" aria-hidden="true"></span><strong class="duel-damage" aria-hidden="true">−'+p.damage+'</strong>'
+      ? '<span class="duel-impact" aria-hidden="true">'+sparks+'</span><strong class="duel-damage" aria-hidden="true">−'+p.damage+'</strong>'
       : '';
     const label = fighter ? '<div class="duel-creature-label"><span role="img" aria-label="'+fighter.star+' 星">'+
       '★'.repeat(fighter.star)+'</span><span>'+fighter.element+'屬性</span></div>' : '';
@@ -585,17 +588,33 @@ function playBattleIntro() {
   playNote(root+12,.42,.17,'triangle',.28);
 }
 
-function playStrike(combo) {
+function playStrike(combo,element) {
   if (!musicOn || audio?.state !== 'running') return;
-  playNote(combo >= 3 ? 79 : 69,.2,.16,'triangle');
-  playNote(31,.25,.2,'sine',.15);
-  if (combo >= 3) {
-    playNote(86,.32,.13,'triangle',.23);
-    playNote(91,.34,.10,'sine',.34);
+  const root = {火:62,水:67,木:60,雷:71,冰:74,光:76}[element];
+  const special = combo >= 3;
+  const ultimate = combo === 5;
+  const now = audio.currentTime;
+  const sweep = audio.createOscillator(), gain = audio.createGain();
+  sweep.type = special ? 'sawtooth' : 'triangle';
+  sweep.frequency.setValueAtTime(special ? 160 : 280,now);
+  sweep.frequency.exponentialRampToValueAtTime(special ? 720 : 120,now+.18);
+  gain.gain.setValueAtTime(.0001,now);
+  gain.gain.exponentialRampToValueAtTime(special ? .09 : .06,now+.055);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+.23);
+  sweep.connect(gain).connect(musicGain);
+  sweep.start(now);
+  sweep.stop(now+.24);
+  playNote(special ? 30 : 38,.28,.21,'sine',.23);
+  playNote(root,.21,.14,'triangle',.23);
+  if (special) {
+    playNote(root+7,.30,.13,'triangle',.31);
+    playNote(root+12,.35,.10,'sine',.39);
   }
-  if (combo === 5) playNote(43,.44,.18,'triangle',.33);
+  if (ultimate) {
+    playNote(root+19,.33,.10,'triangle',.46);
+    playNote(root+24,.26,.07,'sine',.53);
+  }
 }
-
 function playVictory(draw) {
   if (!musicOn || audio?.state !== 'running') return;
   const melody = draw ? [60,64,67,64] : [60,64,67,72,76,79];
