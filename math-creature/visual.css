@@ -425,7 +425,7 @@ section+section .combo-5 .duel-slash { left:auto; right:13% }
 @keyframes duel-lunge {
   0%,100% { transform:scaleX(var(--facing)); }
   23% { transform:translateX(calc(-8% * var(--strike-direction))) translateY(4%) scaleX(var(--facing)) scale(.92); }
-  48% { transform:translateX(calc(13% * var(--strike-direction))) translateY(-3%) scaleX(var(--facing)) scale(1.13);
+  48% { transform:translateX(calc(10% * var(--strike-direction))) translateY(-3%) scaleX(var(--facing)) scale(1.13);
     filter:brightness(1.24) drop-shadow(0 0 .65em var(--skill-color)); }
   67% { transform:translateX(calc(12% * var(--strike-direction))) scaleX(var(--facing)) scale(1.05); }
 }
