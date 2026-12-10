@@ -143,13 +143,6 @@ body.lobby .lobby-lineup{display:grid}
 .lobby-lineup li{position:relative;min-height:clamp(70px,7cqw,132px);display:grid;grid-template-columns:2em 1fr minmax(56px,25%);align-items:center;gap:.5em;padding:.35em .6em;border-bottom:1px solid #b1c4e14a;color:#fff3d8;font-size:clamp(18px,2.1cqw,37px);font-weight:900}
 .lobby-lineup li:first-child{border-top:1px solid #b1c4e14a}
 .lineup-number{font:900 .77em/1 system-ui;color:var(--ink);font-variant-numeric:tabular-nums}
-.lineup-art{position:relative;display:grid;place-items:center;height:2.1em;width:2.6em;justify-self:center;line-height:1}
-.lineup-art::before,.lineup-art::after{content:'';position:absolute}
-.art-fruit::before{width:1.55em;height:1.45em;border-radius:50% 48% 44% 46%;background:radial-gradient(ellipse at 28% 23%,#ffba89,transparent 39%),linear-gradient(140deg,#ed7755,#a82755);box-shadow:0 .12em .5em #0b1327b0;transform:rotate(-22deg)}
-.art-fruit::after{width:2em;height:.12em;background:#fff7c6;transform:rotate(-27deg);box-shadow:0 0 .32em #ffbc74}
-.art-target::before{width:1.48em;height:1.48em;border-radius:50%;background:radial-gradient(circle,#f1fbff 0 18%,#3879b0 19% 35%,#c4e8ff 36% 54%,#376b9e 55% 70%,transparent 71%);box-shadow:0 .15em .4em #0c1326a8}
-.art-mole::before{width:1.82em;height:.43em;border-radius:50%;background:#11182a;bottom:.27em}
-.art-mole::after{content:'•ᴗ•';display:grid;place-items:center;width:1.45em;height:1.28em;border-radius:50% 49% 34% 39%;background:#d88f57;color:#3b2426;top:.25em;font-weight:1000;letter-spacing:.01em}
 #menu select:focus-visible,#menu a:focus-visible{outline:3px solid #ffcb61;outline-offset:3px}
 @media(max-width:620px), (orientation:portrait){
   body.lobby #menu{background:linear-gradient(146deg,#14213a 0 56%,#222f4b 56%)}
@@ -165,6 +158,59 @@ body.lobby .lobby-lineup{display:grid}
   body.lobby #instructions{margin:5px 0}
   body.lobby #options{margin:8px 0 4px}
   .lobby-lineup li{min-height:49px}
+}
+
+body.lobby #menu{
+  background-color:#111d33;
+  background-image:linear-gradient(90deg,#101a2ef5 0%,#101a2ee8 35%,#101a2e84 51%,#101a2e12 72%),url("./arena-cover.webp");
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+}
+body.lobby #menu .panel{
+  display:block;
+  width:min(96%,1500px);
+}
+body.lobby #menu .panel::before{display:none}
+body.lobby .panel-copy{width:min(48%,680px)}
+body.lobby #title{
+  max-width:7.9em;
+  text-wrap:balance;
+  text-shadow:0 .055em .2em #040b159c;
+}
+body.lobby .lobby-lineup{
+  display:flex;flex-wrap:wrap;gap:0;max-width:max-content;
+  margin:clamp(18px,2.6cqw,42px) 0 0;padding-top:.5em;
+  border-top:1px solid #c5d7f966;
+}
+body.lobby .lobby-lineup li{
+  min-height:32px;display:flex;gap:.42em;align-items:center;
+  margin-right:clamp(10px,1.45cqw,26px);padding:.33em .2em .32em 0;
+  border:0;font-size:clamp(13px,1.14cqw,19px);white-space:nowrap;
+}
+body.lobby .lineup-art{display:none}
+body.lobby #options select{background:#18243aea;border-color:#8799b4}
+body.lobby #start{background:linear-gradient(165deg,#ffe2a4,#ffbc5c);color:#2c1a12}
+@media(orientation:portrait){
+  body.lobby #menu{
+    align-items:safe start;
+    background-image:linear-gradient(180deg,#101a2e00 0%,#101a2e14 35%,#101a2ebd 68%,#101a2e 100%),url("./arena-cover.webp");
+    background-size:auto clamp(155px,38dvh,330px);
+    background-position:right top;
+    padding-top:clamp(130px,31dvh,278px);
+  }
+  body.lobby #menu .panel{width:min(100%,520px)}
+  body.lobby .panel-copy{width:100%}
+  body.lobby #title{max-width:none}
+  body.lobby .lobby-lineup{margin-top:15px}
+}
+@media(orientation:landscape) and (max-height:440px){
+  body.lobby #menu{padding-top:5px;background-position:center 45%}
+  body.lobby #menu .panel{width:min(100%,1000px)}
+  body.lobby .panel-copy{width:57%}
+  body.lobby #title{max-width:none;text-wrap:initial}
+  body.lobby .lobby-lineup{margin-top:9px}
+  body.lobby .lobby-lineup li{min-height:22px}
 }
 </style>
 </head>
@@ -187,9 +233,9 @@ body.lobby .lobby-lineup{display:grid}
 <div class="actions lobby-actions"><button id="start">開始三關對戰</button><a href="../game-center/" id="back">返回遊戲中心</a></div>
 </div>
 <ol class="lobby-lineup" aria-label="三關順序">
-<li style="--ink:#ffae8a"><span class="lineup-number" aria-hidden="true">01</span><span>切水果</span><span class="lineup-art art-fruit" aria-hidden="true"></span></li>
-<li style="--ink:#a9ddff"><span class="lineup-number" aria-hidden="true">02</span><span>移動靶</span><span class="lineup-art art-target" aria-hidden="true"></span></li>
-<li style="--ink:#ffcd88"><span class="lineup-number" aria-hidden="true">03</span><span>打地鼠</span><span class="lineup-art art-mole" aria-hidden="true"></span></li>
+<li style="--ink:#ffae8a"><span class="lineup-number" aria-hidden="true">01</span><span>切水果</span></li>
+<li style="--ink:#a9ddff"><span class="lineup-number" aria-hidden="true">02</span><span>移動靶</span></li>
+<li style="--ink:#ffcd88"><span class="lineup-number" aria-hidden="true">03</span><span>打地鼠</span></li>
 </ol></div></section>
 </main>
 <script>
